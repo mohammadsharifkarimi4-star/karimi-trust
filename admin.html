@@ -5209,11 +5209,11 @@
       initDraggableSearchDock();
     });
   </script>
-  <!-- بخش گزارش تطبیق با شرکت و خریدار (کنترل با دکمه در آمار و گزارشات، ترتیب قدیمی به جدید، شماره‌گذاری سراسری) -->
-<section id="provider-21col-log-section" style="margin: 18px 0 12px; display: none;">
+  <!-- بخش گزارش تطبیق با شرکت و خریدار (نمایش کنترل‌شده با دکمه در آمار و گزارشات، قدیمی به جدید، شماره‌گذاری سراسری) -->
+<section id="provider-21col-log-section" style="margin: 22px 0 14px; display: none;">
   <style>
-    .k-audit-glass {
-      background: linear-gradient(145deg, rgba(240, 249, 255, 0.95), rgba(236, 253, 245, 0.93));
+    .p21-glass-shell {
+      background: linear-gradient(145deg, rgba(240, 249, 255, 0.94), rgba(236, 253, 245, 0.92));
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(14, 165, 233, 0.28);
@@ -5221,15 +5221,15 @@
       padding: 14px;
       box-shadow: 0 12px 28px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
-    .k-day-block {
+    .p21-day-box {
       margin-top: 12px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(203, 213, 225, 0.85);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.9);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
-    .k-day-top {
+    .p21-day-bar {
       background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(209, 250, 229, 0.95));
       padding: 8px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.35);
@@ -5242,22 +5242,27 @@
       font-weight: 900;
       color: #0c4a6e;
     }
-    .k-day-count-pill {
-      background: rgba(255, 255, 255, 0.92);
+    .p21-day-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .p21-day-badge {
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.69rem;
+      padding: 2px 8px;
+      font-size: 0.68rem;
       font-weight: 800;
       color: #0f172a;
     }
-    .k-tbl-compact {
+    .p21-slim-tbl {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.72rem;
       text-align: right;
     }
-    .k-tbl-compact th {
+    .p21-slim-tbl th {
       padding: 6px 6px;
       background: #f8fafc;
       color: #334155;
@@ -5265,20 +5270,20 @@
       font-weight: 800;
       white-space: nowrap;
     }
-    .k-tbl-compact td {
+    .p21-slim-tbl td {
       padding: 6px 6px;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
       white-space: nowrap;
     }
-    .k-row-tap {
+    .p21-row-btn {
       cursor: pointer;
       transition: background 0.14s ease;
     }
-    .k-row-tap:hover {
+    .p21-row-btn:hover {
       background: rgba(224, 242, 254, 0.55);
     }
-    .k-modal-layer {
+    .p21-modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.45);
@@ -5289,10 +5294,10 @@
       justify-content: center;
       padding: 10px;
     }
-    .k-modal-layer.open {
+    .p21-modal-bg.show {
       display: flex;
     }
-    .k-modal-sheet {
+    .p21-modal-card {
       width: 100%;
       max-width: 460px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(240, 249, 255, 0.97));
@@ -5303,25 +5308,25 @@
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
       font-size: 0.72rem;
     }
-    .k-sheet-grid {
+    .p21-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       margin: 8px 0;
     }
-    .k-sheet-box {
+    .p21-cell {
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 6px 8px;
     }
-    .k-sheet-box span {
+    .p21-cell span {
       display: block;
       font-size: 0.64rem;
       color: #64748b;
       font-weight: 700;
     }
-    .k-sheet-box strong {
+    .p21-cell strong {
       display: block;
       font-size: 0.72rem;
       color: #0f172a;
@@ -5329,7 +5334,7 @@
       margin-top: 2px;
       word-break: break-word;
     }
-    .k-sheet-json {
+    .p21-json-box {
       background: #0f172a;
       color: #e2e8f0;
       border-radius: 10px;
@@ -5344,7 +5349,7 @@
       word-break: break-all;
       margin: 0;
     }
-    .k-trigger-btn {
+    .p21-launch-btn {
       width: 100%;
       margin-top: 8px;
       padding: 11px 14px;
@@ -5353,22 +5358,22 @@
       cursor: pointer;
       font-weight: 900;
       font-size: 0.82rem;
-      color: #fff;
+      color: #ffffff;
       background: linear-gradient(135deg, #0284c7, #059669);
       box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2);
     }
   </style>
 
-  <div class="k-audit-glass">
-    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+  <div class="p21-glass-shell">
+    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <div>
-        <h3 style="margin:0; font-size:0.94rem; font-weight:900; color:#0c4a6e;">گزارش تطبیق با شرکت و خریدار (اولین خرید در اول)</h3>
-        <div id="p21StatusText" style="font-size:0.73rem; color:#475569; margin-top:3px; font-weight:700;">آماده دریافت اطلاعات...</div>
+        <h3 style="margin:0; font-size:0.95rem; font-weight:900; color:#0c4a6e;">گزارش دقیق پاسخ شرکت و خریدار (اولین خرید در اول)</h3>
+        <div id="p21StatusText" style="font-size:0.74rem; color:#475569; margin-top:4px; font-weight:700;">آماده دریافت اطلاعات...</div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <button type="button" class="btn btn-soft" style="padding:6px 10px; font-size:0.73rem;" onclick="p21FetchAndSync()">💰 استعلام موجودی و ثبت</button>
-        <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.73rem;" onclick="p21LoadFromTable()">🔄 بروزرسانی</button>
-        <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:0.73rem;" onclick="p21ToggleSection(false)">بستن</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-soft" style="padding:7px 11px; font-size:0.74rem;" onclick="p21FetchAndSync()">💰 استعلام موجودی و ثبت در جدول</button>
+        <button type="button" class="btn btn-primary" style="padding:7px 11px; font-size:0.74rem;" onclick="p21LoadFromTable()">🔄 خواندن از جدول دیتابیس</button>
+        <button type="button" class="btn btn-danger" style="padding:7px 11px; font-size:0.74rem;" onclick="p21ToggleReport(false)">بستن</button>
       </div>
     </div>
 
@@ -5382,9 +5387,9 @@
   </div>
 </section>
 
-<!-- پنجره جزئیات تک‌تراکنش برای عکس گرفتن در یک صفحه -->
-<div id="p21DetailModal" class="k-modal-layer" onclick="if(event.target===this)p21CloseModal()">
-  <div class="k-modal-sheet">
+<!-- پنجره جزئیات تک‌تراکنش برای نمایش یک‌صفحه‌ای و عکس گرفتن -->
+<div id="p21DetailModal" class="p21-modal-bg" onclick="if(event.target===this)p21CloseModal()">
+  <div class="p21-modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong style="font-size:0.84rem; color:#0c4a6e;">جزئیات کامل تراکنش و پاسخ شرکت</strong>
       <button type="button" class="btn btn-soft" style="padding:4px 8px; font-size:0.7rem;" onclick="p21CloseModal()">✕ بستن</button>
@@ -5397,7 +5402,7 @@
 (function () {
   window._p21Rows = [];
   window._p21Filtered = [];
-  let _p21LoadedOnce = false;
+  let _p21Loaded = false;
 
   function esc(v) {
     return String(v ?? '')
@@ -5433,45 +5438,54 @@
     return d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
   }
 
-  function injectReportButton() {
+  function sortOldestFirst(rows) {
+    return (Array.isArray(rows) ? rows.slice() : []).sort((a, b) => {
+      const ta = new Date(a.created_at || 0).getTime() || 0;
+      const tb = new Date(b.created_at || 0).getTime() || 0;
+      if (ta !== tb) return ta - tb;
+      const na = Number(a.provider_tx_id || 0);
+      const nb = Number(b.provider_tx_id || 0);
+      return na - nb;
+    });
+  }
+
+  function placeReportTrigger() {
     const sec = document.getElementById('provider-21col-log-section');
-    if (!sec) return;
-    if (document.getElementById('kOpenAuditReportBtn')) return;
+    if (!sec || document.getElementById('p21OpenReportBtn')) return;
 
     const btn = document.createElement('button');
-    btn.id = 'kOpenAuditReportBtn';
+    btn.id = 'p21OpenReportBtn';
     btn.type = 'button';
-    btn.className = 'k-trigger-btn';
+    btn.className = 'p21-launch-btn';
     btn.innerText = '📊 گزارش تطبیق با شرکت و خریدار';
     btn.onclick = function () {
-      p21ToggleSection();
+      p21ToggleReport();
     };
 
-    // تلاش برای قرار دادن دکمه داخل بخش گزارشات / آمار سیستم
-    const allEls = Array.from(document.querySelectorAll('div, section, card'));
-    const targetMenu = allEls.find((el) => {
-      if (el.id === 'provider-21col-log-section') return false;
+    const candidates = Array.from(document.querySelectorAll('div, section, aside'));
+    const targetBox = candidates.find((el) => {
+      if (el.id === 'provider-21col-log-section' || el.id === 'p21DetailModal') return false;
       const txt = (el.innerText || '').trim();
-      return (txt.includes('منوی گزارشات تفکیکی') || txt.includes('آمار و گزارشات کلی سیستم')) && el.children.length > 0 && el.children.length < 15;
+      return (txt.includes('منوی گزارشات تفکیکی') || txt.includes('آمار و گزارشات کلی سیستم')) && el.children.length > 0 && el.children.length < 18;
     });
 
-    if (targetMenu) {
-      targetMenu.appendChild(btn);
-    } else {
+    if (targetBox) {
+      targetBox.appendChild(btn);
+    } else if (sec.parentNode) {
       sec.parentNode.insertBefore(btn, sec);
     }
   }
 
-  window.p21ToggleSection = async function (forceState) {
+  window.p21ToggleReport = async function (forceState) {
     const sec = document.getElementById('provider-21col-log-section');
     if (!sec) return;
-    const isVisible = sec.style.display !== 'none';
-    const nextState = typeof forceState === 'boolean' ? forceState : !isVisible;
-    sec.style.display = nextState ? 'block' : 'none';
-    if (nextState) {
+    const currentlyShown = sec.style.display !== 'none';
+    const nextShown = typeof forceState === 'boolean' ? forceState : !currentlyShown;
+    sec.style.display = nextShown ? 'block' : 'none';
+    if (nextShown) {
       sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (!_p21LoadedOnce) {
-        _p21LoadedOnce = true;
+      if (!_p21Loaded) {
+        _p21Loaded = true;
         await p21LoadFromTable();
       }
     }
@@ -5582,17 +5596,6 @@
     };
   }
 
-  function sortOldestFirst(rows) {
-    return (Array.isArray(rows) ? rows.slice() : []).sort((a, b) => {
-      const ta = new Date(a.created_at || 0).getTime() || 0;
-      const tb = new Date(b.created_at || 0).getTime() || 0;
-      if (ta !== tb) return ta - tb;
-      const na = Number(a.provider_tx_id || 0);
-      const nb = Number(b.provider_tx_id || 0);
-      return na - nb;
-    });
-  }
-
   window.p21OpenModal = function (idx) {
     const r = (window._p21Filtered || window._p21Rows || [])[idx];
     const modal = document.getElementById('p21DetailModal');
@@ -5601,27 +5604,27 @@
 
     const rawJson = esc(JSON.stringify(r.raw_response || r, null, 2));
     body.innerHTML = `
-      <div class="k-sheet-grid">
-        <div class="k-sheet-box"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
-        <div class="k-sheet-box"><span>خریدار / حساب</span><strong>${esc(r.customer_name || 'نامشخص')} (${esc(r.account_id || '—')})</strong></div>
-        <div class="k-sheet-box"><span>موجودی دیناری</span><strong>${fmt(r.customer_balance_iqd)}</strong></div>
-        <div class="k-sheet-box"><span>مبلغ (افغانی)</span><strong>${fmt(r.amount_afn)}</strong></div>
-        <div class="k-sheet-box"><span>شماره / اپراتور</span><strong class="ltr">${esc(r.target_phone || '—')} / ${esc(r.operator_code || '—')}</strong></div>
-        <div class="k-sheet-box"><span>موجودی شرکت</span><strong class="ltr">${fmt(r.provider_balance_after)}</strong></div>
-        <div class="k-sheet-box"><span>نوع / بسته</span><strong>${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</strong></div>
-        <div class="k-sheet-box"><span>زمان</span><strong>${esc(fmtTime(r.created_at))}</strong></div>
+      <div class="p21-grid-2">
+        <div class="p21-cell"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
+        <div class="p21-cell"><span>خریدار / حساب</span><strong>${esc(r.customer_name || 'نامشخص')} (${esc(r.account_id || '—')})</strong></div>
+        <div class="p21-cell"><span>موجودی دیناری</span><strong>${fmt(r.customer_balance_iqd)}</strong></div>
+        <div class="p21-cell"><span>مبلغ (افغانی)</span><strong>${fmt(r.amount_afn)}</strong></div>
+        <div class="p21-cell"><span>شماره / اپراتور</span><strong class="ltr">${esc(r.target_phone || '—')} / ${esc(r.operator_code || '—')}</strong></div>
+        <div class="p21-cell"><span>موجودی شرکت</span><strong class="ltr">${fmt(r.provider_balance_after)}</strong></div>
+        <div class="p21-cell"><span>نوع / بسته</span><strong>${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</strong></div>
+        <div class="p21-cell"><span>زمان</span><strong>${esc(fmtTime(r.created_at))}</strong></div>
       </div>
-      <div class="k-sheet-box" style="margin-bottom:8px;">
+      <div class="p21-cell" style="margin-bottom:8px;">
         <span>وضعیت و علت / پیام</span>
         <strong>${esc(r.outcome_status || '—')} — ${esc(r.reason_message || '—')}</strong>
       </div>
-      <pre class="k-sheet-json">${rawJson}</pre>
+      <pre class="p21-json-box">${rawJson}</pre>
     `;
-    modal.classList.add('open');
+    modal.classList.add('show');
   };
 
   window.p21CloseModal = function () {
-    document.getElementById('p21DetailModal')?.classList.remove('open');
+    document.getElementById('p21DetailModal')?.classList.remove('show');
   };
 
   window.p21Render = function (rows) {
@@ -5645,20 +5648,21 @@
     list.forEach((r, idx) => {
       const dk = dayKey(r.created_at);
       if (!dayMap.has(dk)) dayMap.set(dk, []);
-      // شماره‌گذاری سراسری در کل تراکنش‌ها (از 1 تا کل تراکنش‌ها)
       dayMap.get(dk).push({ row: r, idx, globalNum: idx + 1 });
     });
 
     let html = '';
     dayMap.forEach((items, dk) => {
       html += `
-        <div class="k-day-block">
-          <div class="k-day-top">
+        <div class="p21-day-box">
+          <div class="p21-day-bar">
             <span>📅 ${esc(dk)}</span>
-            <span class="k-day-count-pill">تعداد خرید این روز: ${fmt(items.length)}</span>
+            <div class="p21-day-badges">
+              <span class="p21-day-badge">تعداد خرید این روز: ${fmt(items.length)}</span>
+            </div>
           </div>
           <div style="overflow-x:auto;">
-            <table class="k-tbl-compact">
+            <table class="p21-slim-tbl">
               <thead>
                 <tr>
                   <th>#</th>
@@ -5679,7 +5683,7 @@
                     ? '<span class="badge badge-ok">موفق</span>'
                     : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`;
                   return `
-                    <tr class="k-row-tap" onclick="p21OpenModal(${idx})">
+                    <tr class="p21-row-btn" onclick="p21OpenModal(${idx})">
                       <td><b>${globalNum}</b></td>
                       <td>${esc(clockHM(row.created_at))}</td>
                       <td class="ltr"><b>${esc(row.provider_tx_id || '—')}</b></td>
@@ -5797,8 +5801,8 @@
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    injectReportButton();
-    setTimeout(injectReportButton, 500);
+    placeReportTrigger();
+    setTimeout(placeReportTrigger, 500);
   });
 })();
 </script>
