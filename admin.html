@@ -5209,55 +5209,250 @@
       initDraggableSearchDock();
     });
   </script>
-<!-- بخش انتهایی: ثبت ستون‌به‌ستون تراکنش‌های پاسخ شرکت در provider_purchase_logs و نمایش جدیدترین در اول -->
-<section id="provider-21col-log-section" style="margin: 24px 0 16px;">
-  <div style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border: 1px solid #bae6fd; border-radius: 18px; padding: 18px; box-shadow: 0 10px 28px rgba(2, 132, 199, 0.08);">
-    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:14px;">
+  <!-- بخش گزارش پیشرفته و شیشه‌ای تراکنش‌های شرکت + دسته‌بندی روزانه + پنجره جزئیات -->
+<section id="karimi-glass-audit-section" style="margin: 20px 0 12px;">
+  <style>
+    .k-glass-wrap {
+      background: linear-gradient(145deg, rgba(240, 249, 255, 0.92), rgba(236, 253, 245, 0.9));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 14px 32px rgba(2, 132, 199, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .k-glass-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .k-glass-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .k-glass-sub {
+      font-size: 0.72rem;
+      color: #475569;
+      font-weight: 700;
+    }
+    .k-glass-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .k-btn-sm {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.85);
+      color: #0369a1;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.08);
+    }
+    .k-btn-sm.primary {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      color: #fff;
+      border: none;
+    }
+    .k-search-row {
+      margin-bottom: 10px;
+    }
+    .k-search-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .k-day-group {
+      margin-bottom: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+    .k-day-header {
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(209, 250, 229, 0.95));
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .k-day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .k-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #0f172a;
+    }
+    .k-table-scroll {
+      overflow-x: auto;
+    }
+    .k-slim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+    .k-slim-table th {
+      padding: 6px 6px;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .k-slim-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .k-row-click {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .k-row-click:hover {
+      background: rgba(224, 242, 254, 0.55);
+    }
+    .k-badge-ok {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+    .k-badge-fail {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+    .k-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .k-modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(240, 249, 255, 0.96));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      font-size: 0.74rem;
+    }
+    .k-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .k-modal-cell {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .k-modal-cell span {
+      display: block;
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .k-modal-cell strong {
+      display: block;
+      font-size: 0.74rem;
+      color: #0f172a;
+      font-weight: 800;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .k-modal-json {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.64rem;
+      line-height: 1.35;
+      max-height: 170px;
+      overflow: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+
+  <div class="k-glass-wrap">
+    <div class="k-glass-top">
       <div>
-        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#0c4a6e;">گزارش دقیق پاسخ شرکت و خریدار (جدیدترین در اول)</h3>
-        <div id="p21StatusText" style="font-size:0.78rem; color:#475569; margin-top:4px; font-weight:700;">آماده دریافت اطلاعات...</div>
+        <div class="k-glass-title">گزارش روزانه و خریداران (جدیدترین در اول)</div>
+        <div id="kGlassStatus" class="k-glass-sub">در حال آماده‌سازی...</div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-soft" onclick="p21FetchAndSync()">💰 استعلام موجودی و ثبت در جدول</button>
-        <button type="button" class="btn btn-primary" onclick="p21LoadFromTable()">🔄 خواندن از جدول دیتابیس</button>
+      <div class="k-glass-actions">
+        <button type="button" class="k-btn-sm" onclick="kGlassSyncBalance()">💰 استعلام و ثبت</button>
+        <button type="button" class="k-btn-sm primary" onclick="kGlassLoadTable()">🔄 بروزرسانی</button>
       </div>
     </div>
 
-    <div class="form-group">
-      <input type="text" id="p21SearchInput" placeholder="جستجو: کد پیگیری، نام خریدار، کد حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
+    <div class="k-search-row">
+      <input type="text" id="kGlassSearch" class="k-search-input" placeholder="جستجو: کد پیگیری، نام خریدار، شماره، مبلغ، اپراتور..." oninput="kGlassRenderGrouped()">
     </div>
 
-    <div style="overflow-x:auto; border-radius:12px; border:1px solid #e2e8f0;">
-      <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:right; background:#fff;">
-        <thead>
-          <tr style="background:#f0f9ff; color:#0c4a6e; border-bottom:2px solid #bae6fd;">
-            <th style="padding:9px 8px;">کد پیگیری (provider_tx_id)</th>
-            <th style="padding:9px 8px;">چه کسی خریده (customer_name / account_id)</th>
-            <th style="padding:9px 8px;">موجودی دیناری (customer_balance_iqd)</th>
-            <th style="padding:9px 8px;">شماره (target_phone)</th>
-            <th style="padding:9px 8px;">مبلغ افغانی (amount_afn)</th>
-            <th style="padding:9px 8px;">نوع / بسته (service_kind / bundle_name)</th>
-            <th style="padding:9px 8px;">اپراتور (operator_code)</th>
-            <th style="padding:9px 8px;">وام (loan_amount)</th>
-            <th style="padding:9px 8px;">موجودی شرکت (provider_balance_after)</th>
-            <th style="padding:9px 8px;">وضعیت و علت (outcome_status / reason_message)</th>
-            <th style="padding:9px 8px;">زمان (created_at)</th>
-            <th style="padding:9px 8px;">پاسخ خام (raw_response)</th>
-          </tr>
-        </thead>
-        <tbody id="p21TableBody">
-          <tr>
-            <td colspan="12" style="padding:16px; text-align:center; color:#64748b;">در انتظار بارگذاری...</td>
-          </tr>
-        </tbody>
-      </table>
+    <div id="kGlassDaysContainer">
+      <div style="padding:12px; text-align:center; font-size:0.76rem; color:#64748b;">در حال بارگذاری...</div>
     </div>
   </div>
 </section>
 
+<!-- پنجره جزئیات تک‌تراکنش برای نمایش یک‌صفحه‌ای و عکس گرفتن -->
+<div id="kTxDetailModal" class="k-modal-backdrop hidden" onclick="if(event.target===this)kCloseTxModal()">
+  <div class="k-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <strong style="font-size:0.86rem; color:#0c4a6e;">جزئیات کامل تراکنش و پاسخ شرکت</strong>
+      <button type="button" class="k-btn-sm" onclick="kCloseTxModal()">✕ بستن</button>
+    </div>
+    <div id="kTxDetailBody"></div>
+  </div>
+</div>
+
 <script>
 (function () {
-  window._p21Rows = [];
+  window._kGlassRows = [];
 
   function esc(v) {
     return String(v ?? '')
@@ -5273,13 +5468,19 @@
     return Number.isFinite(n) ? n.toLocaleString('en-US') : esc(v);
   }
 
-  function fmtTime(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? esc(iso) : d.toLocaleString('fa-IR');
+  function dayKeyFa(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    if (Number.isNaN(d.getTime())) return 'نامشخص';
+    return d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
   }
 
-  async function getClient() {
+  function timeShort(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function getSupaClient() {
     if (typeof sb !== 'undefined' && sb) return sb;
     let u = (document.getElementById('sbUrlInput')?.value || localStorage.getItem('admin_sb_url') || '').trim();
     let k = (document.getElementById('sbKeyInput')?.value || localStorage.getItem('admin_sb_key') || '').trim();
@@ -5299,7 +5500,7 @@
     return null;
   }
 
-  async function loadSideMaps(client) {
+  async function getLookupMaps(client) {
     const refMap = new Map();
     const walletMap = new Map();
     const nameMap = new Map();
@@ -5332,14 +5533,13 @@
     return { refMap, walletMap, nameMap };
   }
 
-  function normalizeRow(item, maps) {
+  function normalizeItem(item, maps) {
     const obj = item && typeof item === 'object' ? item : {};
     const txCode = String(obj.provider_tx_id ?? obj.id ?? obj.txid ?? obj.txnid ?? '').trim() || null;
     const side = txCode ? maps.refMap.get(txCode) : null;
 
     const accId = String(obj.account_id || side?.account_id || '').trim() || null;
     const wallet = accId ? maps.walletMap.get(accId) : null;
-    const walletId = obj.wallet_id || wallet?.wallet_id || null;
     const custName = obj.customer_name || (accId ? maps.nameMap.get(accId) : '') || null;
     const custBalIqd = obj.customer_balance_iqd ?? wallet?.balance_iqd ?? null;
 
@@ -5353,8 +5553,8 @@
     const iqdRaw = obj.amount_iqd ?? side?.amount_iqd ?? null;
     const loanRaw = obj.loan_amount ?? obj.loan ?? 0;
 
-    const provBefore = obj.provider_balance_before ?? null;
     const provAfter = obj.provider_balance_after ?? obj.balance ?? null;
+    const provBefore = obj.provider_balance_before ?? null;
     const provStatus = obj.provider_status ?? (obj.raw_response?.status ?? obj.status ?? 'synced');
     const outcomeStatus = obj.outcome_status ?? 'success';
     const reasonMsg = obj.reason_message ?? `${bundleName || serviceKind} (${operatorCode || ''})`;
@@ -5363,7 +5563,7 @@
     return {
       created_at: createdAt,
       account_id: accId,
-      wallet_id: walletId,
+      wallet_id: obj.wallet_id || wallet?.wallet_id || null,
       customer_name: custName,
       customer_balance_iqd: custBalIqd !== null && custBalIqd !== undefined ? Number(custBalIqd) : null,
       service_kind: serviceKind ? String(serviceKind) : null,
@@ -5384,67 +5584,137 @@
     };
   }
 
-  window.p21Render = function (rows) {
-    const tbody = document.getElementById('p21TableBody');
-    if (!tbody) return;
-    const q = String(document.getElementById('p21SearchInput')?.value || '').trim().toLowerCase();
+  window.kOpenTxModal = function (index) {
+    const row = (window._kFilteredRows || window._kGlassRows || [])[index];
+    const modal = document.getElementById('kTxDetailModal');
+    const body = document.getElementById('kTxDetailBody');
+    if (!row || !modal || !body) return;
 
-    const list = !q
+    const rawPretty = esc(JSON.stringify(row.raw_response || row, null, 2));
+    body.innerHTML = `
+      <div class="k-modal-grid">
+        <div class="k-modal-cell"><span>کد پیگیری</span><strong class="ltr">${esc(row.provider_tx_id || '—')}</strong></div>
+        <div class="k-modal-cell"><span>خریدار / حساب</span><strong>${esc(row.customer_name || 'نامشخص')} (${esc(row.account_id || '—')})</strong></div>
+        <div class="k-modal-cell"><span>موجودی دیناری</span><strong>${fmt(row.customer_balance_iqd)} IQD</strong></div>
+        <div class="k-modal-cell"><span>مبلغ خرید (AFN)</span><strong>${fmt(row.amount_afn)}</strong></div>
+        <div class="k-modal-cell"><span>شماره / اپراتور</span><strong class="ltr">${esc(row.target_phone || '—')} / ${esc(row.operator_code || '—')}</strong></div>
+        <div class="k-modal-cell"><span>موجودی شرکت پس از خرید</span><strong class="ltr">${fmt(row.provider_balance_after)}</strong></div>
+        <div class="k-modal-cell"><span>وضعیت</span><strong>${esc(row.outcome_status || row.provider_status || '—')}</strong></div>
+        <div class="k-modal-cell"><span>زمان</span><strong>${esc(dayKeyFa(row.created_at))} - ${esc(timeShort(row.created_at))}</strong></div>
+      </div>
+      <div class="k-modal-cell" style="margin-bottom:8px;">
+        <span>علت / پیام</span>
+        <strong>${esc(row.reason_message || '—')}</strong>
+      </div>
+      <pre class="k-modal-json">${rawPretty}</pre>
+    `;
+    modal.classList.remove('hidden');
+  };
+
+  window.kCloseTxModal = function () {
+    document.getElementById('kTxDetailModal')?.classList.add('hidden');
+  };
+
+  window.kGlassRenderGrouped = function () {
+    const container = document.getElementById('kGlassDaysContainer');
+    if (!container) return;
+
+    const q = String(document.getElementById('kGlassSearch')?.value || '').trim().toLowerCase();
+    const rows = Array.isArray(window._kGlassRows) ? window._kGlassRows : [];
+
+    const filtered = !q
       ? rows
       : rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
 
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="12" style="padding:16px; text-align:center; color:#64748b;">هیچ رکوردی یافت نشد.</td></tr>';
+    window._kFilteredRows = filtered;
+
+    if (!filtered.length) {
+      container.innerHTML = '<div style="padding:14px; text-align:center; font-size:0.76rem; color:#64748b;">هیچ تراکنشی یافت نشد.</div>';
       return;
     }
 
-    tbody.innerHTML = list
-      .map((r, i) => {
-        const preId = `p21-raw-${i}`;
-        const rawText = r.raw_response ? esc(JSON.stringify(r.raw_response, null, 2)) : '';
-        return `
-          <tr style="border-bottom:1px solid #e2e8f0; background:${i === 0 ? '#f0fdf4' : '#ffffff'};">
-            <td style="padding:8px;" class="ltr"><b>${esc(r.provider_tx_id || '—')}</b></td>
-            <td style="padding:8px;">
-              <div style="font-weight:800; color:#0f172a;">${esc(r.customer_name || 'نامشخص')}</div>
-              <div class="ltr" style="font-size:0.7rem; color:#64748b;">${esc(r.account_id || '—')}</div>
-            </td>
-            <td style="padding:8px; font-weight:800; color:#047857;">${fmt(r.customer_balance_iqd)}</td>
-            <td style="padding:8px;" class="ltr">${esc(r.target_phone || '—')}</td>
-            <td style="padding:8px; font-weight:800;">${fmt(r.amount_afn)}</td>
-            <td style="padding:8px;">${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</td>
-            <td style="padding:8px;" class="ltr">${esc(r.operator_code || '—')}</td>
-            <td style="padding:8px;" class="ltr">${fmt(r.loan_amount)}</td>
-            <td style="padding:8px; font-weight:800; color:#0369a1;" class="ltr">${fmt(r.provider_balance_after)}</td>
-            <td style="padding:8px; max-width:210px;">
-              <span class="badge ${r.outcome_status === 'success' ? 'badge-ok' : 'badge-fail'}">${esc(r.outcome_status || '—')}</span>
-              <div style="margin-top:3px; color:#1e293b;">${esc(r.reason_message || '—')}</div>
-            </td>
-            <td style="padding:8px; white-space:nowrap;">${fmtTime(r.created_at)}</td>
-            <td style="padding:8px;">
-              ${
-                rawText
-                  ? `<button type="button" class="btn btn-soft" style="padding:4px 7px; font-size:0.7rem;" onclick="var el=document.getElementById('${preId}');if(el)el.classList.toggle('hidden');">JSON</button>
-                     <pre id="${preId}" class="raw-json hidden" style="max-width:260px; max-height:160px; overflow:auto;">${rawText}</pre>`
-                  : '—'
-              }
-            </td>
-          </tr>
-        `;
-      })
-      .join('');
+    const groups = new Map();
+    filtered.forEach((r, idx) => {
+      const dk = dayKeyFa(r.created_at);
+      if (!groups.has(dk)) groups.set(dk, []);
+      groups.get(dk).push({ row: r, globalIndex: idx });
+    });
+
+    let html = '';
+    groups.forEach((items, dk) => {
+      const count = items.length;
+      const balances = items
+        .map((x) => Number(x.row.provider_balance_after))
+        .filter((n) => Number.isFinite(n));
+      // چون لیست از جدیدترین به قدیمی‌ترین است: اولین آیتم روز جدیدتر و آخرین آیتم روز قدیمی‌تر است
+      const afterDayBal = balances.length ? balances[0] : null;
+      const beforeDayBal = balances.length ? balances[balances.length - 1] : null;
+
+      html += `
+        <div class="k-day-group">
+          <div class="k-day-header">
+            <span>📅 ${esc(dk)}</span>
+            <div class="k-day-pills">
+              <span class="k-pill">تعداد خرید: ${fmt(count)}</span>
+              <span class="k-pill">موجودی قبل: ${fmt(beforeDayBal)}</span>
+              <span class="k-pill">موجودی بعد: ${fmt(afterDayBal)}</span>
+            </div>
+          </div>
+          <div class="k-table-scroll">
+            <table class="k-slim-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ساعت</th>
+                  <th>کد پیگیری</th>
+                  <th>خریدار</th>
+                  <th>موجودی دیناری</th>
+                  <th>مبلغ</th>
+                  <th>اپراتور/شماره</th>
+                  <th>موجودی شرکت</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(({ row, globalIndex }, i) => {
+                  const isOk = ['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase());
+                  const badge = isOk
+                    ? '<span class="k-badge-ok">موفق</span>'
+                    : '<span class="k-badge-fail">ناموفق</span>';
+                  return `
+                    <tr class="k-row-click" onclick="kOpenTxModal(${globalIndex})">
+                      <td><b>${i + 1}</b></td>
+                      <td>${esc(timeShort(row.created_at))}</td>
+                      <td class="ltr"><b>${esc(row.provider_tx_id || '—')}</b></td>
+                      <td>${esc(row.customer_name || row.account_id || 'نامشخص')}</td>
+                      <td><b>${fmt(row.customer_balance_iqd)}</b></td>
+                      <td><b>${fmt(row.amount_afn)}</b></td>
+                      <td class="ltr">${esc(row.operator_code || '')} · ${esc(row.target_phone || '—')}</td>
+                      <td class="ltr"><b>${fmt(row.provider_balance_after)}</b></td>
+                      <td>${badge}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
   };
 
-  window.p21LoadFromTable = async function () {
-    const st = document.getElementById('p21StatusText');
+  window.kGlassLoadTable = async function () {
+    const st = document.getElementById('kGlassStatus');
     try {
-      if (st) st.innerText = 'در حال خواندن از جدول provider_purchase_logs...';
-      const client = await getClient();
+      if (st) st.innerText = 'در حال خواندن گزارش روزانه...';
+      const client = await getSupaClient();
       if (!client) {
-        if (st) st.innerText = 'اتصال Supabase برقرار نیست.';
+        if (st) st.innerText = 'اتصال دیتابیس برقرار نیست.';
         return;
       }
-      const maps = await loadSideMaps(client);
+      const maps = await getLookupMaps(client);
       const { data, error } = await client
         .from('provider_purchase_logs')
         .select('*')
@@ -5452,20 +5722,18 @@
         .limit(200);
 
       if (error) throw new Error(error.message);
-      const rows = (Array.isArray(data) ? data : []).map((d) => normalizeRow(d, maps));
-      window._p21Rows = rows;
-      p21Render(rows);
-      if (st) st.innerText = `نمایش ${rows.length} ردیف از جدول (${new Date().toLocaleTimeString('fa-IR')})`;
+      window._kGlassRows = (Array.isArray(data) ? data : []).map((d) => normalizeItem(d, maps));
+      kGlassRenderGrouped();
+      if (st) st.innerText = `${window._kGlassRows.length} تراکنش | بروزرسانی: ${new Date().toLocaleTimeString('fa-IR')}`;
     } catch (err) {
-      if (st) st.innerText = 'خطا در خواندن جدول: ' + (err.message || err);
+      if (st) st.innerText = 'خطا: ' + (err.message || err);
     }
   };
 
-  window.p21FetchAndSync = async function () {
-    const st = document.getElementById('p21StatusText');
+  window.kGlassSyncBalance = async function () {
+    const st = document.getElementById('kGlassStatus');
     try {
-      if (st) st.innerText = 'در حال استعلام از شرکت و پر کردن جدول...';
-
+      if (st) st.innerText = 'در حال استعلام و ثبت تراکنش‌ها...';
       const proxy = (document.getElementById('proxyBaseInput')?.value || localStorage.getItem('karimi_local_proxy') || '').trim();
       const apiBase = (document.getElementById('apiBaseInput')?.value || localStorage.getItem('karimi_local_api_base') || '').trim();
       const token = (document.getElementById('jwtTokenInput')?.value || localStorage.getItem('karimi_local_jwt') || '').trim();
@@ -5484,45 +5752,36 @@
       });
 
       const data = await resp.json();
-      const rawTxList = Array.isArray(data?.transactions)
+      const txList = Array.isArray(data?.transactions)
         ? data.transactions
         : (Array.isArray(data?.raw?.transactions) ? data.raw.transactions : []);
 
-      const client = await getClient();
-      const maps = await loadSideMaps(client);
-      const mappedRows = rawTxList.map((tx) => normalizeRow(tx, maps));
+      const client = await getSupaClient();
+      const maps = await getLookupMaps(client);
+      const mapped = txList.map((tx) => normalizeItem(tx, maps));
 
-      let syncNote = '';
-      if (client && mappedRows.length) {
-        const { data: existing, error: exErr } = await client
+      let addedText = '';
+      if (client && mapped.length) {
+        const { data: existing } = await client
           .from('provider_purchase_logs')
           .select('provider_tx_id')
           .limit(1000);
-
-        if (exErr) {
-          syncNote = ` | خطای خواندن جدول: ${exErr.message}`;
-        } else {
-          const seen = new Set(
-            (Array.isArray(existing) ? existing : [])
-              .map((x) => String(x.provider_tx_id || '').trim())
-              .filter(Boolean)
-          );
-          const newOnes = mappedRows.filter((r) => r.provider_tx_id && !seen.has(String(r.provider_tx_id).trim()));
-          if (newOnes.length) {
-            const { error: insErr } = await client.from('provider_purchase_logs').insert(newOnes);
-            syncNote = insErr
-              ? ` | خطای ذخیره: ${insErr.message}`
-              : ` | ${newOnes.length} ردیف جدید ذخیره شد`;
-          } else {
-            syncNote = ' | تراکنش جدیدی برای افزودن نبود';
-          }
+        const seen = new Set(
+          (Array.isArray(existing) ? existing : [])
+            .map((x) => String(x.provider_tx_id || '').trim())
+            .filter(Boolean)
+        );
+        const newRows = mapped.filter((r) => r.provider_tx_id && !seen.has(String(r.provider_tx_id).trim()));
+        if (newRows.length) {
+          const { error: insErr } = await client.from('provider_purchase_logs').insert(newRows);
+          addedText = insErr ? ` | خطا: ${insErr.message}` : ` | ${newRows.length} جدید ثبت شد`;
         }
       }
 
-      window._p21Rows = mappedRows;
-      p21Render(mappedRows);
+      window._kGlassRows = mapped;
+      kGlassRenderGrouped();
       if (st) {
-        st.innerText = `موجودی شرکت: ${fmt(data?.balance ?? data?.raw?.balance)} | تعداد تراکنش‌ها: ${mappedRows.length}${syncNote}`;
+        st.innerText = `موجودی: ${fmt(data?.balance ?? data?.raw?.balance)} | کل: ${mapped.length}${addedText}`;
       }
     } catch (err) {
       if (st) st.innerText = 'خطا: ' + (err.message || err);
@@ -5531,8 +5790,8 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
-      p21LoadFromTable();
-    }, 400);
+      kGlassLoadTable();
+    }, 350);
   });
 })();
 </script>
