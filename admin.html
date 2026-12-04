@@ -5209,61 +5209,45 @@
       initDraggableSearchDock();
     });
   </script>
-  <!-- بخش انتهایی: گزارش کامل خریدها، تطبیق کد پیگیری با جداول کناری و پاسخ تفکیکی شرکت -->
-<section id="provider-full-audit-section" style="margin: 24px 0 14px;">
-  <div class="card" style="border: 1.5px solid #6ee7b7; background: #ffffff;">
-    <div class="card-title">
-      <span>گزارش لحظه‌ای خریدها، تشخیص خریدار و پاسخ تفکیکی شرکت (جدیدترین در اول)</span>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn btn-soft" onclick="auditFetchProviderBalance()">💰 موجودی شرکت</button>
-        <button type="button" class="btn btn-primary" onclick="auditLoadAll()">🔄 بروزرسانی گزارش</button>
+<!-- بخش انتهایی: ثبت ستون‌به‌ستون تراکنش‌های پاسخ شرکت در provider_purchase_logs و نمایش جدیدترین در اول -->
+<section id="provider-21col-log-section" style="margin: 24px 0 16px;">
+  <div style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border: 1px solid #bae6fd; border-radius: 18px; padding: 18px; box-shadow: 0 10px 28px rgba(2, 132, 199, 0.08);">
+    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#0c4a6e;">گزارش دقیق پاسخ شرکت و خریدار (جدیدترین در اول)</h3>
+        <div id="p21StatusText" style="font-size:0.78rem; color:#475569; margin-top:4px; font-weight:700;">آماده دریافت اطلاعات...</div>
       </div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <span>موجودی لحظه‌ای شرکت</span>
-        <strong id="auditProviderBal" class="ltr">نامشخص</strong>
-      </div>
-      <div class="stat-box">
-        <span>تعداد کل لاگ‌ها</span>
-        <strong id="auditTotalCount" class="ltr">0</strong>
-      </div>
-      <div class="stat-box">
-        <span>خرید موفق</span>
-        <strong id="auditSuccessCount" class="ltr">0</strong>
-      </div>
-      <div class="stat-box">
-        <span>ناموفق / خطا</span>
-        <strong id="auditFailCount" class="ltr">0</strong>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-soft" onclick="p21FetchAndSync()">💰 استعلام موجودی و ثبت در جدول</button>
+        <button type="button" class="btn btn-primary" onclick="p21LoadFromTable()">🔄 خواندن از جدول دیتابیس</button>
       </div>
     </div>
 
     <div class="form-group">
-      <input type="text" id="auditSearchBox" placeholder="جستجو بر اساس نام خریدار، کد حساب، کد پیگیری، شماره یا پیام شرکت..." oninput="auditRenderTable()">
+      <input type="text" id="p21SearchInput" placeholder="جستجو: کد پیگیری، نام خریدار، کد حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
     </div>
 
-    <div id="auditStatusBar" style="font-size:0.78rem; color:var(--slate-500); margin-bottom:10px;">
-      در حال آماده‌سازی...
-    </div>
-
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; font-size:0.78rem; text-align:right;">
+    <div style="overflow-x:auto; border-radius:12px; border:1px solid #e2e8f0;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:right; background:#fff;">
         <thead>
-          <tr style="background:#ecfdf5; color:#064e3b; border-bottom:2px solid #a7f3d0;">
-            <th style="padding:10px 8px;">زمان</th>
-            <th style="padding:10px 8px;">چه کسی خریده (نام / حساب)</th>
-            <th style="padding:10px 8px;">موجودی دیناری</th>
-            <th style="padding:10px 8px;">مبلغ خرید و نوع</th>
-            <th style="padding:10px 8px;">کد پیگیری شرکت</th>
-            <th style="padding:10px 8px;">موجودی شرکت (قبل / بعد)</th>
-            <th style="padding:10px 8px;">وضعیت و علت / پیام شرکت</th>
-            <th style="padding:10px 8px;">پاسخ خام JSON</th>
+          <tr style="background:#f0f9ff; color:#0c4a6e; border-bottom:2px solid #bae6fd;">
+            <th style="padding:9px 8px;">کد پیگیری (provider_tx_id)</th>
+            <th style="padding:9px 8px;">چه کسی خریده (customer_name / account_id)</th>
+            <th style="padding:9px 8px;">موجودی دیناری (customer_balance_iqd)</th>
+            <th style="padding:9px 8px;">شماره (target_phone)</th>
+            <th style="padding:9px 8px;">مبلغ افغانی (amount_afn)</th>
+            <th style="padding:9px 8px;">نوع / بسته (service_kind / bundle_name)</th>
+            <th style="padding:9px 8px;">اپراتور (operator_code)</th>
+            <th style="padding:9px 8px;">وام (loan_amount)</th>
+            <th style="padding:9px 8px;">موجودی شرکت (provider_balance_after)</th>
+            <th style="padding:9px 8px;">وضعیت و علت (outcome_status / reason_message)</th>
+            <th style="padding:9px 8px;">زمان (created_at)</th>
+            <th style="padding:9px 8px;">پاسخ خام (raw_response)</th>
           </tr>
         </thead>
-        <tbody id="auditTableBody">
+        <tbody id="p21TableBody">
           <tr>
-            <td colspan="8" style="padding:14px; text-align:center; color:#64748b;">در حال بارگذاری...</td>
+            <td colspan="12" style="padding:16px; text-align:center; color:#64748b;">در انتظار بارگذاری...</td>
           </tr>
         </tbody>
       </table>
@@ -5273,10 +5257,7 @@
 
 <script>
 (function () {
-  let auditLogs = [];
-  let walletTxByRef = new Map();
-  let walletByAccount = new Map();
-  let accountNameById = new Map();
+  window._p21Rows = [];
 
   function esc(v) {
     return String(v ?? '')
@@ -5286,34 +5267,22 @@
       .replace(/"/g, '&quot;');
   }
 
-  function numFmt(v) {
+  function fmt(v) {
     if (v === null || v === undefined || v === '') return '—';
     const n = Number(v);
     return Number.isFinite(n) ? n.toLocaleString('en-US') : esc(v);
   }
 
-  function dateFmt(iso) {
+  function fmtTime(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? esc(iso) : d.toLocaleString('fa-IR');
   }
 
-  function getActiveSupabaseClient() {
+  async function getClient() {
     if (typeof sb !== 'undefined' && sb) return sb;
-    const u = (document.getElementById('sbUrlInput')?.value || localStorage.getItem('admin_sb_url') || '').trim();
-    const k = (document.getElementById('sbKeyInput')?.value || localStorage.getItem('admin_sb_key') || '').trim();
-    if (u && k && window.supabase) {
-      return window.supabase.createClient(u, k);
-    }
-    return null;
-  }
-
-  async function ensureSupaCredentials() {
-    const uInput = document.getElementById('sbUrlInput');
-    const kInput = document.getElementById('sbKeyInput');
-    let u = (uInput?.value || localStorage.getItem('admin_sb_url') || '').trim();
-    let k = (kInput?.value || localStorage.getItem('admin_sb_key') || '').trim();
-
+    let u = (document.getElementById('sbUrlInput')?.value || localStorage.getItem('admin_sb_url') || '').trim();
+    let k = (document.getElementById('sbKeyInput')?.value || localStorage.getItem('admin_sb_key') || '').trim();
     if (!u || !k) {
       try {
         const r = await fetch('/api/env', { cache: 'no-store' });
@@ -5321,18 +5290,182 @@
         if (r.ok && j?.supabaseUrl && j?.supabaseKey) {
           u = String(j.supabaseUrl).trim();
           k = String(j.supabaseKey).trim();
-          if (uInput && !uInput.value) uInput.value = u;
-          if (kInput && !kInput.value) kInput.value = k;
         }
       } catch (_) {}
     }
-    return { url: u, key: k };
+    if (u && k && window.supabase) {
+      return window.supabase.createClient(u, k);
+    }
+    return null;
   }
 
-  window.auditFetchProviderBalance = async function () {
-    const el = document.getElementById('auditProviderBal');
-    if (el) el.innerText = 'در حال دریافت...';
+  async function loadSideMaps(client) {
+    const refMap = new Map();
+    const walletMap = new Map();
+    const nameMap = new Map();
+    if (!client) return { refMap, walletMap, nameMap };
+
+    const [wTxRes, wRes, accRes] = await Promise.all([
+      client.from('credit_wallet_transactions').select('tx_id,account_id,external_ref,amount_afn,amount_iqd,target_phone,operator_code,bundle_id').limit(1000),
+      client.from('credit_wallets').select('account_id,wallet_id,balance_iqd'),
+      client.from('accounts').select('*')
+    ]);
+
+    if (Array.isArray(wTxRes.data)) {
+      wTxRes.data.forEach((t) => {
+        if (t.external_ref) refMap.set(String(t.external_ref).trim(), t);
+        if (t.tx_id) refMap.set(String(t.tx_id).trim(), t);
+      });
+    }
+    if (Array.isArray(wRes.data)) {
+      wRes.data.forEach((w) => {
+        if (w.account_id) walletMap.set(String(w.account_id).trim(), w);
+      });
+    }
+    if (Array.isArray(accRes.data)) {
+      accRes.data.forEach((a) => {
+        const id = String(a.AccountID || a.accountid || a.account_id || '').trim();
+        const nm = String(a.Name || a.name || '').trim();
+        if (id) nameMap.set(id, nm || id);
+      });
+    }
+    return { refMap, walletMap, nameMap };
+  }
+
+  function normalizeRow(item, maps) {
+    const obj = item && typeof item === 'object' ? item : {};
+    const txCode = String(obj.provider_tx_id ?? obj.id ?? obj.txid ?? obj.txnid ?? '').trim() || null;
+    const side = txCode ? maps.refMap.get(txCode) : null;
+
+    const accId = String(obj.account_id || side?.account_id || '').trim() || null;
+    const wallet = accId ? maps.walletMap.get(accId) : null;
+    const walletId = obj.wallet_id || wallet?.wallet_id || null;
+    const custName = obj.customer_name || (accId ? maps.nameMap.get(accId) : '') || null;
+    const custBalIqd = obj.customer_balance_iqd ?? wallet?.balance_iqd ?? null;
+
+    const serviceKind = obj.service_kind ?? obj.type ?? 'recharge';
+    const operatorCode = obj.operator_code ?? obj.telco ?? side?.operator_code ?? null;
+    const targetPhone = obj.target_phone ?? obj.phone ?? side?.target_phone ?? null;
+    const bundleId = obj.bundle_id ?? side?.bundle_id ?? null;
+    const bundleName = obj.bundle_name ?? obj.b_name ?? serviceKind;
+
+    const afnRaw = obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn ?? null;
+    const iqdRaw = obj.amount_iqd ?? side?.amount_iqd ?? null;
+    const loanRaw = obj.loan_amount ?? obj.loan ?? 0;
+
+    const provBefore = obj.provider_balance_before ?? null;
+    const provAfter = obj.provider_balance_after ?? obj.balance ?? null;
+    const provStatus = obj.provider_status ?? (obj.raw_response?.status ?? obj.status ?? 'synced');
+    const outcomeStatus = obj.outcome_status ?? 'success';
+    const reasonMsg = obj.reason_message ?? `${bundleName || serviceKind} (${operatorCode || ''})`;
+    const createdAt = obj.created_at || new Date().toISOString();
+
+    return {
+      created_at: createdAt,
+      account_id: accId,
+      wallet_id: walletId,
+      customer_name: custName,
+      customer_balance_iqd: custBalIqd !== null && custBalIqd !== undefined ? Number(custBalIqd) : null,
+      service_kind: serviceKind ? String(serviceKind) : null,
+      operator_code: operatorCode ? String(operatorCode) : null,
+      target_phone: targetPhone ? String(targetPhone) : null,
+      bundle_id: bundleId ? String(bundleId) : null,
+      bundle_name: bundleName ? String(bundleName) : null,
+      amount_afn: afnRaw !== null && afnRaw !== '' ? Number(afnRaw) : null,
+      amount_iqd: iqdRaw !== null && iqdRaw !== '' ? Number(iqdRaw) : null,
+      loan_amount: loanRaw !== null && loanRaw !== '' ? Number(loanRaw) : 0,
+      provider_tx_id: txCode,
+      provider_balance_before: provBefore !== null && provBefore !== '' ? Number(provBefore) : null,
+      provider_balance_after: provAfter !== null && provAfter !== '' ? Number(provAfter) : null,
+      provider_status: provStatus !== null && provStatus !== undefined ? String(provStatus) : null,
+      outcome_status: outcomeStatus ? String(outcomeStatus) : null,
+      reason_message: reasonMsg ? String(reasonMsg) : null,
+      raw_response: obj.raw_response || obj
+    };
+  }
+
+  window.p21Render = function (rows) {
+    const tbody = document.getElementById('p21TableBody');
+    if (!tbody) return;
+    const q = String(document.getElementById('p21SearchInput')?.value || '').trim().toLowerCase();
+
+    const list = !q
+      ? rows
+      : rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="12" style="padding:16px; text-align:center; color:#64748b;">هیچ رکوردی یافت نشد.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list
+      .map((r, i) => {
+        const preId = `p21-raw-${i}`;
+        const rawText = r.raw_response ? esc(JSON.stringify(r.raw_response, null, 2)) : '';
+        return `
+          <tr style="border-bottom:1px solid #e2e8f0; background:${i === 0 ? '#f0fdf4' : '#ffffff'};">
+            <td style="padding:8px;" class="ltr"><b>${esc(r.provider_tx_id || '—')}</b></td>
+            <td style="padding:8px;">
+              <div style="font-weight:800; color:#0f172a;">${esc(r.customer_name || 'نامشخص')}</div>
+              <div class="ltr" style="font-size:0.7rem; color:#64748b;">${esc(r.account_id || '—')}</div>
+            </td>
+            <td style="padding:8px; font-weight:800; color:#047857;">${fmt(r.customer_balance_iqd)}</td>
+            <td style="padding:8px;" class="ltr">${esc(r.target_phone || '—')}</td>
+            <td style="padding:8px; font-weight:800;">${fmt(r.amount_afn)}</td>
+            <td style="padding:8px;">${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</td>
+            <td style="padding:8px;" class="ltr">${esc(r.operator_code || '—')}</td>
+            <td style="padding:8px;" class="ltr">${fmt(r.loan_amount)}</td>
+            <td style="padding:8px; font-weight:800; color:#0369a1;" class="ltr">${fmt(r.provider_balance_after)}</td>
+            <td style="padding:8px; max-width:210px;">
+              <span class="badge ${r.outcome_status === 'success' ? 'badge-ok' : 'badge-fail'}">${esc(r.outcome_status || '—')}</span>
+              <div style="margin-top:3px; color:#1e293b;">${esc(r.reason_message || '—')}</div>
+            </td>
+            <td style="padding:8px; white-space:nowrap;">${fmtTime(r.created_at)}</td>
+            <td style="padding:8px;">
+              ${
+                rawText
+                  ? `<button type="button" class="btn btn-soft" style="padding:4px 7px; font-size:0.7rem;" onclick="var el=document.getElementById('${preId}');if(el)el.classList.toggle('hidden');">JSON</button>
+                     <pre id="${preId}" class="raw-json hidden" style="max-width:260px; max-height:160px; overflow:auto;">${rawText}</pre>`
+                  : '—'
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  };
+
+  window.p21LoadFromTable = async function () {
+    const st = document.getElementById('p21StatusText');
     try {
+      if (st) st.innerText = 'در حال خواندن از جدول provider_purchase_logs...';
+      const client = await getClient();
+      if (!client) {
+        if (st) st.innerText = 'اتصال Supabase برقرار نیست.';
+        return;
+      }
+      const maps = await loadSideMaps(client);
+      const { data, error } = await client
+        .from('provider_purchase_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+
+      if (error) throw new Error(error.message);
+      const rows = (Array.isArray(data) ? data : []).map((d) => normalizeRow(d, maps));
+      window._p21Rows = rows;
+      p21Render(rows);
+      if (st) st.innerText = `نمایش ${rows.length} ردیف از جدول (${new Date().toLocaleTimeString('fa-IR')})`;
+    } catch (err) {
+      if (st) st.innerText = 'خطا در خواندن جدول: ' + (err.message || err);
+    }
+  };
+
+  window.p21FetchAndSync = async function () {
+    const st = document.getElementById('p21StatusText');
+    try {
+      if (st) st.innerText = 'در حال استعلام از شرکت و پر کردن جدول...';
+
       const proxy = (document.getElementById('proxyBaseInput')?.value || localStorage.getItem('karimi_local_proxy') || '').trim();
       const apiBase = (document.getElementById('apiBaseInput')?.value || localStorage.getItem('karimi_local_api_base') || '').trim();
       const token = (document.getElementById('jwtTokenInput')?.value || localStorage.getItem('karimi_local_jwt') || '').trim();
@@ -5349,214 +5482,57 @@
           api_base: apiBase || undefined
         })
       });
+
       const data = await resp.json();
-      const bal = data?.balance ?? data?.raw?.balance ?? data?.raw?.data?.balance ?? null;
-      if (el) el.innerText = bal !== null && bal !== undefined ? numFmt(bal) : 'نامشخص';
-      if (typeof showToast === 'function') {
-        showToast(resp.ok ? 'موجودی شرکت بروزرسانی شد' : (data?.error || 'خطا در استعلام موجودی'));
+      const rawTxList = Array.isArray(data?.transactions)
+        ? data.transactions
+        : (Array.isArray(data?.raw?.transactions) ? data.raw.transactions : []);
+
+      const client = await getClient();
+      const maps = await loadSideMaps(client);
+      const mappedRows = rawTxList.map((tx) => normalizeRow(tx, maps));
+
+      let syncNote = '';
+      if (client && mappedRows.length) {
+        const { data: existing, error: exErr } = await client
+          .from('provider_purchase_logs')
+          .select('provider_tx_id')
+          .limit(1000);
+
+        if (exErr) {
+          syncNote = ` | خطای خواندن جدول: ${exErr.message}`;
+        } else {
+          const seen = new Set(
+            (Array.isArray(existing) ? existing : [])
+              .map((x) => String(x.provider_tx_id || '').trim())
+              .filter(Boolean)
+          );
+          const newOnes = mappedRows.filter((r) => r.provider_tx_id && !seen.has(String(r.provider_tx_id).trim()));
+          if (newOnes.length) {
+            const { error: insErr } = await client.from('provider_purchase_logs').insert(newOnes);
+            syncNote = insErr
+              ? ` | خطای ذخیره: ${insErr.message}`
+              : ` | ${newOnes.length} ردیف جدید ذخیره شد`;
+          } else {
+            syncNote = ' | تراکنش جدیدی برای افزودن نبود';
+          }
+        }
+      }
+
+      window._p21Rows = mappedRows;
+      p21Render(mappedRows);
+      if (st) {
+        st.innerText = `موجودی شرکت: ${fmt(data?.balance ?? data?.raw?.balance)} | تعداد تراکنش‌ها: ${mappedRows.length}${syncNote}`;
       }
     } catch (err) {
-      if (el) el.innerText = 'خطا';
-      if (typeof showToast === 'function') showToast(err.message || 'خطای ارتباط');
-    }
-  };
-
-  function enrichLogsWithSideTables(logs) {
-    return logs.map((row) => {
-      const refKey = String(row.provider_tx_id || row.raw_response?.txid || row.raw_response?.txnid || row.raw_response?.id || '').trim();
-      const sideTx = refKey ? walletTxByRef.get(refKey) : null;
-
-      const accId = String(row.account_id || sideTx?.account_id || '').trim();
-      const wallet = accId ? walletByAccount.get(accId) : null;
-      const accName = row.customer_name || (accId ? accountNameById.get(accId) : '') || sideTx?.account_id || 'نامشخص';
-      const balIqd = row.customer_balance_iqd ?? wallet?.balance_iqd ?? null;
-
-      const raw = row.raw_response && typeof row.raw_response === 'object' ? row.raw_response : {};
-      const providerBefore = row.provider_balance_before ?? raw.balance_before ?? raw.data?.balance_before ?? null;
-      const providerAfter = row.provider_balance_after ?? raw.balance_after ?? raw.data?.balance_after ?? raw.balance ?? null;
-      const reason =
-        row.reason_message ||
-        raw.msg ||
-        raw.message ||
-        raw.error ||
-        raw.data?.msg ||
-        raw.data?.message ||
-        '—';
-
-      return {
-        ...row,
-        resolved_account_id: accId || '—',
-        resolved_customer_name: accName,
-        resolved_balance_iqd: balIqd,
-        resolved_tx_id: refKey || sideTx?.tx_id || '—',
-        resolved_provider_before: providerBefore,
-        resolved_provider_after: providerAfter,
-        resolved_reason: reason,
-        resolved_afn: row.amount_afn ?? sideTx?.amount_afn ?? raw.finalAmount ?? raw.amount ?? null,
-        resolved_iqd: row.amount_iqd ?? sideTx?.amount_iqd ?? null
-      };
-    });
-  }
-
-  window.auditRenderTable = function () {
-    const tbody = document.getElementById('auditTableBody');
-    if (!tbody) return;
-
-    const q = String(document.getElementById('auditSearchBox')?.value || '').trim().toLowerCase();
-    const list = !q
-      ? auditLogs
-      : auditLogs.filter((r) => {
-          const hay = [
-            r.resolved_customer_name,
-            r.resolved_account_id,
-            r.resolved_tx_id,
-            r.target_phone,
-            r.operator_code,
-            r.bundle_name,
-            r.service_kind,
-            r.resolved_reason,
-            r.outcome_status,
-            r.provider_status
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          return hay.includes(q);
-        });
-
-    const okCnt = auditLogs.filter((r) => ['success', 'ok', '1', '2'].includes(String(r.outcome_status || r.provider_status || '').toLowerCase())).length;
-    const failCnt = Math.max(0, auditLogs.length - okCnt);
-
-    const elTotal = document.getElementById('auditTotalCount');
-    const elOk = document.getElementById('auditSuccessCount');
-    const elFail = document.getElementById('auditFailCount');
-    if (elTotal) elTotal.innerText = String(auditLogs.length);
-    if (elOk) elOk.innerText = String(okCnt);
-    if (elFail) elFail.innerText = String(failCnt);
-
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="padding:14px; text-align:center; color:#64748b;">هیچ خریدی در جدول گزارش ثبت نشده است.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = list
-      .map((r, idx) => {
-        const isOk = ['success', 'ok', '1', '2'].includes(String(r.outcome_status || r.provider_status || '').toLowerCase());
-        const badge = isOk
-          ? '<span class="badge badge-ok">موفق</span>'
-          : `<span class="badge badge-fail">${esc(r.outcome_status || r.provider_status || 'ناموفق')}</span>`;
-        const kindTxt = [r.service_kind, r.operator_code, r.bundle_name].filter(Boolean).join(' / ') || '—';
-        const phoneTxt = r.target_phone ? `<div class="ltr" style="font-size:0.72rem; color:#475569;">${esc(r.target_phone)}</div>` : '';
-        const rawStr = r.raw_response ? esc(JSON.stringify(r.raw_response, null, 2)) : '';
-        const preId = `audit-raw-${idx}`;
-
-        return `
-          <tr style="border-bottom:1px solid #e2e8f0; background:${idx === 0 ? '#f0fdf4' : '#ffffff'};">
-            <td style="padding:9px 8px; white-space:nowrap;">${dateFmt(r.created_at)}</td>
-            <td style="padding:9px 8px;">
-              <div style="font-weight:800; color:#0f172a;">${esc(r.resolved_customer_name)}</div>
-              <div class="ltr" style="font-size:0.72rem; color:#64748b;">${esc(r.resolved_account_id)}</div>
-            </td>
-            <td style="padding:9px 8px; font-weight:800; color:#047857;">${numFmt(r.resolved_balance_iqd)} IQD</td>
-            <td style="padding:9px 8px;">
-              <div><b>${numFmt(r.resolved_afn)}</b> AFN</div>
-              <div style="font-size:0.72rem; color:#64748b;">${numFmt(r.resolved_iqd)} IQD</div>
-              <div style="font-size:0.72rem; color:#334155;">${esc(kindTxt)}</div>
-              ${phoneTxt}
-            </td>
-            <td style="padding:9px 8px;" class="ltr">${esc(r.resolved_tx_id)}</td>
-            <td style="padding:9px 8px;" class="ltr">
-              <div>قبل: ${numFmt(r.resolved_provider_before)}</div>
-              <div>بعد: <b>${numFmt(r.resolved_provider_after)}</b></div>
-            </td>
-            <td style="padding:9px 8px; max-width:250px;">
-              <div style="margin-bottom:4px;">${badge}</div>
-              <div style="line-height:1.45; color:#1e293b;">${esc(r.resolved_reason)}</div>
-            </td>
-            <td style="padding:9px 8px;">
-              ${
-                rawStr
-                  ? `<button type="button" class="btn btn-soft" style="padding:4px 8px; font-size:0.72rem;" onclick="var p=document.getElementById('${preId}');if(p)p.classList.toggle('hidden');">نمایش JSON</button>
-                     <pre id="${preId}" class="raw-json hidden" style="max-width:280px; max-height:170px; overflow:auto;">${rawStr}</pre>`
-                  : '—'
-              }
-            </td>
-          </tr>
-        `;
-      })
-      .join('');
-  };
-
-  window.auditLoadAll = async function () {
-    const statusBar = document.getElementById('auditStatusBar');
-    const tbody = document.getElementById('auditTableBody');
-    try {
-      if (statusBar) statusBar.innerText = 'در حال خواندن جدول خریدها و تطبیق با جداول کناری...';
-      const creds = await ensureSupaCredentials();
-      const client = getActiveSupabaseClient();
-
-      if (!client && (!creds.url || !creds.key)) {
-        if (statusBar) statusBar.innerText = 'اتصال دیتابیس برقرار نیست؛ اتصال Supabase را وارد یا بارگذاری کنید.';
-        if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="padding:14px; text-align:center; color:#64748b;">در انتظار اتصال به دیتابیس...</td></tr>';
-        return;
-      }
-
-      const activeClient = client || window.supabase.createClient(creds.url, creds.key);
-
-      const [logsRes, wTxRes, wRes, accRes] = await Promise.all([
-        activeClient.from('provider_purchase_logs').select('*').order('created_at', { ascending: false }).limit(150),
-        activeClient.from('credit_wallet_transactions').select('tx_id,account_id,external_ref,amount_afn,amount_iqd').limit(300),
-        activeClient.from('credit_wallets').select('account_id,wallet_id,balance_iqd'),
-        activeClient.from('accounts').select('*')
-      ]);
-
-      if (logsRes.error) {
-        throw new Error(logsRes.error.message);
-      }
-
-      walletTxByRef = new Map();
-      if (Array.isArray(wTxRes.data)) {
-        wTxRes.data.forEach((t) => {
-          if (t.external_ref) walletTxByRef.set(String(t.external_ref).trim(), t);
-          if (t.tx_id) walletTxByRef.set(String(t.tx_id).trim(), t);
-        });
-      }
-
-      walletByAccount = new Map();
-      if (Array.isArray(wRes.data)) {
-        wRes.data.forEach((w) => {
-          if (w.account_id) walletByAccount.set(String(w.account_id).trim(), w);
-        });
-      }
-
-      accountNameById = new Map();
-      if (Array.isArray(accRes.data)) {
-        accRes.data.forEach((a) => {
-          const id = String(a.AccountID || a.accountid || a.account_id || '').trim();
-          const nm = String(a.Name || a.name || '').trim();
-          if (id && nm) accountNameById.set(id, nm);
-        });
-      }
-
-      auditLogs = enrichLogsWithSideTables(Array.isArray(logsRes.data) ? logsRes.data : []);
-      auditRenderTable();
-
-      if (statusBar) {
-        statusBar.innerText = `بروزرسانی شد (${new Date().toLocaleTimeString('fa-IR')}) — تطبیق انجام‌شده با ${accountNameById.size} حساب و ${walletByAccount.size} کیف پول.`;
-      }
-    } catch (err) {
-      if (statusBar) statusBar.innerText = 'خطا در بارگذاری گزارش';
-      if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="8" style="padding:14px; text-align:center; color:#dc2626;">${esc(err.message || err)}</td></tr>`;
-      }
+      if (st) st.innerText = 'خطا: ' + (err.message || err);
     }
   };
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
-      auditLoadAll();
-      auditFetchProviderBalance();
-    }, 350);
+      p21LoadFromTable();
+    }, 400);
   });
 })();
 </script>
