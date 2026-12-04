@@ -5209,5 +5209,213 @@
       initDraggableSearchDock();
     });
   </script>
+  <!-- بخش گزارش خریدهای شرکت و پاسخ لحظه‌ای (انتهای صفحه) -->
+<section id="provider-logs-end-section" style="margin: 28px 0 12px; font-family: Tahoma, sans-serif; direction: rtl;">
+  <div style="background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border: 1px solid #dbeafe; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; color: #0f172a;">گزارش لحظه‌ای خریدها و پاسخ شرکت (جدیدترین در اول)</h3>
+        <div id="providerLogsStatusText" style="font-size: 12px; color: #475569; margin-top: 4px;">در حال آماده‌سازی...</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <input id="providerLogsSearch" type="text" placeholder="جستجو: نام، حساب، شماره، کد شرکت..." style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; min-width: 220px; background: #fff;" />
+        <button id="providerLogsRefreshBtn" type="button" style="padding: 8px 14px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-size: 13px; cursor: pointer;">به‌روزرسانی</button>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: right;">
+        <thead>
+          <tr style="background: #f0f9ff; color: #0f172a; border-bottom: 2px solid #bae6fd;">
+            <th style="padding: 10px 8px;">زمان</th>
+            <th style="padding: 10px 8px;">خریدار / حساب</th>
+            <th style="padding: 10px 8px;">موجودی دیناری</th>
+            <th style="padding: 10px 8px;">نوع / اپراتور / بسته</th>
+            <th style="padding: 10px 8px;">شماره مقصد</th>
+            <th style="padding: 10px 8px;">مبلغ (افغانی / دینار)</th>
+            <th style="padding: 10px 8px;">وضعیت و پاسخ / علت شرکت</th>
+            <th style="padding: 10px 8px;">کد شرکت / جزئیات</th>
+          </tr>
+        </thead>
+        <tbody id="providerLogsTableBody">
+          <tr>
+            <td colspan="8" style="padding: 16px; text-align: center; color: #64748b;">در حال بارگذاری اطلاعات...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const tbody = document.getElementById('providerLogsTableBody');
+  const statusEl = document.getElementById('providerLogsStatusText');
+  const searchEl = document.getElementById('providerLogsSearch');
+  const refreshBtn = document.getElementById('providerLogsRefreshBtn');
+
+  let allLogs = [];
+  let supaConfig = null;
+
+  function escHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtNum(val) {
+    if (val === null || val === undefined || val === '') return '—';
+    const n = Number(val);
+    return Number.isFinite(n) ? n.toLocaleString('en-US') : escHtml(val);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return escHtml(iso);
+    return d.toLocaleString('fa-IR');
+  }
+
+  function renderBadge(outcome, providerStatus) {
+    const st = String(outcome || providerStatus || '').toLowerCase();
+    if (st === 'success' || st === 'ok' || st === '1' || st === '2' || st === 'موفق') {
+      return '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-weight:bold;font-size:12px;">موفق</span>';
+    }
+    if (st === 'failed' || st === 'error' || st === '0' || st === 'ناموفق') {
+      return '<span style="background:#fee2e2;color:#991b1b;padding:3px 8px;border-radius:999px;font-weight:bold;font-size:12px;">ناموفق / خطا</span>';
+    }
+    return '<span style="background:#f1f5f9;color:#334155;padding:3px 8px;border-radius:999px;font-size:12px;">' + escHtml(outcome || providerStatus || 'نامشخص') + '</span>';
+  }
+
+  function renderLogs() {
+    if (!tbody) return;
+    const q = String(searchEl?.value || '').trim().toLowerCase();
+
+    const filtered = !q
+      ? allLogs
+      : allLogs.filter((row) => {
+          const hay = [
+            row.customer_name,
+            row.account_id,
+            row.target_phone,
+            row.operator_code,
+            row.bundle_name,
+            row.service_kind,
+            row.provider_tx_id,
+            row.reason_message
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="padding:16px;text-align:center;color:#64748b;">هیچ رکورد خریدی یافت نشد.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((row, idx) => {
+        const kindLabel = row.bundle_name || row.service_kind || 'خرید';
+        const opLabel = row.operator_code ? ` (${row.operator_code})` : '';
+        const afnText = row.amount_afn !== null && row.amount_afn !== undefined ? `${fmtNum(row.amount_afn)} افغانی` : '—';
+        const iqdText = row.amount_iqd !== null && row.amount_iqd !== undefined ? `${fmtNum(row.amount_iqd)} دینار` : '—';
+        const rawJsonStr = row.raw_response ? escHtml(JSON.stringify(row.raw_response, null, 2)) : '';
+        const detailId = `raw-resp-${idx}-${String(row.id || '').slice(0, 8)}`;
+
+        return `
+          <tr style="border-bottom:1px solid #e2e8f0;background:${idx === 0 ? '#f0fdf4' : '#ffffff'};">
+            <td style="padding:10px 8px;white-space:nowrap;">${fmtDate(row.created_at)}</td>
+            <td style="padding:10px 8px;">
+              <div style="font-weight:bold;color:#0f172a;">${escHtml(row.customer_name || 'نامشخص')}</div>
+              <div style="font-size:11px;color:#64748b;">حساب: ${escHtml(row.account_id || '—')}</div>
+            </td>
+            <td style="padding:10px 8px;font-weight:bold;color:#0369a1;">${fmtNum(row.customer_balance_iqd)} دینار</td>
+            <td style="padding:10px 8px;">${escHtml(kindLabel)}${escHtml(opLabel)}</td>
+            <td style="padding:10px 8px;direction:ltr;text-align:right;">${escHtml(row.target_phone || '—')}</td>
+            <td style="padding:10px 8px;">
+              <div>${afnText}</div>
+              <div style="font-size:11px;color:#64748b;">${iqdText}</div>
+            </td>
+            <td style="padding:10px 8px;max-width:260px;">
+              <div style="margin-bottom:4px;">${renderBadge(row.outcome_status, row.provider_status)}</div>
+              <div style="font-size:12px;color:#1e293b;line-height:1.5;">${escHtml(row.reason_message || 'پاسخی ثبت نشده')}</div>
+            </td>
+            <td style="padding:10px 8px;">
+              <div style="font-size:12px;color:#334155;">${escHtml(row.provider_tx_id || '—')}</div>
+              ${
+                rawJsonStr
+                  ? `<button type="button" onclick="var el=document.getElementById('${detailId}');if(el)el.style.display=el.style.display==='none'?'block':'none';" style="margin-top:4px;padding:3px 7px;font-size:11px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">پاسخ خام</button>
+                     <pre id="${detailId}" style="display:none;margin-top:6px;padding:8px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:11px;max-width:320px;max-height:180px;overflow:auto;direction:ltr;text-align:left;">${rawJsonStr}</pre>`
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function ensureConfig() {
+    if (supaConfig && supaConfig.supabaseUrl && supaConfig.supabaseKey) {
+      return supaConfig;
+    }
+    const resp = await fetch('/api/env', { cache: 'no-store' });
+    const data = await resp.json();
+    if (!resp.ok || !data?.supabaseUrl || !data?.supabaseKey) {
+      throw new Error('تنظیمات سوپابیس از /api/env دریافت نشد.');
+    }
+    supaConfig = {
+      supabaseUrl: String(data.supabaseUrl).replace(/\/+$/, ''),
+      supabaseKey: String(data.supabaseKey).trim()
+    };
+    return supaConfig;
+  }
+
+  async function loadProviderLogs() {
+    try {
+      if (statusEl) statusEl.textContent = 'در حال دریافت آخرین خریدها از دیتابیس...';
+      const cfg = await ensureConfig();
+      const url = `${cfg.supabaseUrl}/rest/v1/provider_purchase_logs?select=*&order=created_at.desc&limit=100`;
+
+      const resp = await fetch(url, {
+        headers: {
+          apikey: cfg.supabaseKey,
+          Authorization: `Bearer ${cfg.supabaseKey}`
+        },
+        cache: 'no-store'
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.message || data?.error || `خطای دیتابیس (${resp.status})`);
+      }
+
+      allLogs = Array.isArray(data) ? data : [];
+      renderLogs();
+      if (statusEl) {
+        statusEl.textContent = `تعداد رکوردهای نمایش‌داده‌شده: ${allLogs.length} | آخرین به‌روزرسانی: ${new Date().toLocaleTimeString('fa-IR')}`;
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'خطا در خواندن گزارش خریدها';
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding:16px;text-align:center;color:#b91c1c;">${escHtml(err.message || err)}</td></tr>`;
+      }
+    }
+  }
+
+  if (refreshBtn) refreshBtn.addEventListener('click', loadProviderLogs);
+  if (searchEl) searchEl.addEventListener('input', renderLogs);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadProviderLogs);
+  } else {
+    loadProviderLogs();
+  }
+})();
+</script>
 </body>
 </html>
