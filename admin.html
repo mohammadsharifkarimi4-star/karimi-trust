@@ -5776,7 +5776,7 @@
       initDraggableSearchDock();
     });
   </script>
-
+  
   <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار (فقط در بخش گزارشات، جدیدترین بالا، شماره‌گذاری سراسری، تاریخ میلادی کامل با روز هفته و ساعت/دقیقه/ثانیه، خلاصه روزانه) -->
 <section id="provider-21col-log-section" style="margin: 18px 0 12px; display: none;">
   <style>
@@ -6239,7 +6239,7 @@
     if (!client) return { refMap, walletMap, nameMap };
 
     const [wTxRes, wRes, accRes] = await Promise.all([
-      client.from('credit_wallet_transactions').select('tx_id,account_id,external_ref,amount_afn,amount_iqd,target_phone,operator_code,bundle_id').limit(1000),
+      client.from('credit_wallet_transactions').select('tx_id,account_id,wallet_id,external_ref,amount_afn,amount_iqd,target_phone,operator_code,bundle_id,description,created_at').limit(1000),
       client.from('credit_wallets').select('account_id,wallet_id,balance_iqd'),
       client.from('accounts').select('*')
     ]);
@@ -6288,10 +6288,31 @@
 
     const provBefore = obj.provider_balance_before ?? null;
     const provAfter = obj.provider_balance_after ?? obj.balance ?? null;
-    const provStatus = obj.provider_status ?? (obj.raw_response?.status ?? obj.status ?? 'synced');
-    const outcomeStatus = obj.outcome_status ?? 'success';
-    const reasonMsg = obj.reason_message ?? `${bundleName || serviceKind} (${operatorCode || ''})`;
-    const createdAt = obj.created_at || new Date().toISOString();
+    const rawDesc = String(
+      obj.description ??
+      side?.description ??
+      obj.raw_response?.description ??
+      obj.reason_message ??
+      ''
+    ).trim();
+
+    function extractStatusFromDescText(txt) {
+      const s = String(txt || '');
+      const m = s.match(/وضعیت\s*[:：]\s*([^|\n\r]+)/);
+      if (m && m[1]) {
+        return m[1].trim();
+      }
+      if (s.includes('در حال بررسی')) return 'در حال بررسی';
+      if (s.includes('غیر موفق') || s.includes('ناموفق') || s.includes('برگشت وجه')) return 'غیر موفق';
+      if (s.includes('موفق')) return 'موفق';
+      return '';
+    }
+
+    const parsedTextStatus = extractStatusFromDescText(rawDesc);
+    const provStatus = obj.provider_status ?? (parsedTextStatus || obj.raw_response?.status || obj.status || 'synced');
+    const outcomeStatus = parsedTextStatus || obj.outcome_status || 'نامشخص';
+    const reasonMsg = rawDesc || obj.reason_message || `${bundleName || serviceKind} (${operatorCode || ''})`;
+    const createdAt = obj.created_at || side?.created_at || new Date().toISOString();
 
     return {
       created_at: createdAt,
@@ -6341,7 +6362,8 @@
       st.includes('pending') ||
       st.includes('review') ||
       st.includes('بررسی') ||
-      desc.includes('در حال بررسی')
+      desc.includes('در حال بررسی') ||
+      desc.includes('وضعیت: در حال بررسی')
     );
   }
 
@@ -6742,7 +6764,37 @@
         .limit(400);
 
       if (error) throw new Error(error.message);
-      const rows = sortNewestFirst((Array.isArray(data) ? data : []).map((d) => normalizeRow(d, maps)));
+      const baseRows = (Array.isArray(data) ? data : []).map((d) => normalizeRow(d, maps));
+
+      // همچنین اگر تراکنش‌هایی در credit_wallet_transactions وجود دارند که وضعیتشان در متن توضیح نوشته شده (مثلاً در حال بررسی) و در provider_purchase_logs نیستند، به لیست اضافه شوند
+      const seenTxIds = new Set(baseRows.map((r) => String(r.provider_tx_id || '').trim()).filter(Boolean));
+      if (maps.refMap && maps.refMap.size) {
+        const seenSideTx = new Set();
+        maps.refMap.forEach((sideTx) => {
+          const idKey = String(sideTx.tx_id || '').trim();
+          if (!idKey || seenSideTx.has(idKey)) return;
+          seenSideTx.add(idKey);
+          const descStr = String(sideTx.description || '');
+          const isBundleOrTopup = String(sideTx.operation_type || '').includes('bundle') || String(sideTx.operation_type || '').includes('topup') || Boolean(sideTx.bundle_id);
+          if ((isBundleOrTopup || descStr.includes('وضعیت:')) && !seenTxIds.has(idKey) && !seenTxIds.has(String(sideTx.external_ref || '').trim())) {
+            seenTxIds.add(idKey);
+            baseRows.push(normalizeRow({
+              provider_tx_id: sideTx.tx_id,
+              account_id: sideTx.account_id,
+              wallet_id: sideTx.wallet_id,
+              amount_iqd: sideTx.amount_iqd,
+              amount_afn: sideTx.amount_afn,
+              target_phone: sideTx.target_phone,
+              operator_code: sideTx.operator_code,
+              bundle_id: sideTx.bundle_id,
+              description: sideTx.description,
+              created_at: sideTx.created_at
+            }, maps));
+          }
+        });
+      }
+
+      const rows = sortNewestFirst(baseRows);
       window._p21Rows = rows;
       p21Render(rows);
       if (st) st.innerText = `نمایش ${rows.length} تراکنش (جدیدترین در بالا) | بروزرسانی: ${gregorianFullDateTime(new Date().toISOString())}`;
