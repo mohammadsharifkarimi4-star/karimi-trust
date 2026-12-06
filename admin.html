@@ -871,8 +871,10 @@
 
     .wallet-nav-item {
       flex: 1;
+      min-width: 0;
+      padding: 0 2px;
       height: 48px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: none;
       background: transparent;
       color: var(--ink-secondary);
@@ -881,9 +883,10 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.67rem;
+      font-size: 0.62rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
 
@@ -1464,11 +1467,6 @@
     <div class="real-spinner-label" id="fullPageLoaderText">در حال بارگذاری اطلاعات...</div>
   </div>
 
-  <!-- دکمه سرچ کوچک و قابل تحرک -->
-  <div id="draggableSearchDock" class="draggable-search-dock" title="بکشید تا جابه‌جا شود یا برای جستجو بزنید">
-    <button type="button" class="floating-search-trigger" onclick="handleSearchDockClick('modal')" title="جستجوی سریع">🔍</button>
-    <button type="button" class="side-search-sheet-btn" onclick="handleSearchDockClick('side')" title="باز کردن جستجو در کنار صفحه">◧</button>
-  </div>
 
   <!-- کشو / مودال جستجو -->
   <div id="searchDrawerModal" onclick="closeSearchDrawerOnBack(event)">
@@ -1662,10 +1660,7 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>📜 دفتر کل مرکزی تراکنش‌ها</h3>
-          <div class="flex-row" style="gap:6px;">
-            <button class="btn btn-sm" style="background:var(--emerald-deep);" onclick="playInteractionEffect(); openGlobalSelectAccountModal()">➕ ایجاد تراکنش</button>
-            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
-          </div>
+          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
         </div>
 
         <div class="form-group ledger-customer-picker" id="globalLedgerPickerWrapper" style="margin-bottom: 10px;">
@@ -1678,8 +1673,12 @@
           <div id="globalLedgerAccountDropdown" class="ledger-picker-dropdown"></div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 12px;">
+        <div class="form-group" style="margin-bottom: 10px;">
           <input type="text" id="globalLedgerSearchInput" placeholder="🔍 جستجو در تراکنش‌ها (مبلغ، شرح یا کُد)..." oninput="renderGlobalTransactionsList()">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <button type="button" class="btn" style="padding: 10px 14px; border-radius: 14px; font-size: 0.86rem;" onclick="playInteractionEffect(); openGlobalSelectAccountModal()">➕ ایجاد تراکنش جدید</button>
         </div>
 
         <div id="globalTransactionsListContainer" class="edge-to-edge-wrapper"></div>
@@ -1864,7 +1863,44 @@
     <a href="index.html" class="back-home">← بازگشت به صفحه اصلی سایت</a>
   </div>
 
-  <!-- نوار ناوبری پایین -->
+  <!-- مودال ماشین‌حساب مبلغ -->
+  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px;">
+    <div class="modal-card-box" style="max-width:340px; padding:16px;" onclick="event.stopPropagation()">
+      <div class="flex-row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3 style="margin:0;">🧮 ماشین‌حساب</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
+      </div>
+      <div id="calcDisplayExpr" style="background:var(--surface-soft); border:1px solid var(--border-subtle); border-radius:10px; padding:6px 10px; font-size:0.78rem; color:var(--ink-secondary); text-align:left; min-height:28px; margin-bottom:6px;" dir="ltr">0</div>
+      <div id="calcDisplayVal" style="background:#ffffff; border:1.5px solid var(--emerald-primary); border-radius:12px; padding:10px 12px; font-size:1.35rem; font-weight:900; color:var(--emerald-dark); text-align:left; margin-bottom:10px;" dir="ltr">0</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:7px;" dir="ltr">
+        <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('AC')">AC</button>
+        <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('DEL')">DEL</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('/')">÷</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('*')">×</button>
+
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('7')">7</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('8')">8</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('9')">9</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('-')">-</button>
+
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('4')">4</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('5')">5</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('6')">6</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('+')">+</button>
+
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('1')">1</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('2')">2</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('3')">3</button>
+        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcEval()">=</button>
+
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff; grid-column:span 2;" onclick="calcPress('0')">0</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('.')">.</button>
+        <button type="button" class="btn" style="padding:10px;" onclick="calcApplyResult()">ثبت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نوار ناوبری پایین (۶ تب شامل جستجو) -->
   <nav id="walletBottomNav" class="wallet-bottom-nav" aria-label="ناوبری سریع">
     <button type="button" class="wallet-nav-item active-nav" id="navBtnDashboard" onclick="playInteractionEffect(); openViewWithLoader('viewDashboard', false)">
       <span class="wallet-nav-icon">🏠</span>
@@ -1877,6 +1913,10 @@
     <button type="button" class="wallet-nav-item" id="navBtnLedger" onclick="playInteractionEffect(); openAllTransactionsPage()">
       <span class="wallet-nav-icon">📜</span>
       <span>دفتر کل</span>
+    </button>
+    <button type="button" class="wallet-nav-item" id="navBtnSearch" onclick="playInteractionEffect(); openSearchDrawer('modal')">
+      <span class="wallet-nav-icon">🔍</span>
+      <span>جستجو</span>
     </button>
     <button type="button" class="wallet-nav-item" id="navBtnStats" onclick="playInteractionEffect(); openViewWithLoader('viewGlobalStatsPage', false)">
       <span class="wallet-nav-icon">📊</span>
@@ -1925,7 +1965,10 @@
         </div>
         <div class="form-group">
           <label>۴. مبلغ تسویه جزئی:</label>
-          <input type="number" inputmode="numeric" id="settlementPartialAmount" placeholder="مبلغ را وارد کنید..." dir="ltr" style="text-align:right; font-weight:900; font-size:1.05rem;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" step="any" inputmode="decimal" id="settlementPartialAmount" placeholder="مبلغ را وارد کنید..." dir="ltr" style="flex:1; text-align:right; font-weight:900; font-size:1.05rem;">
+            <button type="button" class="btn btn-info btn-sm" style="height:44px; padding:0 12px; border-radius:14px; font-size:1rem; flex-shrink:0;" onclick="playInteractionEffect(); openQuickCalc('settlementPartialAmount')" title="ماشین‌حساب">🧮</button>
+          </div>
         </div>
       </div>
 
@@ -2002,7 +2045,10 @@
 
       <div class="form-group">
         <label>۴. مبلغ تراکنش:</label>
-        <input type="number" inputmode="numeric" id="txAmountInput" placeholder="ورود عدد..." dir="ltr" style="text-align:right; font-weight:900; font-size:1.15rem; color:var(--emerald-dark);">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" step="any" inputmode="decimal" id="txAmountInput" placeholder="ورود عدد..." dir="ltr" style="flex:1; text-align:right; font-weight:900; font-size:1.15rem; color:var(--emerald-dark);">
+          <button type="button" class="btn btn-info btn-sm" style="height:46px; padding:0 13px; border-radius:14px; font-size:1rem; flex-shrink:0;" onclick="playInteractionEffect(); openQuickCalc('txAmountInput')" title="ماشین‌حساب">🧮</button>
+        </div>
       </div>
 
       <div class="form-group"><label>۵. توضیحات / شرح تراکنش (رسید انتقال):</label><textarea id="txDesc" placeholder="توضیحات تراکنش یا شرح حواله..."></textarea></div>
@@ -2320,20 +2366,8 @@
       const now = Date.now();
       if (now - lastSoundTime < 90) return;
       lastSoundTime = now;
-      if (navigator.vibrate) { navigator.vibrate(20); }
-      try {
-        let ctx = new (window.AudioContext || window.webkitAudioContext)();
-        let osc = ctx.createOscillator();
-        let gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, ctx.currentTime);
-        gain.gain.setValueAtTime(0.018, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.045);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.045);
-      } catch(e) {}
+      if (navigator.vibrate) { navigator.vibrate(14); }
+      // صدای کلیک عمداً غیرفعال شده است
     }
 
     function handleBrokerNavigation() {
@@ -2848,8 +2882,119 @@
     // ==========================================================================
     // ماژول ۴: بارگذاری داده‌ها و مرتب‌سازی حساب‌ها از قدیمی به جدید
     // ==========================================================================
+
+    // ==========================================================================
+    // کش سریع مرورگر (localStorage) و ماشین‌حساب مبلغ
+    // ==========================================================================
+    const CACHE_KEY_PREFIX = "karimi_trust_fast_cache_v1_";
+
+    function saveFastCacheToStorage() {
+      try {
+        const adminKey = currentLoggedInAdmin ? String(currentLoggedInAdmin.id) : "default";
+        const payload = {
+          ts: Date.now(),
+          accounts: allAccounts,
+          transactions: allTransactions,
+          admins: allAdmins,
+          opTypes: customOpTypes,
+          ownerSettings: ownerSettings
+        };
+        localStorage.setItem(CACHE_KEY_PREFIX + adminKey, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreFastCacheFromStorage() {
+      try {
+        const adminKey = currentLoggedInAdmin ? String(currentLoggedInAdmin.id) : "default";
+        const raw = localStorage.getItem(CACHE_KEY_PREFIX + adminKey);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.accounts)) return false;
+
+        allAccounts = parsed.accounts || [];
+        allTransactions = parsed.transactions || [];
+        if (Array.isArray(parsed.admins) && parsed.admins.length > 0) allAdmins = parsed.admins;
+        if (Array.isArray(parsed.opTypes) && parsed.opTypes.length > 0) customOpTypes = parsed.opTypes;
+        if (parsed.ownerSettings && parsed.ownerSettings.id) ownerSettings = { ...ownerSettings, ...parsed.ownerSettings };
+
+        renderDashboardStats();
+        renderAccountsList(allAccounts);
+        populateOpTypeSelect();
+        populateGlobalLedgerAccountFilterOptions();
+        renderDashboardMenu();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let calcTargetInputId = null;
+    let calcExpr = "0";
+
+    function openQuickCalc(targetId) {
+      calcTargetInputId = targetId;
+      const curVal = document.getElementById(targetId)?.value;
+      calcExpr = curVal && !isNaN(parseFloat(curVal)) ? String(parseFloat(curVal)) : "0";
+      refreshCalcDisplay();
+      document.getElementById("quickCalcModal").style.display = "flex";
+    }
+
+    function closeQuickCalc() {
+      document.getElementById("quickCalcModal").style.display = "none";
+    }
+
+    function refreshCalcDisplay() {
+      const exprEl = document.getElementById("calcDisplayExpr");
+      const valEl = document.getElementById("calcDisplayVal");
+      if (exprEl) exprEl.innerText = calcExpr;
+      if (valEl) valEl.innerText = calcExpr;
+    }
+
+    function calcPress(token) {
+      if (token === 'AC') {
+        calcExpr = "0";
+      } else if (token === 'DEL') {
+        calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : "0";
+      } else {
+        const ops = ['+', '-', '*', '/'];
+        const lastChar = calcExpr.slice(-1);
+        if (ops.includes(token) && ops.includes(lastChar)) {
+          calcExpr = calcExpr.slice(0, -1) + token;
+        } else if (calcExpr === "0" && !ops.includes(token) && token !== '.') {
+          calcExpr = token;
+        } else {
+          calcExpr += token;
+        }
+      }
+      refreshCalcDisplay();
+    }
+
+    function calcEval() {
+      try {
+        const cleanExpr = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+        if (!cleanExpr) return;
+        const result = Function('"use strict";return (' + cleanExpr + ')')();
+        if (typeof result === 'number' && isFinite(result)) {
+          calcExpr = String(Math.round((result + Number.EPSILON) * 1000000) / 1000000);
+          refreshCalcDisplay();
+        }
+      } catch (e) {}
+    }
+
+    function calcApplyResult() {
+      calcEval();
+      const target = document.getElementById(calcTargetInputId);
+      if (target) {
+        const num = parseFloat(calcExpr);
+        target.value = isNaN(num) ? "" : String(num);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      closeQuickCalc();
+    }
+
     async function loadDataFromSupabase(showLoader = true) {
-      if (showLoader) {
+      const hadCache = restoreFastCacheFromStorage();
+      if (showLoader && !hadCache) {
         showFullPageLoader("در حال دریافت و همگام‌سازی اطلاعات...");
       }
 
@@ -2922,6 +3067,8 @@
         populateOpTypeSelect();
         populateGlobalLedgerAccountFilterOptions();
         renderDashboardMenu();
+
+        saveFastCacheToStorage();
 
         if (currentAccountId) {
           let found = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(currentAccountId));
@@ -3289,9 +3436,9 @@
           return op === 'حواله' || op === 'انتقال';
         }).length;
         kpiBanner.innerHTML = `
-          <div class="stats-kpi-box">
+          <div class="stats-kpi-box" style="cursor:pointer; border-color:var(--emerald-primary);" onclick="playInteractionEffect(); openViewWithLoader('viewAccounts')" title="مشاهده لیست حساب‌ها">
             <div class="stats-kpi-num">${formatEnNum(allAccounts.length)}</div>
-            <div class="stats-kpi-label">👥 کل حساب‌ها</div>
+            <div class="stats-kpi-label">👥 کل حساب‌ها ←</div>
           </div>
           <div class="stats-kpi-box">
             <div class="stats-kpi-num" style="color:var(--info-blue);">${formatEnNum(allTransactions.length)}</div>
@@ -3831,12 +3978,15 @@
       if(debtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکاری وجود ندارد</div>`; return; }
       
       debtors.forEach(d => {
+        const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(d.id));
+        const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
         container.innerHTML += `
-          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:12px;">
-            <input type="checkbox" onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:22px; height:22px; accent-color:var(--debit-red); cursor:pointer;">
-            <div style="flex:1;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\\'")}')">
-              <div class="stat-row"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
+          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:10px;">
+            <input type="checkbox" onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--debit-red); cursor:pointer;">
+            <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\'")}')">
+              <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
         `;
       });
@@ -3847,6 +3997,45 @@
       if (isChecked) selectedDebtorsMap[key] = { curr, amt };
       else delete selectedDebtorsMap[key];
       updateDebtorsBatchSummary();
+    }
+
+    function buildSelectedReportText(mapObj, titleLabel) {
+      let lines = [`📋 *${titleLabel}*`, `────────────────`];
+      let currs = {};
+      let count = 0;
+      for (let k in mapObj) {
+        const item = mapObj[k];
+        const accId = k.split('_')[0];
+        const acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(accId));
+        const accName = acc ? String(getVal(acc, ['Name', 'name'])) : accId;
+        lines.push(`• ${accName}: ${formatEnMoney(item.amt)} ${item.curr}`);
+        if (!currs[item.curr]) currs[item.curr] = 0;
+        currs[item.curr] += item.amt;
+        count++;
+      }
+      if (count === 0) return "";
+      lines.push(`────────────────`, `تعداد انتخاب‌شده: ${formatEnNum(count)}`);
+      for (let c in currs) lines.push(`▫️ مجموع ${c}: ${formatEnMoney(currs[c])}`);
+      return lines.join('\n');
+    }
+
+    function shareSelectedReportWhatsApp(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const title = kind === 'debtors' ? 'گزارش بدهکاران انتخاب‌شده' : 'گزارش بستانکاران انتخاب‌شده';
+      const txt = buildSelectedReportText(mapObj, title);
+      if (!txt) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    function printSelectedReportPDF(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const title = kind === 'debtors' ? 'گزارش بدهکاران انتخاب‌شده' : 'گزارش بستانکاران انتخاب‌شده';
+      const txt = buildSelectedReportText(mapObj, title).replace(/\*/g, '');
+      if (!txt) return;
+      const w = window.open('', '_blank');
+      if (!w) { alert("لطفاً پاپ‌آپ مرورگر را برای خروجی PDF فعال کنید."); return; }
+      w.document.write(`<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Vazirmatn,tahoma,sans-serif;padding:24px;line-height:1.9;color:#111;}pre{white-space:pre-wrap;font-size:15px;background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #cbd5e1;}</style></head><body><h2>${title}</h2><pre>${txt}</pre><script>window.print();<\/script></body></html>`);
+      w.document.close();
     }
 
     function updateDebtorsBatchSummary() {
@@ -3866,6 +4055,7 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#fca5a5;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
+      html += `<div class="flex-row" style="gap:8px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareSelectedReportWhatsApp('debtors')">💬 ارسال متن/واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="printSelectedReportPDF('debtors')">📄 خروجی PDF</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
@@ -3911,12 +4101,15 @@
       if(creditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکاری وجود ندارد</div>`; return; }
       
       creditors.forEach(c => {
+        const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(c.id));
+        const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
         container.innerHTML += `
-          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:12px;">
-            <input type="checkbox" onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:22px; height:22px; accent-color:var(--credit-green); cursor:pointer;">
-            <div style="flex:1;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\\'")}')">
-              <div class="stat-row"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
+          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:10px;">
+            <input type="checkbox" onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
+            <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\'")}')">
+              <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
         `;
       });
@@ -3946,6 +4139,7 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#6ee7b7;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
+      html += `<div class="flex-row" style="gap:8px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareSelectedReportWhatsApp('creditors')">💬 ارسال متن/واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="printSelectedReportPDF('creditors')">📄 خروجی PDF</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
