@@ -5776,7 +5776,7 @@
       initDraggableSearchDock();
     });
   </script>
-  
+
   <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار (فقط در بخش گزارشات، جدیدترین بالا، شماره‌گذاری سراسری، تاریخ میلادی کامل با روز هفته و ساعت/دقیقه/ثانیه، خلاصه روزانه) -->
 <section id="provider-21col-log-section" style="margin: 18px 0 12px; display: none;">
   <style>
@@ -5917,6 +5917,129 @@
       word-break: break-all;
       margin: 0;
     }
+  
+    .k-pending-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(224, 242, 254, 0.85));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .k-filter-pill-btn {
+      padding: 6px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .k-filter-pill-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+    .k-badge-pending {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      background: rgba(245, 158, 11, 0.22);
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .k-admin-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(239, 246, 255, 0.95), rgba(240, 253, 250, 0.95));
+      border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+    .k-admin-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+    .k-admin-field {
+      margin-bottom: 8px;
+    }
+    .k-admin-field label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 3px;
+    }
+    .k-admin-field input,
+    .k-admin-field textarea,
+    .k-admin-field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: #fff;
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .k-admin-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .k-btn-success-3d {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .k-btn-refund-3d {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #dc2626 0%, #e11d48 100%);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .k-btn-desc-3d {
+      grid-column: 1 / -1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .k-admin-msg {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: none;
+    }
+    .k-admin-msg.show { display: block; }
+    .k-admin-msg.ok { background: rgba(209, 250, 229, 0.95); color: #065f46; }
+    .k-admin-msg.err { background: rgba(254, 226, 226, 0.95); color: #991b1b; }
+
   </style>
 
   <div class="k-audit-glass">
@@ -5930,6 +6053,14 @@
         <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.73rem; width:auto;" onclick="p21LoadFromTable()">🔄 بروزرسانی</button>
         <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:0.73rem; width:auto;" onclick="p21ToggleReport(false)">بستن</button>
       </div>
+    </div>
+
+        <div class="k-pending-bar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" id="p21FilterAllBtn" class="k-filter-pill-btn active" onclick="p21SetStatusFilter('all')">همه تراکنش‌ها</button>
+        <button type="button" id="p21FilterPendingBtn" class="k-filter-pill-btn" onclick="p21SetStatusFilter('pending')">⏳ فقط در حال بررسی</button>
+      </div>
+      <div id="p21PendingCounter" style="font-size:0.7rem; font-weight:900; color:#92400e;">در حال بررسی: ۰</div>
     </div>
 
     <div class="form-group" style="margin-bottom:8px;">
@@ -6186,13 +6317,248 @@
     };
   }
 
+
+  window._p21StatusFilter = 'all';
+  window._p21SelectedRow = null;
+
+  function toEnNum(v) {
+    if (v === null || v === undefined || v === '') return NaN;
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    let s = String(v).trim();
+    for (let i = 0; i < 10; i++) {
+      s = s.replaceAll(persian[i], String(i)).replaceAll(arabic[i], String(i));
+    }
+    s = s.replace(/,/g, '');
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function isPendingRow(row) {
+    const st = String(row.outcome_status || row.provider_status || '').toLowerCase();
+    const desc = String(row.reason_message || row.raw_response?.description || '').toLowerCase();
+    return (
+      st.includes('pending') ||
+      st.includes('review') ||
+      st.includes('بررسی') ||
+      desc.includes('در حال بررسی')
+    );
+  }
+
+  function buildOfficialDescription(row, statusLabel) {
+    const txCode = row.provider_tx_id || '—';
+    const bName = row.bundle_name || row.service_kind || 'بسته';
+    const phone = row.target_phone || '—';
+    const op = row.operator_code || '—';
+    const acc = row.account_id || '—';
+    const cust = row.customer_name || acc;
+    const wallet = row.wallet_id || (acc !== '—' ? `CW-${acc}` : '—');
+    const iqd = Number.isFinite(Number(row.amount_iqd)) ? `${Number(row.amount_iqd).toLocaleString('en-US')} دینار` : '—';
+    return `وضعیت: ${statusLabel} | بسته (${bName}) برای شماره ${phone} | شبکه: ${op} | حساب: ${cust} (${acc}) | کیف پول: ${wallet} | مبلغ: ${iqd} | کد پیگیری: ${txCode}`;
+  }
+
+  window.p21SetStatusFilter = function (mode) {
+    window._p21StatusFilter = mode === 'pending' ? 'pending' : 'all';
+    document.getElementById('p21FilterAllBtn')?.classList.toggle('active', window._p21StatusFilter === 'all');
+    document.getElementById('p21FilterPendingBtn')?.classList.toggle('active', window._p21StatusFilter === 'pending');
+    p21Render(window._p21Rows || []);
+  };
+
+  function showAdminMsg(type, text) {
+    const box = document.getElementById('p21AdminActionMsg');
+    if (!box) return;
+    box.className = 'k-admin-msg show ' + type;
+    box.textContent = text;
+  }
+
+  window.p21ReplaceDescriptionOnly = async function (idx) {
+    const r = (window._p21Filtered || window._p21Rows || [])[idx];
+    if (!r) return;
+    const client = await getClient();
+    if (!client) {
+      showAdminMsg('err', 'اتصال دیتابیس برقرار نیست.');
+      return;
+    }
+    const officialDesc = document.getElementById('p21AdminOfficialDesc')?.value?.trim() || buildOfficialDescription(r, 'در حال بررسی');
+    const txId = String(r.provider_tx_id || '').trim();
+    if (!txId) {
+      showAdminMsg('err', 'کد تراکنش یافت نشد.');
+      return;
+    }
+    try {
+      await client
+        .from('credit_wallet_transactions')
+        .update({ description: officialDesc })
+        .or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
+    } catch (_) {}
+    try {
+      await client
+        .from('provider_purchase_logs')
+        .update({ reason_message: officialDesc })
+        .eq('provider_tx_id', txId);
+    } catch (_) {}
+    r.reason_message = officialDesc;
+    showAdminMsg('ok', 'شرح تراکنش با شرح اصلی جایگزین شد.');
+    p21Render(window._p21Rows || []);
+  };
+
+  window.p21MarkConfirmedSuccessByAccount = async function (idx) {
+    const r = (window._p21Filtered || window._p21Rows || [])[idx];
+    if (!r) return;
+    const client = await getClient();
+    if (!client) {
+      showAdminMsg('err', 'اتصال دیتابیس برقرار نیست.');
+      return;
+    }
+    const enteredAccId = String(document.getElementById('p21AdminAccountId')?.value || r.account_id || '').trim();
+    const txId = String(r.provider_tx_id || '').trim();
+    const officialDesc = document.getElementById('p21AdminOfficialDesc')?.value?.trim() || buildOfficialDescription({ ...r, account_id: enteredAccId || r.account_id }, 'موفق');
+
+    if (!enteredAccId) {
+      showAdminMsg('err', 'لطفاً آی‌دی اکانت (AccountID) را وارد کنید.');
+      return;
+    }
+
+    try {
+      if (txId) {
+        await client
+          .from('credit_wallet_transactions')
+          .update({
+            account_id: enteredAccId,
+            description: officialDesc
+          })
+          .or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
+      }
+    } catch (_) {}
+
+    try {
+      if (txId) {
+        await client
+          .from('provider_purchase_logs')
+          .update({
+            account_id: enteredAccId,
+            outcome_status: 'success',
+            provider_status: 'success',
+            reason_message: officialDesc
+          })
+          .eq('provider_tx_id', txId);
+      }
+    } catch (_) {}
+
+    r.account_id = enteredAccId;
+    r.outcome_status = 'success';
+    r.provider_status = 'success';
+    r.reason_message = officialDesc;
+    showAdminMsg('ok', `وضعیت تراکنش برای اکانت ${enteredAccId} به حالت قطعی موفق تغییر کرد.`);
+    p21Render(window._p21Rows || []);
+  };
+
+  window.p21MarkUnsentAndRefund = async function (idx) {
+    const r = (window._p21Filtered || window._p21Rows || [])[idx];
+    if (!r) return;
+    const client = await getClient();
+    if (!client) {
+      showAdminMsg('err', 'اتصال دیتابیس برقرار نیست.');
+      return;
+    }
+
+    const accId = String(document.getElementById('p21AdminAccountId')?.value || r.account_id || '').trim();
+    const walletId = String(document.getElementById('p21AdminWalletId')?.value || r.wallet_id || (accId ? `CW-${accId}` : '')).trim();
+    const refundAmount = toEnNum(document.getElementById('p21AdminRefundAmount')?.value || r.amount_iqd);
+    const txId = String(r.provider_tx_id || '').trim();
+
+    if (!accId || !walletId) {
+      showAdminMsg('err', 'آی‌دی اکانت و آی‌دی کیف پول را وارد کنید.');
+      return;
+    }
+    if (!Number.isFinite(refundAmount) || refundAmount <= 0) {
+      showAdminMsg('err', 'مبلغ برگشتی معتبر (بیشتر از صفر) وارد کنید.');
+      return;
+    }
+
+    const officialDesc = document.getElementById('p21AdminOfficialDesc')?.value?.trim() ||
+      buildOfficialDescription({ ...r, account_id: accId, wallet_id: walletId }, 'ارسال نشده - برگشت وجه');
+
+    try {
+      const { data: wRow } = await client
+        .from('credit_wallets')
+        .select('wallet_id, account_id, balance_iqd')
+        .eq('wallet_id', walletId)
+        .maybeSingle();
+
+      const currentBal = toEnNum(wRow?.balance_iqd);
+      const safeCurrentBal = Number.isFinite(currentBal) ? currentBal : 0;
+      const nextBal = safeCurrentBal + refundAmount;
+
+      await client
+        .from('credit_wallets')
+        .update({ balance_iqd: nextBal, updated_at: new Date().toISOString() })
+        .eq('wallet_id', walletId);
+
+      const refundTxId = 'REF-' + (txId || Math.floor(100000 + Math.random() * 900000));
+      await client.from('credit_wallet_transactions').insert({
+        tx_id: refundTxId,
+        wallet_id: walletId,
+        account_id: accId,
+        operation_type: 'bundle_topup_refund',
+        direction: 'credit',
+        amount_iqd: refundAmount,
+        amount_afn: 0,
+        exchange_rate: Number(r.exchange_rate || 0),
+        target_phone: r.target_phone || null,
+        operator_code: r.operator_code || null,
+        bundle_id: r.bundle_id || null,
+        external_ref: txId || null,
+        main_tx_id: txId || null,
+        description: `برگشت وجه بابت تراکنش ارسال‌نشده (${txId || '—'}) | ${officialDesc}`
+      });
+
+      if (txId) {
+        await client
+          .from('credit_wallet_transactions')
+          .update({
+            account_id: accId,
+            wallet_id: walletId,
+            description: officialDesc
+          })
+          .or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
+
+        await client
+          .from('provider_purchase_logs')
+          .update({
+            account_id: accId,
+            wallet_id: walletId,
+            outcome_status: 'unsent_refunded',
+            provider_status: 'unsent',
+            reason_message: officialDesc
+          })
+          .eq('provider_tx_id', txId);
+      }
+
+      r.account_id = accId;
+      r.wallet_id = walletId;
+      r.outcome_status = 'unsent_refunded';
+      r.provider_status = 'unsent';
+      r.reason_message = officialDesc;
+      showAdminMsg('ok', `ارسال نشده ثبت شد و مبلغ ${refundAmount.toLocaleString('en-US')} دینار به کیف پول ${walletId} (اکانت ${accId}) برگشت داده شد.`);
+      p21Render(window._p21Rows || []);
+    } catch (err) {
+      showAdminMsg('err', 'خطا در برگشت وجه: ' + (err.message || err));
+    }
+  };
+
   window.p21OpenModal = function (idx) {
     const r = (window._p21Filtered || window._p21Rows || [])[idx];
     const modal = document.getElementById('p21DetailModal');
     const body = document.getElementById('p21DetailBody');
     if (!r || !modal || !body) return;
 
+    window._p21SelectedRow = r;
     const rawJson = esc(JSON.stringify(r.raw_response || r, null, 2));
+    const defaultOfficialDesc = buildOfficialDescription(r, 'موفق');
+    const defaultWallet = r.wallet_id || (r.account_id ? `CW-${r.account_id}` : '');
+    const defaultAmount = r.amount_iqd ?? '';
+
     body.innerHTML = `
       <div class="k-sheet-grid">
         <div class="k-sheet-box"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
@@ -6208,7 +6574,35 @@
         <span>وضعیت و علت / پیام</span>
         <strong>${esc(r.outcome_status || '—')} — ${esc(r.reason_message || '—')}</strong>
       </div>
-      <pre class="k-sheet-json">${rawJson}</pre>
+
+      <div class="k-admin-box">
+        <h4>مدیریت وضعیت تراکنش‌های در حال بررسی</h4>
+        <div class="k-admin-field">
+          <label for="p21AdminAccountId">آی‌دی اکانت (AccountID)</label>
+          <input type="text" id="p21AdminAccountId" value="${esc(r.account_id || '')}" placeholder="مثلاً ACC-1001" dir="ltr">
+        </div>
+        <div class="k-admin-field">
+          <label for="p21AdminWalletId">آی‌دی کیف پول (WalletID)</label>
+          <input type="text" id="p21AdminWalletId" value="${esc(defaultWallet)}" placeholder="مثلاً CW-ACC-1001" dir="ltr">
+        </div>
+        <div class="k-admin-field">
+          <label for="p21AdminRefundAmount">مبلغ برگشتی (دینار - برای حالت ارسال نشده)</label>
+          <input type="text" id="p21AdminRefundAmount" value="${esc(defaultAmount)}" placeholder="مبلغ دینار برای برگشت به کیف پول" dir="ltr">
+        </div>
+        <div class="k-admin-field">
+          <label for="p21AdminOfficialDesc">شرح اصلی جایگزین‌شونده</label>
+          <textarea id="p21AdminOfficialDesc" rows="2">${esc(defaultOfficialDesc)}</textarea>
+        </div>
+
+        <div class="k-admin-actions-grid">
+          <button type="button" class="k-btn-success-3d" onclick="p21MarkConfirmedSuccessByAccount(${idx})">✅ قطعی موفق شده (با آی‌دی اکانت)</button>
+          <button type="button" class="k-btn-refund-3d" onclick="p21MarkUnsentAndRefund(${idx})">↩️ ارسال نشده و برگشت وجه</button>
+          <button type="button" class="k-btn-desc-3d" onclick="p21ReplaceDescriptionOnly(${idx})">📝 جایگزینی شرح با شرح اصلی</button>
+        </div>
+        <div id="p21AdminActionMsg" class="k-admin-msg"></div>
+      </div>
+
+      <pre class="k-sheet-json" style="margin-top:8px;">${rawJson}</pre>
     `;
     modal.classList.add('open');
   };
@@ -6222,10 +6616,18 @@
     if (!wrap) return;
 
     const ordered = sortNewestFirst(rows);
+    const pendingCount = ordered.filter(isPendingRow).length;
+    const pCounter = document.getElementById('p21PendingCounter');
+    if (pCounter) pCounter.textContent = `در حال بررسی: ${pendingCount.toLocaleString('en-US')}`;
+
+    const modeFiltered = window._p21StatusFilter === 'pending'
+      ? ordered.filter(isPendingRow)
+      : ordered;
+
     const q = String(document.getElementById('p21SearchInput')?.value || '').trim().toLowerCase();
     const list = !q
-      ? ordered
-      : ordered.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
+      ? modeFiltered
+      : modeFiltered.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
 
     window._p21Filtered = list;
 
@@ -6292,10 +6694,13 @@
               </thead>
               <tbody>
                 ${items.map(({ row, idx, globalNum }) => {
-                  const ok = ['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase());
-                  const badge = ok
-                    ? '<span class="badge badge-ok">موفق</span>'
-                    : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`;
+                  const pending = isPendingRow(row);
+                  const ok = !pending && ['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase());
+                  const badge = pending
+                    ? '<span class="k-badge-pending">در حال بررسی</span>'
+                    : (ok
+                      ? '<span class="badge badge-ok">موفق</span>'
+                      : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`);
                   return `
                     <tr class="k-row-tap" onclick="p21OpenModal(${idx})">
                       <td><b>${globalNum}</b></td>
