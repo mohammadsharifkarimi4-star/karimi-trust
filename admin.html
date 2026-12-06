@@ -976,8 +976,7 @@
     /* کارت‌های حساب کوچک، شیشه‌ای، منظم و شماره‌گذاری‌شده */
     .account-item-card-glass {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 245, 239, 0.72) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      
       border: 1.5px solid rgba(180, 214, 195, 0.85);
       border-radius: 16px;
       padding: 9px 11px;
@@ -1963,43 +1962,45 @@
     <a href="index.html" class="back-home">← بازگشت به صفحه اصلی سایت</a>
   </div>
 
-  <!-- مودال ماشین‌حساب راست‌به‌چپ با فیصد (%) -->
-  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px; direction:rtl;">
-    <div class="modal-card-box" style="max-width:350px; padding:16px; direction:rtl;" onclick="event.stopPropagation()">
+  <!-- مودال ماشین‌حساب مدرن -->
+  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px;">
+    <div class="modal-card-box" style="max-width:340px; padding:18px; background:#f8faf9; border-radius:28px;" onclick="event.stopPropagation()">
       <div class="flex-row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">🧮 ماشین‌حساب (راست‌به‌چپ + فیصد ٪)</h3>
+        <h3 style="margin:0; font-size:0.95rem;">🧮 ماشین‌حساب</h3>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
       </div>
-      <div id="calcDisplayExpr" style="background:var(--surface-soft); border:1px solid var(--border-subtle); border-radius:10px; padding:6px 10px; font-size:0.8rem; color:var(--ink-secondary); text-align:right; min-height:28px; margin-bottom:6px; direction:rtl;">0</div>
-      <div id="calcDisplayVal" style="background:#ffffff; border:1.5px solid var(--emerald-primary); border-radius:12px; padding:10px 12px; font-size:1.35rem; font-weight:900; color:var(--emerald-dark); text-align:right; margin-bottom:10px; direction:rtl;">0</div>
-      <div class="calc-rtl-grid">
-        <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('AC')">AC</button>
-        <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('DEL')">DEL</button>
-        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcPress('%')">٪ فیصد</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('/')">÷</button>
-
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('7')">7</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('8')">8</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('9')">9</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('*')">×</button>
-
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('4')">4</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('5')">5</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('6')">6</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('-')">-</button>
-
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('1')">1</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('2')">2</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('3')">3</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('+')">+</button>
-
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('0')">0</button>
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('.')">.</button>
-        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcEval()">=</button>
-        <button type="button" class="btn" style="padding:10px;" onclick="calcApplyResult()">ثبت</button>
+      <div style="background:#ffffff; border:1.5px solid #dbe7e0; border-radius:18px; padding:12px 14px; margin-bottom:14px; text-align:left; direction:ltr;">
+        <div id="calcDisplayExpr" style="font-size:0.85rem; color:#64748b; min-height:20px; overflow-x:auto; white-space:nowrap;">0</div>
+        <div id="calcDisplayVal" style="font-size:1.75rem; font-weight:900; color:#13221b; overflow-x:auto; white-space:nowrap; margin-top:2px;">0</div>
       </div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; direction:ltr;">
+        <button type="button" onclick="calcPress('AC')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.25rem; font-weight:900; cursor:pointer;">C</button>
+        <button type="button" onclick="calcPress('DEL')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.15rem; font-weight:900; cursor:pointer;">⌫</button>
+        <button type="button" onclick="calcPress('%')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#13221b; font-size:1.25rem; font-weight:900; cursor:pointer;">%</button>
+        <button type="button" onclick="calcPress('/')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">÷</button>
+
+        <button type="button" onclick="calcPress('7')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">7</button>
+        <button type="button" onclick="calcPress('8')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">8</button>
+        <button type="button" onclick="calcPress('9')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">9</button>
+        <button type="button" onclick="calcPress('*')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">×</button>
+
+        <button type="button" onclick="calcPress('4')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">4</button>
+        <button type="button" onclick="calcPress('5')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">5</button>
+        <button type="button" onclick="calcPress('6')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">6</button>
+        <button type="button" onclick="calcPress('-')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.4rem; font-weight:900; cursor:pointer;">−</button>
+
+        <button type="button" onclick="calcPress('1')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">1</button>
+        <button type="button" onclick="calcPress('2')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">2</button>
+        <button type="button" onclick="calcPress('3')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">3</button>
+        <button type="button" onclick="calcPress('+')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">+</button>
+
+        <button type="button" onclick="calcPress('00')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.15rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">00</button>
+        <button type="button" onclick="calcPress('0')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">0</button>
+        <button type="button" onclick="calcPress('.')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.35rem; font-weight:900; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">.</button>
+        <button type="button" onclick="calcEval()" style="height:54px; border-radius:50%; border:none; background:#14965c; color:#ffffff; font-size:1.45rem; font-weight:900; box-shadow:0 4px 12px rgba(20,150,92,0.28); cursor:pointer;">=</button>
+      </div>
+      <button type="button" class="btn" style="margin-top:12px; border-radius:16px; padding:11px; font-size:0.92rem;" onclick="calcApplyResult()">✅ انتقال مبلغ به فرم</button>
     </div>
-  </div>
   </div>
 
   <!-- نوار ناوبری پایین (۶ تب شامل جستجو) -->
@@ -2259,6 +2260,17 @@
       chat_id: ""
     };
 
+    let transactionsByAccountMap = {};
+    function rebuildTransactionIndex() {
+      transactionsByAccountMap = {};
+      for (let i = 0; i < allTransactions.length; i++) {
+        const tx = allTransactions[i];
+        const accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
+        if (!transactionsByAccountMap[accId]) transactionsByAccountMap[accId] = [];
+        transactionsByAccountMap[accId].push(tx);
+      }
+    }
+
     let allAccounts = [];
     let allTransactions = [];
     let allAdmins = [];
@@ -2308,21 +2320,8 @@
       if (overlay) overlay.style.display = "none";
     }
 
-    function openViewWithLoader(viewId, withLoader = true) {
-      if (!withLoader) {
-        switchView(viewId, true);
-        return;
-      }
-      showFullPageLoader("در حال آماده‌سازی صفحه...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView(viewId, true);
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 10);
-      });
+    function openViewWithLoader(viewId) {
+      switchView(viewId, true);
     }
 
     // ==========================================================================
@@ -2541,7 +2540,7 @@
       allAccounts.forEach(acc => {
         let accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
 
         accTxs.forEach(tx => {
@@ -2697,7 +2696,7 @@
     }
 
     function getAccountLiveBalanceText(accId) {
-      let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === String(accId));
+      let accTxs = transactionsByAccountMap[String(accId)] || [];
       let currs = {};
       accTxs.forEach(tx => {
         let rawCurr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').trim();
@@ -2827,7 +2826,12 @@
             document.getElementById("adminContainer").style.display = "block";
             renderDashboardMenu();
             updateBottomNavActive('viewDashboard');
-            await loadDataFromSupabase(true);
+            if (restoreFastCacheFromStorage()) {
+              hideFullPageLoader();
+              loadDataFromSupabase(false);
+            } else {
+              await loadDataFromSupabase(true);
+            }
             return;
           }
           hideFullPageLoader();
@@ -2855,7 +2859,12 @@
             document.getElementById("adminContainer").style.display = "block";
             renderDashboardMenu();
             updateBottomNavActive('viewDashboard');
-            await loadDataFromSupabase(true);
+            if (restoreFastCacheFromStorage()) {
+              hideFullPageLoader();
+              loadDataFromSupabase(false);
+            } else {
+              await loadDataFromSupabase(true);
+            }
             return;
           }
         }
@@ -3015,6 +3024,7 @@
 
         allAccounts = parsed.accounts || [];
         allTransactions = parsed.transactions || [];
+        rebuildTransactionIndex();
         if (Array.isArray(parsed.admins) && parsed.admins.length > 0) allAdmins = parsed.admins;
         if (Array.isArray(parsed.opTypes) && parsed.opTypes.length > 0) customOpTypes = parsed.opTypes;
         if (parsed.ownerSettings && parsed.ownerSettings.id) ownerSettings = { ...ownerSettings, ...parsed.ownerSettings };
@@ -3361,6 +3371,7 @@
           return db - da;
         });
 
+        rebuildTransactionIndex();
         if (opRes.data && opRes.data.length > 0) customOpTypes = opRes.data.map(o => o.title);
 
         renderDashboardStats();
@@ -3756,17 +3767,8 @@
     }
 
     function openPhoneDirectoryPage() {
-      showFullPageLoader("در حال بارگذاری بانک شماره‌ها...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewPhoneDirectoryPage');
-            renderPhoneDirectoryList(phoneArchiveList);
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 10);
-      });
+      switchView('viewPhoneDirectoryPage');
+      renderPhoneDirectoryList(phoneArchiveList);
     }
 
     function renderPhoneDirectoryList(list) {
@@ -3803,7 +3805,7 @@
         let balanceBadges = '';
 
         if (liveAcc && !item.isDeleted) {
-          let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === item.accId);
+          let accTxs = transactionsByAccountMap[item.accId] || [];
           let accCurrencies = {};
           accTxs.forEach(tx => {
             let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -3930,21 +3932,11 @@
       openAddTransactionModal();
     }
 
-    // باز کردن دفتر کل همراه با لودینگ تمام صفحه واقعی
     function openAllTransactionsPage() {
-      showFullPageLoader("در حال بارگذاری دفتر کل...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewAllTransactionsPage', true);
-            const searchEl = document.getElementById("globalLedgerSearchInput");
-            if (searchEl) searchEl.value = "";
-            selectGlobalLedgerAccount("all", "");
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 10);
-      });
+      switchView('viewAllTransactionsPage', true);
+      const searchEl = document.getElementById("globalLedgerSearchInput");
+      if (searchEl) searchEl.value = "";
+      selectGlobalLedgerAccount("all", "");
     }
 
     function openTxFromGlobalLedger(txId, accId, accName) {
@@ -3954,9 +3946,16 @@
       selectTransaction(txId);
     }
 
-    function renderGlobalTransactionsList() {
+    let globalLedgerVisibleLimit = 60;
+
+    function loadMoreGlobalLedgerRows() {
+      globalLedgerVisibleLimit += 80;
+      renderGlobalTransactionsList(true);
+    }
+
+    function renderGlobalTransactionsList(keepLimit = false) {
       const container = document.getElementById("globalTransactionsListContainer");
-      container.innerHTML = "";
+      if (!keepLimit) globalLedgerVisibleLimit = 60;
 
       const searchEl = document.getElementById("globalLedgerSearchInput");
       const q = searchEl ? formatEnNum(searchEl.value.trim().toLowerCase()) : "";
@@ -3964,110 +3963,98 @@
       const filterEl = document.getElementById("globalLedgerAccountFilter");
       const selectedAccFilter = filterEl ? filterEl.value : "all";
 
-      let sortedTxs = allTransactions.slice().sort((a, b) => {
-        let da = new Date(getVal(a, ['Date', 'date', 'created_at']) || 0).getTime();
-        let db = new Date(getVal(b, ['Date', 'date', 'created_at']) || 0).getTime();
-        if (isNaN(da)) da = 0;
-        if (isNaN(db)) db = 0;
-        return db - da;
-      });
+      // ساخت نقشه نام حساب‌ها در O(N)
+      const accNameMap = {};
+      for (let i = 0; i < allAccounts.length; i++) {
+        const a = allAccounts[i];
+        accNameMap[String(getVal(a, ['AccountID', 'accountid']))] = String(getVal(a, ['Name', 'name']) || 'بدون نام');
+      }
 
+      // پیش‌محاسبه مانده لحظه‌ای بعد از هر تراکنش در O(N) به جای O(N^2)
+      const runningBalAfterTx = {};
+      for (const accId in transactionsByAccountMap) {
+        const list = transactionsByAccountMap[accId]; // مرتب‌شده از جدید به قدیم
+        const curTotals = {};
+        for (let i = list.length - 1; i >= 0; i--) {
+          const t = list[i];
+          const tid = String(getVal(t, ['TransID', 'transid']) || getVal(t, ['id']) || '');
+          const c = String(getVal(t, ['Currency', 'currency']) || 'AFN').toUpperCase();
+          const d = String(getVal(t, ['Direction', 'direction']) || '');
+          const a = parseFloat(getVal(t, ['Amount', 'amount'])) || 0;
+          if (!curTotals[c]) curTotals[c] = 0;
+          if (d.includes("بستانکار")) curTotals[c] += a;
+          else if (d.includes("بدهکار")) curTotals[c] -= a;
+          runningBalAfterTx[tid] = curTotals[c];
+        }
+      }
+
+      let filteredTxs = allTransactions;
       if (selectedAccFilter !== "all") {
-        sortedTxs = sortedTxs.filter(tx => String(getVal(tx, ['AccountID', 'accountid'])) === String(selectedAccFilter));
+        filteredTxs = transactionsByAccountMap[String(selectedAccFilter)] || [];
       }
 
       if (q) {
-        sortedTxs = sortedTxs.filter(tx => {
+        filteredTxs = filteredTxs.filter(tx => {
           let txId = String(getVal(tx, ['TransID', 'transid']) || '').toLowerCase();
-          let accId = String(getVal(tx, ['AccountID', 'accountid']) || '').toLowerCase();
-          let acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])).toLowerCase() === accId);
-          let accName = acc ? String(getVal(acc, ['Name', 'name'])).toLowerCase() : "";
+          let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
+          let accName = (accNameMap[accId] || "").toLowerCase();
           let amt = formatEnNum(getVal(tx, ['Amount', 'amount'])).toLowerCase();
           let curr = String(getVal(tx, ['Currency', 'currency']) || '').toLowerCase();
           let desc = String(getVal(tx, ['Description', 'description']) || '').toLowerCase();
-          return txId.includes(q) || accId.includes(q) || accName.includes(q) || amt.includes(q) || curr.includes(q) || desc.includes(q);
+          return txId.includes(q) || accId.toLowerCase().includes(q) || accName.includes(q) || amt.includes(q) || curr.includes(q) || desc.includes(q);
         });
       }
 
-      if (sortedTxs.length === 0) {
+      if (filteredTxs.length === 0) {
         container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">تراکنشی یافت نشد</div>`;
         return;
       }
 
+      const totalCount = filteredTxs.length;
+      const visibleSlice = filteredTxs.slice(0, globalLedgerVisibleLimit);
+
       const groupsByDay = {};
-      sortedTxs.forEach(tx => {
+      const dayOrder = [];
+      for (let i = 0; i < visibleSlice.length; i++) {
+        const tx = visibleSlice[i];
         let rawDate = getVal(tx, ['Date', 'date', 'created_at']) || '';
-        let dateObj = rawDate ? new Date(rawDate) : null;
-        let dayKey = (dateObj && !isNaN(dateObj.getTime()))
-          ? formatEnNum(dateObj.toISOString().split('T')[0])
-          : (formatEnNum(String(rawDate).split('T')[0]) || 'نامشخص');
-        if (!groupsByDay[dayKey]) groupsByDay[dayKey] = [];
+        let dayKey = formatEnNum(String(rawDate).split('T')[0]) || 'نامشخص';
+        if (!groupsByDay[dayKey]) {
+          groupsByDay[dayKey] = [];
+          dayOrder.push(dayKey);
+        }
         groupsByDay[dayKey].push(tx);
-      });
+      }
 
-      const totalCount = sortedTxs.length;
       let globalCounter = 0;
+      const htmlParts = [];
 
-      Object.keys(groupsByDay).forEach(dayKey => {
+      for (let dIdx = 0; dIdx < dayOrder.length; dIdx++) {
+        const dayKey = dayOrder[dIdx];
         const dayTxs = groupsByDay[dayKey];
         let rowsHtml = "";
-
         let dayTotals = {};
-        dayTxs.forEach(tx => {
-          let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
-          let dir = String(getVal(tx, ['Direction', 'direction']) || '');
-          let amt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
-          if (!dayTotals[curr]) dayTotals[curr] = { cred: 0, deb: 0 };
-          if (dir.includes("بستانکار")) dayTotals[curr].cred += amt;
-          if (dir.includes("بدهکار")) dayTotals[curr].deb += amt;
-        });
 
-        let daySummaryParts = [];
-        for (let c in dayTotals) {
-          let cCred = dayTotals[c].cred;
-          let cDeb = dayTotals[c].deb;
-          if (cCred > 0) daySummaryParts.push(`بستانکار: ${formatEnMoney(cCred)} ${c}`);
-          if (cDeb > 0) daySummaryParts.push(`بدهکار: ${formatEnMoney(cDeb)} ${c}`);
-        }
-        let daySummaryText = daySummaryParts.join(' | ') || 'بدون دادوستد';
-
-        dayTxs.forEach(tx => {
+        for (let j = 0; j < dayTxs.length; j++) {
+          const tx = dayTxs[j];
           const rowNum = formatEnNum(totalCount - globalCounter);
           globalCounter++;
 
           let txId = String(getVal(tx, ['TransID', 'transid']) || getVal(tx, ['id']) || '');
           let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
-          let acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === accId);
-          let accName = acc ? String(getVal(acc, ['Name', 'name'])) : "مشتری نامشخص";
+          let accName = accNameMap[accId] || "مشتری نامشخص";
 
-          let amt = formatEnMoney(getVal(tx, ['Amount', 'amount']));
+          let rawAmt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
+          let amt = formatEnMoney(rawAmt);
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
           let dir = String(getVal(tx, ['Direction', 'direction']) || '');
           let opType = String(getVal(tx, ['OperationType', 'operationtype']) || 'امانت');
 
-          let currentAccTxs = allTransactions
-            .filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId)
-            .slice()
-            .sort((a, b) => {
-              let da = new Date(getVal(a, ['Date', 'date', 'created_at']) || 0).getTime();
-              let db = new Date(getVal(b, ['Date', 'date', 'created_at']) || 0).getTime();
-              if (isNaN(da)) da = 0;
-              if (isNaN(db)) db = 0;
-              return db - da;
-            });
-          let txIndex = currentAccTxs.findIndex(t => String(getVal(t, ['TransID', 'transid']) || getVal(t, ['id'])) === txId);
-          let subTxs = txIndex !== -1 ? currentAccTxs.slice(txIndex) : currentAccTxs;
+          if (!dayTotals[curr]) dayTotals[curr] = { cred: 0, deb: 0 };
+          if (dir.includes("بستانکار")) dayTotals[curr].cred += rawAmt;
+          else if (dir.includes("بدهکار")) dayTotals[curr].deb += rawAmt;
 
-          let sameCurrBalance = 0;
-          subTxs.forEach(stx => {
-            let scurr = String(getVal(stx, ['Currency', 'currency']) || 'AFN').toUpperCase();
-            if (scurr !== curr) return;
-            let sdir = String(getVal(stx, ['Direction', 'direction']) || '');
-            let samt = parseFloat(getVal(stx, ['Amount', 'amount'])) || 0;
-            if (sdir.includes("بستانکار")) sameCurrBalance += samt;
-            if (sdir.includes("بدهکار")) sameCurrBalance -= samt;
-          });
-
+          let sameCurrBalance = runningBalAfterTx[txId] !== undefined ? runningBalAfterTx[txId] : 0;
           let balStatus = sameCurrBalance > 0 ? 'بست.' : (sameCurrBalance < 0 ? 'بده.' : 'تسویه');
           let balColor = sameCurrBalance > 0 ? '#047857' : (sameCurrBalance < 0 ? '#b91c1c' : '#475569');
           let balanceStr = sameCurrBalance === 0
@@ -4079,7 +4066,7 @@
           let dirColor = isCreditor ? '#047857' : '#b91c1c';
 
           rowsHtml += `
-            <tr style="background:${rowBg}; cursor:pointer;" onclick="playInteractionEffect(); openTxFromGlobalLedger('${txId}', '${accId}', '${accName.replace(/'/g, "\\'")}')">
+            <tr style="background:${rowBg}; cursor:pointer;" onclick="playInteractionEffect(); openTxFromGlobalLedger('${txId}', '${accId}', '${accName.replace(/'/g, "\'")}')">
               <td style="text-align:center; font-weight:900; color:#334155;">${rowNum}</td>
               <td style="text-align:right;">
                 <div style="font-weight:900; color:var(--emerald-dark); font-size:0.76rem; overflow:hidden; text-overflow:ellipsis;">${accName}</div>
@@ -4099,14 +4086,21 @@
               </td>
             </tr>
           `;
-        });
+        }
 
-        container.innerHTML += `
+        let daySummaryParts = [];
+        for (let c in dayTotals) {
+          if (dayTotals[c].cred > 0) daySummaryParts.push(`بستانکار: ${formatEnMoney(dayTotals[c].cred)} ${c}`);
+          if (dayTotals[c].deb > 0) daySummaryParts.push(`بدهکار: ${formatEnMoney(dayTotals[c].deb)} ${c}`);
+        }
+        let daySummaryText = daySummaryParts.join(' | ') || 'بدون دادوستد';
+
+        htmlParts.push(`
           <div style="margin-bottom:14px; border-top:2px solid #cbd5e1; border-bottom:2px solid #cbd5e1; background:#ffffff; box-shadow:var(--shadow-card);">
             <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; padding: 9px 12px; display: flex; flex-direction: column; gap: 4px;">
               <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.85rem;">
                 <span>📅 تاریخ: ${dayKey}</span>
-                <span style="font-size: 0.78rem; color: #cbd5e1;">تعداد: ${formatEnNum(dayTxs.length)} تراکنش</span>
+                <span style="font-size: 0.78rem; color: #cbd5e1;">نمایش: ${formatEnNum(dayTxs.length)} تراکنش</span>
               </div>
               <div style="font-size: 0.78rem; color: #047857; font-weight: 900; background: #ecfdf5; padding: 4px 8px; border-radius: 7px;">
                 📊 مجموع روز ➔ ${daySummaryText}
@@ -4127,25 +4121,29 @@
               </table>
             </div>
           </div>
-        `;
-      });
+        `);
+      }
+
+      if (totalCount > visibleSlice.length) {
+        const remaining = totalCount - visibleSlice.length;
+        htmlParts.push(`
+          <div style="padding:10px 0 18px; text-align:center;">
+            <button type="button" class="btn btn-info" style="border-radius:14px; padding:11px;" onclick="playInteractionEffect(); loadMoreGlobalLedgerRows()">
+              ⬇️ نمایش موارد بیشتر (${formatEnNum(remaining)} تراکنش دیگر باقی‌مانده)
+            </button>
+          </div>
+        `);
+      }
+
+      container.innerHTML = htmlParts.join('');
     }
 
     // ==========================================================================
     // ماژول ۵: گزارشات حواله، بدهکاران و بستانکاران
     // ==========================================================================
     function openTransfersReport() {
-      showFullPageLoader("در حال بارگذاری گزارش حواله‌ها...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewTransfersReport');
-            renderTransfersReport();
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 10);
-      });
+      switchView('viewTransfersReport');
+      renderTransfersReport();
     }
 
     function toggleCustomDateFilter() {
@@ -4251,7 +4249,7 @@
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
         accTxs.forEach(tx => {
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -4281,6 +4279,7 @@
       if(visibleDebtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکار قابل نمایشی وجود ندارد</div>`; return; }
       debtors = visibleDebtors;
       
+      const debCards = [];
       debtors.forEach(d => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(d.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
@@ -4291,6 +4290,7 @@
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
             </div>
             <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${d.id}')" title="تسویه">⚖️</button>
+            
             <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${c.id}')" title="تسویه">⚖️</button>
             <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
@@ -4380,7 +4380,7 @@
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
         accTxs.forEach(tx => {
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -4409,19 +4409,22 @@
       if(visibleCreditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکار قابل نمایشی وجود ندارد</div>`; return; }
       creditors = visibleCreditors;
       
+      const credCards = [];
       creditors.forEach(c => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(c.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
-        container.innerHTML += `
+        credCards.push(`
           <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:10px;">
             <input type="checkbox" ${selectedCreditorsMap[`${c.id}_${c.currency}`] ? 'checked' : ''} onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
             <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\'")}')">
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${c.id}')" title="تسویه">⚖️</button>
             <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
-        `;
+        `);
       });
+      container.innerHTML = credCards.join('');
     }
 
     function toggleCreditorSelection(accId, curr, amt, isChecked) {
@@ -4458,32 +4461,34 @@
     // ==========================================================================
     function renderAccountsList(accounts, matchedTxHints = {}) {
       const container = document.getElementById("accountsListContainer");
-      container.innerHTML = "";
-      if(accounts.length === 0) {
+      if (accounts.length === 0) {
         container.innerHTML = `<div style="text-align:center; color:#64748b; padding:14px;">حسابی یافت نشد</div>`;
         return;
       }
 
-      accounts.forEach((acc, index) => {
+      const cardsHtml = [];
+      for (let index = 0; index < accounts.length; index++) {
+        const acc = accounts[index];
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
+        if (!accId) continue;
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         let accPhone = formatEnNum(getVal(acc, ['Phone', 'phone']) || '');
         let photoUrl = getVal(acc, ['Photo', 'photo']);
-        if (!accId) return;
 
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
-        accTxs.forEach(tx => {
+        for (let j = 0; j < accTxs.length; j++) {
+          const tx = accTxs[j];
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
           let dir = String(getVal(tx, ['Direction', 'direction']) || '');
           let amt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
-          if(!accCurrencies[curr]) accCurrencies[curr] = 0;
-          if(dir.includes("بستانکار")) accCurrencies[curr] += amt;
-          if(dir.includes("بدهکار")) accCurrencies[curr] -= amt;
-        });
+          if (!accCurrencies[curr]) accCurrencies[curr] = 0;
+          if (dir.includes("بستانکار")) accCurrencies[curr] += amt;
+          else if (dir.includes("بدهکار")) accCurrencies[curr] -= amt;
+        }
 
         let badgesHtml = '';
-        for(let curr in accCurrencies) {
+        for (let curr in accCurrencies) {
           let val = accCurrencies[curr];
           let color = val > 0 ? '#059669' : (val < 0 ? '#dc2626' : '#64748b');
           let label = val > 0 ? `بست: ${formatEnMoney(Math.abs(val))}` : (val < 0 ? `بده: ${formatEnMoney(Math.abs(val))}` : `تسویه`);
@@ -4491,11 +4496,11 @@
         }
 
         let cleanPhone = accPhone.replace(/\D/g, '');
-        let photoHtml = photoUrl ? `<img src="${photoUrl}" class="profile-img-preview" style="width:28px; height:28px;">` : '';
+        let photoHtml = photoUrl ? `<img src="${photoUrl}" loading="lazy" class="profile-img-preview" style="width:28px; height:28px;">` : '';
         let txMatchBanner = matchedTxHints[accId] ? `<div style="font-size:0.71rem; color:var(--emerald-dark); background:rgba(20,150,92,0.1); padding:3px 7px; border-radius:7px; font-weight:800;">🔎 تطابق تراکنش: ${matchedTxHints[accId]}</div>` : '';
 
-        container.innerHTML += `
-          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\\'")}')">
+        cardsHtml.push(`
+          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\'")}')">
             <div class="acc-glass-top-row">
               <div class="acc-glass-identity">
                 <span class="acc-index-pill">${formatEnNum(index + 1)}</span>
@@ -4517,8 +4522,9 @@
               <div style="display:flex; gap:4px; flex-wrap:wrap;">${badgesHtml || '<span style="font-size:0.74rem; color:var(--ink-muted); font-weight:800;">تسویه حساب کامل</span>'}</div>
             </div>
           </div>
-        `;
-      });
+        `);
+      }
+      container.innerHTML = cardsHtml.join('');
     }
 
     function openDirectWhatsApp(phone) {
@@ -4589,7 +4595,7 @@
     // مودال و منطق تسویه حساب (تسویه کامل و تسویه جزئی)
     // ==========================================================================
     function getAccountBalancesByCurrency(accId) {
-      let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === String(accId));
+      let accTxs = transactionsByAccountMap[String(accId)] || [];
       let balances = {};
       accTxs.forEach(tx => {
         let rawCurr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').trim();
