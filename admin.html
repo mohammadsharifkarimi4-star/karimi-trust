@@ -1813,15 +1813,11 @@
 
         <div class="select-action-strip">
           <div class="flex-row" style="gap:6px;">
-            <button type="button" class="btn btn-info btn-sm" onclick="selectAllOrClear('debtors', true)">☑️ انتخاب کل</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllOrClear('debtors', false)">⬜ لغو کل</button>
+            <button type="button" class="btn btn-info btn-sm" onclick="playInteractionEffect(); selectAllOrClear('debtors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); selectAllOrClear('debtors', false)">⬜ لغو کل</button>
           </div>
-          <div class="flex-row" style="gap:6px;">
-            <button type="button" class="btn btn-warning btn-sm" onclick="toggleHidePanel('debtors')">🙈 مخفی کردن حساب‌ها</button>
-            <button type="button" class="btn btn-sm" onclick="exportRealPDF('debtors')">📄 صدور PDF واقعی</button>
-          </div>
+          <div class="flex-row" style="gap:6px;" id="debtorsHiddenStatusWrap"></div>
         </div>
-        <div id="debtorsHidePanel" class="hide-bar-box" style="display:none;"></div>
         <div id="debtorsSummaryHeader" class="stat-card" style="background:var(--debit-bg); border-color:var(--debit-border); margin-bottom:10px;"></div>
         <div id="debtorsContainer"></div>
       </div>
@@ -1842,15 +1838,11 @@
 
         <div class="select-action-strip">
           <div class="flex-row" style="gap:6px;">
-            <button type="button" class="btn btn-info btn-sm" onclick="selectAllOrClear('creditors', true)">☑️ انتخاب کل</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllOrClear('creditors', false)">⬜ لغو کل</button>
+            <button type="button" class="btn btn-info btn-sm" onclick="playInteractionEffect(); selectAllOrClear('creditors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); selectAllOrClear('creditors', false)">⬜ لغو کل</button>
           </div>
-          <div class="flex-row" style="gap:6px;">
-            <button type="button" class="btn btn-warning btn-sm" onclick="toggleHidePanel('creditors')">🙈 مخفی کردن حساب‌ها</button>
-            <button type="button" class="btn btn-sm" onclick="exportRealPDF('creditors')">📄 صدور PDF واقعی</button>
-          </div>
+          <div class="flex-row" style="gap:6px;" id="creditorsHiddenStatusWrap"></div>
         </div>
-        <div id="creditorsHidePanel" class="hide-bar-box" style="display:none;"></div>
         <div id="creditorsSummaryHeader" class="stat-card" style="background:var(--credit-bg); border-color:var(--credit-border); margin-bottom:10px;"></div>
         <div id="creditorsContainer"></div>
       </div>
@@ -1962,44 +1954,56 @@
     <a href="index.html" class="back-home">← بازگشت به صفحه اصلی سایت</a>
   </div>
 
-  <!-- مودال ماشین‌حساب مدرن -->
+  <!-- مودال ماشین‌حساب پیشرفته -->
   <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px;">
-    <div class="modal-card-box" style="max-width:340px; padding:18px; background:#f8faf9; border-radius:28px;" onclick="event.stopPropagation()">
-      <div class="flex-row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0; font-size:0.95rem;">🧮 ماشین‌حساب</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
+    <div class="modal-card-box" style="max-width:348px; padding:16px; background:#f8faf9; border-radius:28px;" onclick="event.stopPropagation()">
+      <div class="flex-row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:0.95rem;">🧮 ماشین‌حساب پیشرفته</h3>
+        <div class="flex-row" style="gap:5px;">
+          <button type="button" class="btn btn-info btn-sm" onclick="calcCopyResult()" title="کپی عدد">📋 کپی</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
+        </div>
       </div>
-      <div style="background:#ffffff; border:1.5px solid #dbe7e0; border-radius:18px; padding:12px 14px; margin-bottom:14px; text-align:left; direction:ltr;">
-        <div id="calcDisplayExpr" style="font-size:0.85rem; color:#64748b; min-height:20px; overflow-x:auto; white-space:nowrap;">0</div>
-        <div id="calcDisplayVal" style="font-size:1.75rem; font-weight:900; color:#13221b; overflow-x:auto; white-space:nowrap; margin-top:2px;">0</div>
+      <div style="background:#ffffff; border:1.5px solid #dbe7e0; border-radius:18px; padding:10px 14px; margin-bottom:10px; text-align:left; direction:ltr;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="calcMemBadge" style="font-size:0.72rem; font-weight:900; color:#0d8a52; background:#e6f6ed; padding:1px 7px; border-radius:999px; display:none;">M: 0</span>
+          <div id="calcDisplayExpr" style="font-size:0.82rem; color:#64748b; min-height:18px; overflow-x:auto; white-space:nowrap; margin-left:auto;">0</div>
+        </div>
+        <div id="calcDisplayVal" style="font-size:1.7rem; font-weight:900; color:#13221b; overflow-x:auto; white-space:nowrap; margin-top:2px;">0</div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; direction:ltr;">
-        <button type="button" onclick="calcPress('AC')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.25rem; font-weight:900; cursor:pointer;">C</button>
-        <button type="button" onclick="calcPress('DEL')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.15rem; font-weight:900; cursor:pointer;">⌫</button>
-        <button type="button" onclick="calcPress('%')" style="height:54px; border-radius:50%; border:none; background:#f1f5f3; color:#13221b; font-size:1.25rem; font-weight:900; cursor:pointer;">%</button>
-        <button type="button" onclick="calcPress('/')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">÷</button>
-
-        <button type="button" onclick="calcPress('7')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">7</button>
-        <button type="button" onclick="calcPress('8')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">8</button>
-        <button type="button" onclick="calcPress('9')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">9</button>
-        <button type="button" onclick="calcPress('*')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">×</button>
-
-        <button type="button" onclick="calcPress('4')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">4</button>
-        <button type="button" onclick="calcPress('5')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">5</button>
-        <button type="button" onclick="calcPress('6')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">6</button>
-        <button type="button" onclick="calcPress('-')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.4rem; font-weight:900; cursor:pointer;">−</button>
-
-        <button type="button" onclick="calcPress('1')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">1</button>
-        <button type="button" onclick="calcPress('2')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">2</button>
-        <button type="button" onclick="calcPress('3')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">3</button>
-        <button type="button" onclick="calcPress('+')" style="height:54px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">+</button>
-
-        <button type="button" onclick="calcPress('00')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.15rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">00</button>
-        <button type="button" onclick="calcPress('0')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">0</button>
-        <button type="button" onclick="calcPress('.')" style="height:54px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.35rem; font-weight:900; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">.</button>
-        <button type="button" onclick="calcEval()" style="height:54px; border-radius:50%; border:none; background:#14965c; color:#ffffff; font-size:1.45rem; font-weight:900; box-shadow:0 4px 12px rgba(20,150,92,0.28); cursor:pointer;">=</button>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px; direction:ltr;">
+        <button type="button" onclick="calcMemory('MC')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#46584f; font-size:0.76rem; font-weight:900; cursor:pointer;">MC</button>
+        <button type="button" onclick="calcMemory('MR')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#13221b; font-size:0.76rem; font-weight:900; cursor:pointer;">MR</button>
+        <button type="button" onclick="calcMemory('M-')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#d63b3b; font-size:0.76rem; font-weight:900; cursor:pointer;">M−</button>
+        <button type="button" onclick="calcMemory('M+')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#0d8a52; font-size:0.76rem; font-weight:900; cursor:pointer;">M+</button>
       </div>
-      <button type="button" class="btn" style="margin-top:12px; border-radius:16px; padding:11px; font-size:0.92rem;" onclick="calcApplyResult()">✅ انتقال مبلغ به فرم</button>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; direction:ltr;">
+        <button type="button" onclick="calcPress('AC')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.2rem; font-weight:900; cursor:pointer;">C</button>
+        <button type="button" onclick="calcPress('DEL')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.1rem; font-weight:900; cursor:pointer;">⌫</button>
+        <button type="button" onclick="calcPress('%')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#13221b; font-size:1.2rem; font-weight:900; cursor:pointer;">%</button>
+        <button type="button" onclick="calcPress('/')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">÷</button>
+
+        <button type="button" onclick="calcPress('7')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">7</button>
+        <button type="button" onclick="calcPress('8')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">8</button>
+        <button type="button" onclick="calcPress('9')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">9</button>
+        <button type="button" onclick="calcPress('*')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">×</button>
+
+        <button type="button" onclick="calcPress('4')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">4</button>
+        <button type="button" onclick="calcPress('5')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">5</button>
+        <button type="button" onclick="calcPress('6')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">6</button>
+        <button type="button" onclick="calcPress('-')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">−</button>
+
+        <button type="button" onclick="calcPress('1')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">1</button>
+        <button type="button" onclick="calcPress('2')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">2</button>
+        <button type="button" onclick="calcPress('3')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">3</button>
+        <button type="button" onclick="calcPress('+')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">+</button>
+
+        <button type="button" onclick="calcPress('000')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.05rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">000</button>
+        <button type="button" onclick="calcPress('0')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">0</button>
+        <button type="button" onclick="calcPress('.')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:900; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">.</button>
+        <button type="button" onclick="calcEval()" style="height:50px; border-radius:50%; border:none; background:#14965c; color:#ffffff; font-size:1.4rem; font-weight:900; box-shadow:0 4px 12px rgba(20,150,92,0.28); cursor:pointer;">=</button>
+      </div>
+      <button type="button" class="btn" style="margin-top:11px; border-radius:16px; padding:11px; font-size:0.92rem;" onclick="calcApplyResult()">✅ انتقال مبلغ به فرم</button>
     </div>
   </div>
 
@@ -2261,6 +2265,31 @@
     };
 
     let transactionsByAccountMap = {};
+    function getAccountSortRank(acc) {
+      const accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
+      const balances = getAccountBalancesByCurrency(accId);
+      let maxDebt = 0;
+      let maxCredit = 0;
+      for (const curr in balances) {
+        const val = balances[curr];
+        if (val < 0 && Math.abs(val) > maxDebt) maxDebt = Math.abs(val);
+        if (val > 0 && val > maxCredit) maxCredit = val;
+      }
+      if (maxDebt > 0) return { group: 1, primaryAmount: maxDebt };
+      if (maxCredit > 0) return { group: 2, primaryAmount: maxCredit };
+      return { group: 3, primaryAmount: 0 };
+    }
+
+    function sortAccountsByFinancialPriority(accountsList) {
+      return accountsList.slice().sort((a, b) => {
+        const ra = getAccountSortRank(a);
+        const rb = getAccountSortRank(b);
+        if (ra.group !== rb.group) return ra.group - rb.group;
+        if (rb.primaryAmount !== ra.primaryAmount) return rb.primaryAmount - ra.primaryAmount;
+        return String(getVal(a, ['Name', 'name']) || '').localeCompare(String(getVal(b, ['Name', 'name']) || ''), 'fa');
+      });
+    }
+
     function rebuildTransactionIndex() {
       transactionsByAccountMap = {};
       for (let i = 0; i < allTransactions.length; i++) {
@@ -2725,7 +2754,10 @@
     }
 
     function navigateBack() {
-      if (window.history.length > 1) {
+      const activeView = document.querySelector('.view-section.active');
+      const activeId = activeView ? activeView.id : 'viewDashboard';
+      if (activeId === 'viewDashboard') return;
+      if (window.history.state && window.history.state.view && window.history.state.view !== 'viewDashboard' && window.history.length > 1) {
         window.history.back();
       } else {
         switchView('viewDashboard', false);
@@ -2882,10 +2914,25 @@
       location.reload(); 
     }
 
+    function clearTransientInputsOnNavigate() {
+      const idsToClear = ['searchAccountInput', 'searchPhoneInput', 'globalLedgerSearchInput', 'drawerSearchInput'];
+      idsToClear.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const clearBtns = ['clearSearchBtn', 'clearPhoneSearchBtn'];
+      clearBtns.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = 'none';
+      });
+    }
+
     function switchView(viewId, pushHistory = true) {
+      clearTransientInputsOnNavigate();
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       const targetEl = document.getElementById(viewId);
       if (targetEl) targetEl.classList.add('active');
+      if (viewId === 'viewAccounts') renderAccountsList(allAccounts);
       updateBottomNavActive(viewId);
       if (pushHistory) window.history.pushState({ view: viewId }, '');
       window.scrollTo(0, 0);
@@ -3025,6 +3072,7 @@
         allAccounts = parsed.accounts || [];
         allTransactions = parsed.transactions || [];
         rebuildTransactionIndex();
+        allAccounts = sortAccountsByFinancialPriority(allAccounts);
         if (Array.isArray(parsed.admins) && parsed.admins.length > 0) allAdmins = parsed.admins;
         if (Array.isArray(parsed.opTypes) && parsed.opTypes.length > 0) customOpTypes = parsed.opTypes;
         if (parsed.ownerSettings && parsed.ownerSettings.id) ownerSettings = { ...ownerSettings, ...parsed.ownerSettings };
@@ -3078,59 +3126,38 @@
       } catch (e) {}
     }
 
-    function toggleSingleHiddenAccount(accId, kind) {
-      const idStr = String(accId);
-      if (hiddenAccountIdsSet.has(idStr)) hiddenAccountIdsSet.delete(idStr);
-      else hiddenAccountIdsSet.add(idStr);
-      persistHiddenAccounts();
-      renderHidePanel(kind);
-      if (kind === 'debtors') openDebtorsReport();
-      else openCreditorsReport();
-    }
-
-    function hideOrShowAllAccountsInList(kind, hideAll) {
-      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
-      list.forEach(item => {
-        const idStr = String(item.id);
-        if (hideAll) hiddenAccountIdsSet.add(idStr);
-        else hiddenAccountIdsSet.delete(idStr);
+    function hideSelectedAccounts(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const keys = Object.keys(mapObj);
+      if (keys.length === 0) return;
+      keys.forEach(k => {
+        const accId = k.split('_')[0];
+        hiddenAccountIdsSet.add(String(accId));
       });
       persistHiddenAccounts();
-      renderHidePanel(kind);
       if (kind === 'debtors') openDebtorsReport();
       else openCreditorsReport();
     }
 
-    function toggleHidePanel(kind) {
-      const panelId = kind === 'debtors' ? 'debtorsHidePanel' : 'creditorsHidePanel';
-      const panel = document.getElementById(panelId);
-      if (!panel) return;
-      const isOpen = panel.style.display === 'block';
-      panel.style.display = isOpen ? 'none' : 'block';
-      if (!isOpen) renderHidePanel(kind);
+    function showAllHiddenAccounts(kind) {
+      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
+      list.forEach(item => hiddenAccountIdsSet.delete(String(item.id)));
+      persistHiddenAccounts();
+      if (kind === 'debtors') openDebtorsReport();
+      else openCreditorsReport();
     }
 
-    function renderHidePanel(kind) {
-      const panelId = kind === 'debtors' ? 'debtorsHidePanel' : 'creditorsHidePanel';
-      const panel = document.getElementById(panelId);
-      if (!panel) return;
+    function updateHiddenStatusButton(kind) {
+      const wrapId = kind === 'debtors' ? 'debtorsHiddenStatusWrap' : 'creditorsHiddenStatusWrap';
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
       const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
-
-      let chipsHtml = list.map(item => {
-        const isHid = hiddenAccountIdsSet.has(String(item.id));
-        return `<button type="button" class="hide-chip-btn ${isHid ? 'is-hidden-acc' : ''}" onclick="toggleSingleHiddenAccount('${item.id}', '${kind}')">${isHid ? '👁️ نمایش ' : '🙈 مخفی '} ${item.name}</button>`;
-      }).join("");
-
-      panel.innerHTML = `
-        <div class="flex-row" style="justify-content:space-between;">
-          <span style="font-size:0.78rem; font-weight:900; color:#92400e;">🙈 مدیریت مخفی‌سازی حساب‌ها (کل یا جزئی):</span>
-          <div class="flex-row" style="gap:5px;">
-            <button type="button" class="btn btn-danger btn-sm" onclick="hideOrShowAllAccountsInList('${kind}', true)">مخفی کردن همه</button>
-            <button type="button" class="btn btn-sm" onclick="hideOrShowAllAccountsInList('${kind}', false)">نمایش همه</button>
-          </div>
-        </div>
-        <div class="hide-chips-wrap">${chipsHtml || '<span style="font-size:0.75rem; color:#64748b;">موردی موجود نیست</span>'}</div>
-      `;
+      const hiddenCount = list.filter(item => hiddenAccountIdsSet.has(String(item.id))).length;
+      if (hiddenCount > 0) {
+        wrap.innerHTML = `<button type="button" class="btn btn-warning btn-sm" onclick="playInteractionEffect(); showAllHiddenAccounts('${kind}')">👁️ نمایش مخفی‌ها (${formatEnNum(hiddenCount)})</button>`;
+      } else {
+        wrap.innerHTML = '';
+      }
     }
 
     let lastRenderedDebtors = [];
@@ -3280,6 +3307,33 @@
       refreshCalcDisplay();
     }
 
+    let calcMemoryValue = 0;
+    function calcMemory(action) {
+      playInteractionEffect();
+      calcEval();
+      const cur = parseFloat(calcExpr) || 0;
+      if (action === 'MC') calcMemoryValue = 0;
+      else if (action === 'M+') calcMemoryValue += cur;
+      else if (action === 'M-') calcMemoryValue -= cur;
+      else if (action === 'MR') {
+        calcExpr = String(calcMemoryValue);
+        refreshCalcDisplay();
+      }
+      const badge = document.getElementById('calcMemBadge');
+      if (badge) {
+        badge.style.display = calcMemoryValue !== 0 ? 'inline-block' : 'none';
+        badge.innerText = 'M: ' + formatEnMoney(calcMemoryValue);
+      }
+    }
+
+    function calcCopyResult() {
+      playInteractionEffect();
+      calcEval();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(calcExpr);
+      }
+    }
+
     function calcEval() {
       try {
         const cleanExpr = calcExpr.replace(/[^0-9+\-*/().]/g, '');
@@ -3372,6 +3426,7 @@
         });
 
         rebuildTransactionIndex();
+        allAccounts = sortAccountsByFinancialPriority(allAccounts);
         if (opRes.data && opRes.data.length > 0) customOpTypes = opRes.data.map(o => o.title);
 
         renderDashboardStats();
@@ -4275,27 +4330,28 @@
       headerContainer.innerHTML = summaryHtml;
 
       lastRenderedDebtors = debtors.slice();
+      updateHiddenStatusButton('debtors');
       const visibleDebtors = debtors.filter(d => !hiddenAccountIdsSet.has(String(d.id)));
       if(visibleDebtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکار قابل نمایشی وجود ندارد</div>`; return; }
       debtors = visibleDebtors;
       
       const debCards = [];
-      debtors.forEach(d => {
+      debtors.forEach((d, idx) => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(d.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
-        container.innerHTML += `
-          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:10px;">
+        debCards.push(`
+          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:8px;">
             <input type="checkbox" ${selectedDebtorsMap[`${d.id}_${d.currency}`] ? 'checked' : ''} onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--debit-red); cursor:pointer;">
+            <span class="acc-index-pill" style="background:var(--debit-red);">${formatEnNum(idx + 1)}</span>
             <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\'")}')">
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
             </div>
             <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${d.id}')" title="تسویه">⚖️</button>
-            
-            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${c.id}')" title="تسویه">⚖️</button>
             <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
-        `;
+        `);
       });
+      container.innerHTML = debCards.join('');
     }
 
     function toggleDebtorSelection(accId, curr, amt, isChecked) {
@@ -4361,7 +4417,7 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#fca5a5;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
-      html += `<div class="flex-row" style="gap:8px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareSelectedReportWhatsApp('debtors')">💬 ارسال متن/واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="printSelectedReportPDF('debtors')">📄 خروجی PDF</button></div>`;
+      html += `<div class="flex-row" style="gap:6px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="playInteractionEffect(); shareSelectedReportWhatsApp('debtors')">💬 واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="playInteractionEffect(); exportRealPDF('debtors')">📄 PDF</button><button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="playInteractionEffect(); hideSelectedAccounts('debtors')">🙈 مخفی کردن</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
@@ -4405,17 +4461,19 @@
       headerContainer.innerHTML = summaryHtml;
 
       lastRenderedCreditors = creditors.slice();
+      updateHiddenStatusButton('creditors');
       const visibleCreditors = creditors.filter(c => !hiddenAccountIdsSet.has(String(c.id)));
       if(visibleCreditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکار قابل نمایشی وجود ندارد</div>`; return; }
       creditors = visibleCreditors;
       
       const credCards = [];
-      creditors.forEach(c => {
+      creditors.forEach((c, idx) => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(c.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
         credCards.push(`
-          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:10px;">
+          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:8px;">
             <input type="checkbox" ${selectedCreditorsMap[`${c.id}_${c.currency}`] ? 'checked' : ''} onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
+            <span class="acc-index-pill">${formatEnNum(idx + 1)}</span>
             <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\'")}')">
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
             </div>
@@ -4451,7 +4509,7 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#6ee7b7;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
-      html += `<div class="flex-row" style="gap:8px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareSelectedReportWhatsApp('creditors')">💬 ارسال متن/واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="printSelectedReportPDF('creditors')">📄 خروجی PDF</button></div>`;
+      html += `<div class="flex-row" style="gap:6px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="playInteractionEffect(); shareSelectedReportWhatsApp('creditors')">💬 واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="playInteractionEffect(); exportRealPDF('creditors')">📄 PDF</button><button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="playInteractionEffect(); hideSelectedAccounts('creditors')">🙈 مخفی کردن</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
