@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>مدیریت امانت‌داری کریمی</title>
+  <title>ماشین‌حساب و دفتر حسابداری کریمی</title>
   
   <!-- کتابخانه Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1455,9 +1455,83 @@
     .profile-action-card:active {
       transform: scale(0.98);
     }
+  
+    /* استایل‌های اختصاصی ماشین‌حساب راست‌به‌چپ، درصد، مخفی‌سازی حساب‌ها و خروجی PDF */
+    .calc-rtl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      direction: rtl;
+    }
+    .calc-rtl-grid button {
+      direction: ltr;
+      font-weight: 900;
+    }
+    .hide-bar-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hide-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .hide-chip-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #d97706;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hide-chip-btn.is-hidden-acc {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+    .select-action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfPrintArea, #pdfPrintArea * { visibility: visible !important; }
+      #pdfPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff;
+        padding: 20px;
+        direction: rtl;
+        font-family: 'Vazirmatn', tahoma, sans-serif;
+      }
+    }
+
   </style>
 </head>
 <body>
+
+  
+  <!-- ناحیه چاپ واقعی PDF -->
+  <div id="pdfPrintArea" style="display:none;"></div>
 
   <div id="syncIndicator">🔄 در حال دریافت اطلاعات...</div>
 
@@ -1538,6 +1612,10 @@
           <div class="wallet-quick-tile" onclick="playInteractionEffect(); openViewWithLoader('viewAccounts')">
             <div class="wallet-quick-icon">👥</div>
             <div class="wallet-quick-label">حساب‌ها</div>
+          </div>
+          <div class="wallet-quick-tile" onclick="playInteractionEffect(); openQuickCalc('txAmountInput')">
+            <div class="wallet-quick-icon">🧮</div>
+            <div class="wallet-quick-label">ماشین‌حساب ٪</div>
           </div>
         </div>
 
@@ -1734,6 +1812,17 @@
           <div id="debtorsBatchSummaryContent"></div>
         </div>
 
+        <div class="select-action-strip">
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-info btn-sm" onclick="selectAllOrClear('debtors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllOrClear('debtors', false)">⬜ لغو کل</button>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-warning btn-sm" onclick="toggleHidePanel('debtors')">🙈 مخفی کردن حساب‌ها</button>
+            <button type="button" class="btn btn-sm" onclick="exportRealPDF('debtors')">📄 صدور PDF واقعی</button>
+          </div>
+        </div>
+        <div id="debtorsHidePanel" class="hide-bar-box" style="display:none;"></div>
         <div id="debtorsSummaryHeader" class="stat-card" style="background:var(--debit-bg); border-color:var(--debit-border); margin-bottom:10px;"></div>
         <div id="debtorsContainer"></div>
       </div>
@@ -1752,6 +1841,17 @@
           <div id="creditorsBatchSummaryContent"></div>
         </div>
 
+        <div class="select-action-strip">
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-info btn-sm" onclick="selectAllOrClear('creditors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllOrClear('creditors', false)">⬜ لغو کل</button>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-warning btn-sm" onclick="toggleHidePanel('creditors')">🙈 مخفی کردن حساب‌ها</button>
+            <button type="button" class="btn btn-sm" onclick="exportRealPDF('creditors')">📄 صدور PDF واقعی</button>
+          </div>
+        </div>
+        <div id="creditorsHidePanel" class="hide-bar-box" style="display:none;"></div>
         <div id="creditorsSummaryHeader" class="stat-card" style="background:var(--credit-bg); border-color:var(--credit-border); margin-bottom:10px;"></div>
         <div id="creditorsContainer"></div>
       </div>
@@ -1863,41 +1963,43 @@
     <a href="index.html" class="back-home">← بازگشت به صفحه اصلی سایت</a>
   </div>
 
-  <!-- مودال ماشین‌حساب مبلغ -->
-  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px;">
-    <div class="modal-card-box" style="max-width:340px; padding:16px;" onclick="event.stopPropagation()">
+  <!-- مودال ماشین‌حساب راست‌به‌چپ با فیصد (%) -->
+  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px; direction:rtl;">
+    <div class="modal-card-box" style="max-width:350px; padding:16px; direction:rtl;" onclick="event.stopPropagation()">
       <div class="flex-row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">🧮 ماشین‌حساب</h3>
+        <h3 style="margin:0;">🧮 ماشین‌حساب (راست‌به‌چپ + فیصد ٪)</h3>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
       </div>
-      <div id="calcDisplayExpr" style="background:var(--surface-soft); border:1px solid var(--border-subtle); border-radius:10px; padding:6px 10px; font-size:0.78rem; color:var(--ink-secondary); text-align:left; min-height:28px; margin-bottom:6px;" dir="ltr">0</div>
-      <div id="calcDisplayVal" style="background:#ffffff; border:1.5px solid var(--emerald-primary); border-radius:12px; padding:10px 12px; font-size:1.35rem; font-weight:900; color:var(--emerald-dark); text-align:left; margin-bottom:10px;" dir="ltr">0</div>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:7px;" dir="ltr">
+      <div id="calcDisplayExpr" style="background:var(--surface-soft); border:1px solid var(--border-subtle); border-radius:10px; padding:6px 10px; font-size:0.8rem; color:var(--ink-secondary); text-align:right; min-height:28px; margin-bottom:6px; direction:rtl;">0</div>
+      <div id="calcDisplayVal" style="background:#ffffff; border:1.5px solid var(--emerald-primary); border-radius:12px; padding:10px 12px; font-size:1.35rem; font-weight:900; color:var(--emerald-dark); text-align:right; margin-bottom:10px; direction:rtl;">0</div>
+      <div class="calc-rtl-grid">
         <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('AC')">AC</button>
         <button type="button" class="btn btn-secondary" style="padding:10px;" onclick="calcPress('DEL')">DEL</button>
+        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcPress('%')">٪ فیصد</button>
         <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('/')">÷</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('*')">×</button>
 
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('7')">7</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('8')">8</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('9')">9</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('-')">-</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('*')">×</button>
 
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('4')">4</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('5')">5</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('6')">6</button>
-        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('+')">+</button>
+        <button type="button" class="btn btn-info" style="padding:10px;" onclick="calcPress('-')">-</button>
 
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('1')">1</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('2')">2</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('3')">3</button>
-        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcEval()">=</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('+')">+</button>
 
-        <button type="button" class="btn-select-option" style="padding:11px; background:#fff; grid-column:span 2;" onclick="calcPress('0')">0</button>
+        <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('0')">0</button>
         <button type="button" class="btn-select-option" style="padding:11px; background:#fff;" onclick="calcPress('.')">.</button>
+        <button type="button" class="btn btn-warning" style="padding:10px;" onclick="calcEval()">=</button>
         <button type="button" class="btn" style="padding:10px;" onclick="calcApplyResult()">ثبت</button>
       </div>
     </div>
+  </div>
   </div>
 
   <!-- نوار ناوبری پایین (۶ تب شامل جستجو) -->
@@ -2219,7 +2321,7 @@
           } finally {
             hideFullPageLoader();
           }
-        }, 60);
+        }, 10);
       });
     }
 
@@ -2950,7 +3052,206 @@
       if (valEl) valEl.innerText = calcExpr;
     }
 
+
+    // ==========================================================================
+    // ارتقای ماشین‌حساب (پشتیبانی از فیصد ٪)، مخفی‌سازی حساب‌ها، انتخاب کل/جز و PDF واقعی
+    // ==========================================================================
+    let hiddenAccountIdsSet = new Set();
+    try {
+      const savedHidden = JSON.parse(localStorage.getItem("hiddenAccountsSet_v1") || "[]");
+      if (Array.isArray(savedHidden)) hiddenAccountIdsSet = new Set(savedHidden.map(String));
+    } catch (e) {}
+
+    function persistHiddenAccounts() {
+      try {
+        localStorage.setItem("hiddenAccountsSet_v1", JSON.stringify(Array.from(hiddenAccountIdsSet)));
+      } catch (e) {}
+    }
+
+    function toggleSingleHiddenAccount(accId, kind) {
+      const idStr = String(accId);
+      if (hiddenAccountIdsSet.has(idStr)) hiddenAccountIdsSet.delete(idStr);
+      else hiddenAccountIdsSet.add(idStr);
+      persistHiddenAccounts();
+      renderHidePanel(kind);
+      if (kind === 'debtors') openDebtorsReport();
+      else openCreditorsReport();
+    }
+
+    function hideOrShowAllAccountsInList(kind, hideAll) {
+      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
+      list.forEach(item => {
+        const idStr = String(item.id);
+        if (hideAll) hiddenAccountIdsSet.add(idStr);
+        else hiddenAccountIdsSet.delete(idStr);
+      });
+      persistHiddenAccounts();
+      renderHidePanel(kind);
+      if (kind === 'debtors') openDebtorsReport();
+      else openCreditorsReport();
+    }
+
+    function toggleHidePanel(kind) {
+      const panelId = kind === 'debtors' ? 'debtorsHidePanel' : 'creditorsHidePanel';
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const isOpen = panel.style.display === 'block';
+      panel.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) renderHidePanel(kind);
+    }
+
+    function renderHidePanel(kind) {
+      const panelId = kind === 'debtors' ? 'debtorsHidePanel' : 'creditorsHidePanel';
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
+
+      let chipsHtml = list.map(item => {
+        const isHid = hiddenAccountIdsSet.has(String(item.id));
+        return `<button type="button" class="hide-chip-btn ${isHid ? 'is-hidden-acc' : ''}" onclick="toggleSingleHiddenAccount('${item.id}', '${kind}')">${isHid ? '👁️ نمایش ' : '🙈 مخفی '} ${item.name}</button>`;
+      }).join("");
+
+      panel.innerHTML = `
+        <div class="flex-row" style="justify-content:space-between;">
+          <span style="font-size:0.78rem; font-weight:900; color:#92400e;">🙈 مدیریت مخفی‌سازی حساب‌ها (کل یا جزئی):</span>
+          <div class="flex-row" style="gap:5px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="hideOrShowAllAccountsInList('${kind}', true)">مخفی کردن همه</button>
+            <button type="button" class="btn btn-sm" onclick="hideOrShowAllAccountsInList('${kind}', false)">نمایش همه</button>
+          </div>
+        </div>
+        <div class="hide-chips-wrap">${chipsHtml || '<span style="font-size:0.75rem; color:#64748b;">موردی موجود نیست</span>'}</div>
+      `;
+    }
+
+    let lastRenderedDebtors = [];
+    let lastRenderedCreditors = [];
+
+    function selectAllOrClear(kind, checkAll) {
+      const list = (kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors)
+        .filter(item => !hiddenAccountIdsSet.has(String(item.id)));
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+
+      if (!checkAll) {
+        for (let k in mapObj) delete mapObj[k];
+      } else {
+        list.forEach(item => {
+          mapObj[`${item.id}_${item.currency}`] = { curr: item.currency, amt: item.amount };
+        });
+      }
+
+      if (kind === 'debtors') {
+        updateDebtorsBatchSummary();
+        openDebtorsReport();
+      } else {
+        updateCreditorsBatchSummary();
+        openCreditorsReport();
+      }
+    }
+
+    function exportRealPDF(kind) {
+      const isDebtors = kind === 'debtors';
+      const mapObj = isDebtors ? selectedDebtorsMap : selectedCreditorsMap;
+      const sourceList = (isDebtors ? lastRenderedDebtors : lastRenderedCreditors)
+        .filter(item => !hiddenAccountIdsSet.has(String(item.id)));
+
+      const selectedKeys = Object.keys(mapObj);
+      const itemsToPrint = selectedKeys.length > 0
+        ? sourceList.filter(item => Boolean(mapObj[`${item.id}_${item.currency}`]))
+        : sourceList;
+
+      const title = isDebtors ? "گزارش رسمی بدهکاران - امانت‌داری کریمی" : "گزارش رسمی بستانکاران - امانت‌داری کریمی";
+      const colorHex = isDebtors ? "#b91c1c" : "#047857";
+      const totalsByCurr = {};
+      itemsToPrint.forEach(it => {
+        if (!totalsByCurr[it.currency]) totalsByCurr[it.currency] = 0;
+        totalsByCurr[it.currency] += it.amount;
+      });
+
+      const rowsHtml = itemsToPrint.map((it, idx) => `
+        <tr>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${formatEnNum(idx + 1)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; font-weight:700;">${it.name}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${formatEnNum(it.id)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:left; font-weight:900; color:${colorHex};">${formatEnMoney(it.amount)} ${it.currency}</td>
+        </tr>
+      `).join("");
+
+      const totalsHtml = Object.keys(totalsByCurr).map(c =>
+        `<div style="font-weight:900; margin-top:4px;">مجموع ${c}: ${formatEnMoney(totalsByCurr[c])} ${c}</div>`
+      ).join("");
+
+      const printArea = document.getElementById("pdfPrintArea");
+      if (!printArea) return;
+      printArea.innerHTML = `
+        <div style="direction:rtl; font-family:'Vazirmatn',tahoma,sans-serif; color:#0f172a;">
+          <div style="border-bottom:2px solid ${colorHex}; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="margin:0; color:${colorHex};">${title}</h2>
+            <span style="font-size:13px; color:#475569;">تاریخ: ${formatEnNum(new Date().toISOString().split('T')[0])}</span>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="padding:8px; border:1px solid #cbd5e1; width:8%;">#</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">نام مشتری</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; width:22%;">کد حساب</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; width:28%;">مبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="4" style="padding:12px; text-align:center;">موردی برای چاپ انتخاب نشده است</td></tr>'}</tbody>
+          </table>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
+            <div style="font-weight:900;">تعداد موارد: ${formatEnNum(itemsToPrint.length)}</div>
+            ${totalsHtml}
+          </div>
+        </div>
+      `;
+      printArea.style.display = "block";
+      window.print();
+      setTimeout(() => { printArea.style.display = "none"; }, 500);
+    }
+
+    // پشتیبانی کامل از فیصد (%) در ماشین‌حساب راست‌به‌چپ
     function calcPress(token) {
+      if (token === 'AC') {
+        calcExpr = "0";
+      } else if (token === 'DEL') {
+        calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : "0";
+      } else if (token === '%') {
+        // تبدیل عدد پایانی یا عبارت به درصد فیصد
+        const match = calcExpr.match(/^(.*?)([+\-*/]?)(\d+(?:\.\d+)?)$/);
+        if (match) {
+          const prefix = match[1] || "";
+          const op = match[2] || "";
+          const num = parseFloat(match[3]);
+          if (!isNaN(num)) {
+            if ((op === '+' || op === '-') && prefix) {
+              try {
+                const baseVal = Function('"use strict";return (' + prefix.replace(/[^0-9+\-*/().]/g, '') + ')')();
+                const pctVal = (baseVal * num) / 100;
+                calcExpr = prefix + op + String(pctVal);
+                refreshCalcDisplay();
+                return;
+              } catch (e) {}
+            }
+            calcExpr = prefix + op + String(num / 100);
+          }
+        }
+      } else {
+        const ops = ['+', '-', '*', '/'];
+        const lastChar = calcExpr.slice(-1);
+        if (ops.includes(token) && ops.includes(lastChar)) {
+          calcExpr = calcExpr.slice(0, -1) + token;
+        } else if (calcExpr === "0" && !ops.includes(token) && token !== '.') {
+          calcExpr = token;
+        } else {
+          calcExpr += token;
+        }
+      }
+      refreshCalcDisplay();
+    }
+
+    // نسخه جایگزین در بالا تعریف شده است
+    function _unusedCalcPress(token) {
       if (token === 'AC') {
         calcExpr = "0";
       } else if (token === 'DEL') {
@@ -3464,7 +3765,7 @@
           } finally {
             hideFullPageLoader();
           }
-        }, 60);
+        }, 10);
       });
     }
 
@@ -3642,7 +3943,7 @@
           } finally {
             hideFullPageLoader();
           }
-        }, 70);
+        }, 10);
       });
     }
 
@@ -3843,7 +4144,7 @@
           } finally {
             hideFullPageLoader();
           }
-        }, 60);
+        }, 10);
       });
     }
 
@@ -3975,17 +4276,22 @@
       for (let curr in currencyTotals) summaryHtml += `<div class="stat-row"><span>مجموع بدهکاری (${curr}):</span><b style="color:var(--debit-red);">${formatEnMoney(currencyTotals[curr])} ${curr}</b></div>`;
       headerContainer.innerHTML = summaryHtml;
 
-      if(debtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکاری وجود ندارد</div>`; return; }
+      lastRenderedDebtors = debtors.slice();
+      const visibleDebtors = debtors.filter(d => !hiddenAccountIdsSet.has(String(d.id)));
+      if(visibleDebtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکار قابل نمایشی وجود ندارد</div>`; return; }
+      debtors = visibleDebtors;
       
       debtors.forEach(d => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(d.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
         container.innerHTML += `
           <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:10px;">
-            <input type="checkbox" onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--debit-red); cursor:pointer;">
+            <input type="checkbox" ${selectedDebtorsMap[`${d.id}_${d.currency}`] ? 'checked' : ''} onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--debit-red); cursor:pointer;">
             <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\'")}')">
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${d.id}')" title="تسویه">⚖️</button>
+            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${c.id}')" title="تسویه">⚖️</button>
             <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
         `;
@@ -4098,14 +4404,17 @@
       for (let curr in currencyTotals) summaryHtml += `<div class="stat-row"><span>مجموع بستانکاری (${curr}):</span><b style="color:var(--credit-green);">${formatEnMoney(currencyTotals[curr])} ${curr}</b></div>`;
       headerContainer.innerHTML = summaryHtml;
 
-      if(creditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکاری وجود ندارد</div>`; return; }
+      lastRenderedCreditors = creditors.slice();
+      const visibleCreditors = creditors.filter(c => !hiddenAccountIdsSet.has(String(c.id)));
+      if(visibleCreditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکار قابل نمایشی وجود ندارد</div>`; return; }
+      creditors = visibleCreditors;
       
       creditors.forEach(c => {
         const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(c.id));
         const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
         container.innerHTML += `
           <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:10px;">
-            <input type="checkbox" onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
+            <input type="checkbox" ${selectedCreditorsMap[`${c.id}_${c.currency}`] ? 'checked' : ''} onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
             <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\'")}')">
               <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
             </div>
