@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>مدیریت امانت‌داری کریمی</title>
+  <title>ماشین‌حساب و دفتر حسابداری کریمی</title>
   
   <!-- کتابخانه Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -871,8 +871,10 @@
 
     .wallet-nav-item {
       flex: 1;
+      min-width: 0;
+      padding: 0 2px;
       height: 48px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: none;
       background: transparent;
       color: var(--ink-secondary);
@@ -881,9 +883,10 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.67rem;
+      font-size: 0.62rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
 
@@ -973,8 +976,7 @@
     /* کارت‌های حساب کوچک، شیشه‌ای، منظم و شماره‌گذاری‌شده */
     .account-item-card-glass {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 245, 239, 0.72) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      
       border: 1.5px solid rgba(180, 214, 195, 0.85);
       border-radius: 16px;
       padding: 9px 11px;
@@ -1452,9 +1454,160 @@
     .profile-action-card:active {
       transform: scale(0.98);
     }
+  
+    /* استایل‌های اختصاصی ماشین‌حساب راست‌به‌چپ، درصد، مخفی‌سازی حساب‌ها و خروجی PDF */
+    .calc-rtl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      direction: rtl;
+    }
+    .calc-rtl-grid button {
+      direction: ltr;
+      font-weight: 900;
+    }
+    .hide-bar-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hide-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .hide-chip-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #d97706;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hide-chip-btn.is-hidden-acc {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+    .select-action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfPrintArea, #pdfPrintArea * { visibility: visible !important; }
+      #pdfPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff;
+        padding: 20px;
+        direction: rtl;
+        font-family: 'Vazirmatn', tahoma, sans-serif;
+      }
+    }
+
+
+    /* دکمه بروزرسانی واقعی در بالای همه صفحات و نشانگر وضعیت سرور */
+    .header-action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .btn-real-refresh {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, transform 0.14s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-real-refresh:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-real-refresh:disabled,
+    .btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .sync-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 11px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .sync-status-strip.status-syncing {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-blue);
+    }
+
+    .sync-status-strip.status-live {
+      background: var(--credit-bg);
+      border-color: var(--credit-border);
+      color: var(--credit-green);
+    }
+
+    .sync-status-strip.status-cache-error {
+      background: var(--debit-bg);
+      border-color: var(--debit-border);
+      color: var(--debit-red);
+    }
+
+    .spin-icon-active {
+      display: inline-block;
+      animation: spinLoader 0.8s linear infinite;
+    }
+
   </style>
 </head>
 <body>
+
+  
+  <!-- ناحیه چاپ واقعی PDF -->
+  <div id="pdfPrintArea" style="display:none;"></div>
 
   <div id="syncIndicator">🔄 در حال دریافت اطلاعات...</div>
 
@@ -1464,11 +1617,6 @@
     <div class="real-spinner-label" id="fullPageLoaderText">در حال بارگذاری اطلاعات...</div>
   </div>
 
-  <!-- دکمه سرچ کوچک و قابل تحرک -->
-  <div id="draggableSearchDock" class="draggable-search-dock" title="بکشید تا جابه‌جا شود یا برای جستجو بزنید">
-    <button type="button" class="floating-search-trigger" onclick="handleSearchDockClick('modal')" title="جستجوی سریع">🔍</button>
-    <button type="button" class="side-search-sheet-btn" onclick="handleSearchDockClick('side')" title="باز کردن جستجو در کنار صفحه">◧</button>
-  </div>
 
   <!-- کشو / مودال جستجو -->
   <div id="searchDrawerModal" onclick="closeSearchDrawerOnBack(event)">
@@ -1511,8 +1659,13 @@
             </div>
           </div>
           <div class="flex-row" style="gap: 6px;">
-            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); loadDataFromSupabase(true)">🔄 همگام‌سازی</button>
+            <button type="button" class="btn btn-secondary btn-sm js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()">🔄 بروزرسانی</button>
           </div>
+        </div>
+
+        <div id="globalSyncStatusBar" class="sync-status-strip status-syncing">
+          <span id="globalSyncStatusText">⏳ در حال بررسی اتصال با سرور...</span>
+          <span id="globalSyncLastTime" dir="ltr" style="font-size:0.71rem; opacity:0.9;">--:--</span>
         </div>
 
         <div class="wallet-hero-card">
@@ -1541,6 +1694,10 @@
             <div class="wallet-quick-icon">👥</div>
             <div class="wallet-quick-label">حساب‌ها</div>
           </div>
+          <div class="wallet-quick-tile" onclick="playInteractionEffect(); openQuickCalc('txAmountInput')">
+            <div class="wallet-quick-icon">🧮</div>
+            <div class="wallet-quick-label">ماشین‌حساب ٪</div>
+          </div>
         </div>
 
         <div class="section-kicker-row">
@@ -1557,7 +1714,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>👤 حساب کاربری و تنظیمات سیستم</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
 
         <div class="stat-card" style="background: var(--surface-tint-mint); margin-bottom: 14px;">
@@ -1622,7 +1782,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>📊 آمار و گزارشات کلی سیستم</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
         <div id="globalStatsKpiBanner" class="stats-kpi-banner"></div>
         <h3 style="font-size:0.96rem; margin-bottom:8px;">💼 موجودی‌های فعال (مانده زنده به تفکیک ارز)</h3>
@@ -1644,7 +1807,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>📞 بانک کامل شماره‌ها و مخاطبین</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
 
         <div class="form-group" style="position: relative; margin-bottom: 12px;">
@@ -1662,10 +1828,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>📜 دفتر کل مرکزی تراکنش‌ها</h3>
-          <div class="flex-row" style="gap:6px;">
-            <button class="btn btn-sm" style="background:var(--emerald-deep);" onclick="playInteractionEffect(); openGlobalSelectAccountModal()">➕ ایجاد تراکنش</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
             <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
-          </div>
+                  </div>
         </div>
 
         <div class="form-group ledger-customer-picker" id="globalLedgerPickerWrapper" style="margin-bottom: 10px;">
@@ -1678,8 +1844,12 @@
           <div id="globalLedgerAccountDropdown" class="ledger-picker-dropdown"></div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 12px;">
+        <div class="form-group" style="margin-bottom: 10px;">
           <input type="text" id="globalLedgerSearchInput" placeholder="🔍 جستجو در تراکنش‌ها (مبلغ، شرح یا کُد)..." oninput="renderGlobalTransactionsList()">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <button type="button" class="btn" style="padding: 10px 14px; border-radius: 14px; font-size: 0.86rem;" onclick="playInteractionEffect(); openGlobalSelectAccountModal()">➕ ایجاد تراکنش جدید</button>
         </div>
 
         <div id="globalTransactionsListContainer" class="edge-to-edge-wrapper"></div>
@@ -1691,7 +1861,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>📜 گزارش پیشرفته حواله‌ها / انتقال‌ها</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
         <div class="form-group">
           <label>فیلتر زمانی موارد:</label>
@@ -1727,7 +1900,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>🔴 لیست و فیلتر بدهکاران (انتخاب چندتایی)</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
 
         <div id="debtorsBatchSummaryBox" class="batch-summary-card" style="display:none;">
@@ -1735,6 +1911,13 @@
           <div id="debtorsBatchSummaryContent"></div>
         </div>
 
+        <div class="select-action-strip">
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-info btn-sm" onclick="playInteractionEffect(); selectAllOrClear('debtors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); selectAllOrClear('debtors', false)">⬜ لغو کل</button>
+          </div>
+          <div class="flex-row" style="gap:6px;" id="debtorsHiddenStatusWrap"></div>
+        </div>
         <div id="debtorsSummaryHeader" class="stat-card" style="background:var(--debit-bg); border-color:var(--debit-border); margin-bottom:10px;"></div>
         <div id="debtorsContainer"></div>
       </div>
@@ -1745,7 +1928,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>🟢 لیست و فیلتر بستانکاران (انتخاب چندتایی)</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
 
         <div id="creditorsBatchSummaryBox" class="batch-summary-card" style="display:none;">
@@ -1753,6 +1939,13 @@
           <div id="creditorsBatchSummaryContent"></div>
         </div>
 
+        <div class="select-action-strip">
+          <div class="flex-row" style="gap:6px;">
+            <button type="button" class="btn btn-info btn-sm" onclick="playInteractionEffect(); selectAllOrClear('creditors', true)">☑️ انتخاب کل</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); selectAllOrClear('creditors', false)">⬜ لغو کل</button>
+          </div>
+          <div class="flex-row" style="gap:6px;" id="creditorsHiddenStatusWrap"></div>
+        </div>
         <div id="creditorsSummaryHeader" class="stat-card" style="background:var(--credit-bg); border-color:var(--credit-border); margin-bottom:10px;"></div>
         <div id="creditorsContainer"></div>
       </div>
@@ -1763,7 +1956,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>👥 لیست کامل حساب‌ها</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
         <div class="form-group" style="position: relative; margin-bottom: 10px;">
           <input type="text" id="searchAccountInput" placeholder="🔍 جستجو در نام، تلفن، کد حساب، شماره حواله یا شرح تراکنش..." oninput="advancedSearchAccounts()" style="padding-left: 38px;">
@@ -1785,7 +1981,10 @@
             <img id="detailAccountPhoto" src="" class="profile-img-preview" style="display:none;">
             <h3 id="detailAccountTitle">جزئیات حساب</h3>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
 
         <div class="client-info-header-box" id="clientFullDetailsBox"></div>
@@ -1854,7 +2053,10 @@
       <div class="card">
         <div class="card-header-styled">
           <h3>🔍 جزئیات کامل تراکنش</h3>
-          <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+          <div class="header-action-cluster">
+            <button type="button" class="btn-real-refresh js-real-sync-btn" onclick="playInteractionEffect(); triggerManualSync()" title="بروزرسانی واقعی از سرور">🔄 بروزرسانی</button>
+            <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
+                  </div>
         </div>
         <div id="txDetailCard"></div>
         <div style="margin-top: 14px;" id="txActionButtonsContainer"></div>
@@ -1864,7 +2066,66 @@
     <a href="index.html" class="back-home">← بازگشت به صفحه اصلی سایت</a>
   </div>
 
-  <!-- نوار ناوبری پایین -->
+  <!-- مودال ماشین‌حساب پیشرفته -->
+  <div id="quickCalcModal" onclick="if(event.target.id==='quickCalcModal') closeQuickCalc()" style="position:fixed; inset:0; background:rgba(11,24,18,0.68); backdrop-filter:blur(5px); z-index:100001; display:none; justify-content:center; align-items:center; padding:14px;">
+    <div class="modal-card-box" style="max-width:348px; padding:16px; background:#f8faf9; border-radius:28px;" onclick="event.stopPropagation()">
+      <div class="flex-row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:0.95rem;">🧮 ماشین‌حساب پیشرفته</h3>
+        <div class="flex-row" style="gap:5px;">
+          <button type="button" class="btn btn-info btn-sm" onclick="calcCopyResult()" title="کپی عدد">📋 کپی</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeQuickCalc()">✕ بستن</button>
+        </div>
+      </div>
+      <div style="background:#ffffff; border:1.5px solid #dbe7e0; border-radius:18px; padding:10px 14px; margin-bottom:10px; text-align:left; direction:ltr;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="calcMemBadge" style="font-size:0.72rem; font-weight:900; color:#0d8a52; background:#e6f6ed; padding:1px 7px; border-radius:999px; display:none;">M: 0</span>
+          <div id="calcDisplayExpr" style="font-size:0.82rem; color:#64748b; min-height:18px; overflow-x:auto; white-space:nowrap; margin-left:auto;">0</div>
+        </div>
+        <div id="calcDisplayVal" style="font-size:1.7rem; font-weight:900; color:#13221b; overflow-x:auto; white-space:nowrap; margin-top:2px;">0</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px; direction:ltr;">
+        <button type="button" onclick="calcMemory('MC')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#46584f; font-size:0.76rem; font-weight:900; cursor:pointer;">MC</button>
+        <button type="button" onclick="calcMemory('MR')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#13221b; font-size:0.76rem; font-weight:900; cursor:pointer;">MR</button>
+        <button type="button" onclick="calcMemory('M-')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#d63b3b; font-size:0.76rem; font-weight:900; cursor:pointer;">M−</button>
+        <button type="button" onclick="calcMemory('M+')" style="height:32px; border-radius:10px; border:1px solid #d2e0d7; background:#eef5f0; color:#0d8a52; font-size:0.76rem; font-weight:900; cursor:pointer;">M+</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; direction:ltr;">
+        <button type="button" onclick="calcPress('AC')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.2rem; font-weight:900; cursor:pointer;">C</button>
+        <button type="button" onclick="calcPress('DEL')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#e04343; font-size:1.1rem; font-weight:900; cursor:pointer;">⌫</button>
+        <button type="button" onclick="calcPress('%')" style="height:50px; border-radius:50%; border:none; background:#f1f5f3; color:#13221b; font-size:1.2rem; font-weight:900; cursor:pointer;">%</button>
+        <button type="button" onclick="calcPress('/')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">÷</button>
+
+        <button type="button" onclick="calcPress('7')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">7</button>
+        <button type="button" onclick="calcPress('8')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">8</button>
+        <button type="button" onclick="calcPress('9')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">9</button>
+        <button type="button" onclick="calcPress('*')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">×</button>
+
+        <button type="button" onclick="calcPress('4')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">4</button>
+        <button type="button" onclick="calcPress('5')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">5</button>
+        <button type="button" onclick="calcPress('6')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">6</button>
+        <button type="button" onclick="calcPress('-')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.35rem; font-weight:900; cursor:pointer;">−</button>
+
+        <button type="button" onclick="calcPress('1')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">1</button>
+        <button type="button" onclick="calcPress('2')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">2</button>
+        <button type="button" onclick="calcPress('3')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">3</button>
+        <button type="button" onclick="calcPress('+')" style="height:50px; border-radius:50%; border:none; background:#e6efe9; color:#13221b; font-size:1.3rem; font-weight:900; cursor:pointer;">+</button>
+
+        <button type="button" onclick="calcPress('000')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.05rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">000</button>
+        <button type="button" onclick="calcPress('0')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.25rem; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">0</button>
+        <button type="button" onclick="calcPress('.')" style="height:50px; border-radius:50%; border:none; background:#ffffff; color:#13221b; font-size:1.3rem; font-weight:900; box-shadow:0 2px 6px rgba(0,0,0,0.04); cursor:pointer;">.</button>
+        <button type="button" onclick="calcEval()" style="height:50px; border-radius:50%; border:none; background:#14965c; color:#ffffff; font-size:1.4rem; font-weight:900; box-shadow:0 4px 12px rgba(20,150,92,0.28); cursor:pointer;">=</button>
+      </div>
+      <button type="button" class="btn" style="margin-top:11px; border-radius:16px; padding:11px; font-size:0.92rem;" onclick="calcApplyResult()">✅ انتقال مبلغ به فرم</button>
+    </div>
+  </div>
+
+  <!-- ابزارک شناور جستجوی سریع -->
+  <div id="draggableSearchDock" class="draggable-search-dock" title="جستجوی سریع">
+    <button type="button" class="floating-search-trigger" onclick="handleSearchDockClick('modal')" title="جستجوی سراسری">🔍</button>
+    <button type="button" class="side-search-sheet-btn" onclick="handleSearchDockClick('side')" title="کشو کناری جستجو">📑</button>
+  </div>
+
+  <!-- نوار ناوبری پایین (۶ تب شامل جستجو) -->
   <nav id="walletBottomNav" class="wallet-bottom-nav" aria-label="ناوبری سریع">
     <button type="button" class="wallet-nav-item active-nav" id="navBtnDashboard" onclick="playInteractionEffect(); openViewWithLoader('viewDashboard', false)">
       <span class="wallet-nav-icon">🏠</span>
@@ -1877,6 +2138,10 @@
     <button type="button" class="wallet-nav-item" id="navBtnLedger" onclick="playInteractionEffect(); openAllTransactionsPage()">
       <span class="wallet-nav-icon">📜</span>
       <span>دفتر کل</span>
+    </button>
+    <button type="button" class="wallet-nav-item" id="navBtnSearch" onclick="playInteractionEffect(); openSearchDrawer('modal')">
+      <span class="wallet-nav-icon">🔍</span>
+      <span>جستجو</span>
     </button>
     <button type="button" class="wallet-nav-item" id="navBtnStats" onclick="playInteractionEffect(); openViewWithLoader('viewGlobalStatsPage', false)">
       <span class="wallet-nav-icon">📊</span>
@@ -1925,7 +2190,10 @@
         </div>
         <div class="form-group">
           <label>۴. مبلغ تسویه جزئی:</label>
-          <input type="number" inputmode="numeric" id="settlementPartialAmount" placeholder="مبلغ را وارد کنید..." dir="ltr" style="text-align:right; font-weight:900; font-size:1.05rem;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" step="any" inputmode="decimal" id="settlementPartialAmount" placeholder="مبلغ را وارد کنید..." dir="ltr" style="flex:1; text-align:right; font-weight:900; font-size:1.05rem;">
+            <button type="button" class="btn btn-info btn-sm" style="height:44px; padding:0 12px; border-radius:14px; font-size:1rem; flex-shrink:0;" onclick="playInteractionEffect(); openQuickCalc('settlementPartialAmount')" title="ماشین‌حساب">🧮</button>
+          </div>
         </div>
       </div>
 
@@ -2002,7 +2270,10 @@
 
       <div class="form-group">
         <label>۴. مبلغ تراکنش:</label>
-        <input type="number" inputmode="numeric" id="txAmountInput" placeholder="ورود عدد..." dir="ltr" style="text-align:right; font-weight:900; font-size:1.15rem; color:var(--emerald-dark);">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" step="any" inputmode="decimal" id="txAmountInput" placeholder="ورود عدد..." dir="ltr" style="flex:1; text-align:right; font-weight:900; font-size:1.15rem; color:var(--emerald-dark);">
+          <button type="button" class="btn btn-info btn-sm" style="height:46px; padding:0 13px; border-radius:14px; font-size:1rem; flex-shrink:0;" onclick="playInteractionEffect(); openQuickCalc('txAmountInput')" title="ماشین‌حساب">🧮</button>
+        </div>
       </div>
 
       <div class="form-group"><label>۵. توضیحات / شرح تراکنش (رسید انتقال):</label><textarea id="txDesc" placeholder="توضیحات تراکنش یا شرح حواله..."></textarea></div>
@@ -2111,6 +2382,42 @@
       chat_id: ""
     };
 
+    let transactionsByAccountMap = {};
+    function getAccountSortRank(acc) {
+      const accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
+      const balances = getAccountBalancesByCurrency(accId);
+      let maxDebt = 0;
+      let maxCredit = 0;
+      for (const curr in balances) {
+        const val = balances[curr];
+        if (val < 0 && Math.abs(val) > maxDebt) maxDebt = Math.abs(val);
+        if (val > 0 && val > maxCredit) maxCredit = val;
+      }
+      if (maxDebt > 0) return { group: 1, primaryAmount: maxDebt };
+      if (maxCredit > 0) return { group: 2, primaryAmount: maxCredit };
+      return { group: 3, primaryAmount: 0 };
+    }
+
+    function sortAccountsByFinancialPriority(accountsList) {
+      return accountsList.slice().sort((a, b) => {
+        const ra = getAccountSortRank(a);
+        const rb = getAccountSortRank(b);
+        if (ra.group !== rb.group) return ra.group - rb.group;
+        if (rb.primaryAmount !== ra.primaryAmount) return rb.primaryAmount - ra.primaryAmount;
+        return String(getVal(a, ['Name', 'name']) || '').localeCompare(String(getVal(b, ['Name', 'name']) || ''), 'fa');
+      });
+    }
+
+    function rebuildTransactionIndex() {
+      transactionsByAccountMap = {};
+      for (let i = 0; i < allTransactions.length; i++) {
+        const tx = allTransactions[i];
+        const accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
+        if (!transactionsByAccountMap[accId]) transactionsByAccountMap[accId] = [];
+        transactionsByAccountMap[accId].push(tx);
+      }
+    }
+
     let allAccounts = [];
     let allTransactions = [];
     let allAdmins = [];
@@ -2160,21 +2467,8 @@
       if (overlay) overlay.style.display = "none";
     }
 
-    function openViewWithLoader(viewId, withLoader = true) {
-      if (!withLoader) {
-        switchView(viewId, true);
-        return;
-      }
-      showFullPageLoader("در حال آماده‌سازی صفحه...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView(viewId, true);
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 60);
-      });
+    function openViewWithLoader(viewId) {
+      switchView(viewId, true);
     }
 
     // ==========================================================================
@@ -2320,20 +2614,8 @@
       const now = Date.now();
       if (now - lastSoundTime < 90) return;
       lastSoundTime = now;
-      if (navigator.vibrate) { navigator.vibrate(20); }
-      try {
-        let ctx = new (window.AudioContext || window.webkitAudioContext)();
-        let osc = ctx.createOscillator();
-        let gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, ctx.currentTime);
-        gain.gain.setValueAtTime(0.018, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.045);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.045);
-      } catch(e) {}
+      if (navigator.vibrate) { navigator.vibrate(14); }
+      // صدای کلیک عمداً غیرفعال شده است
     }
 
     function handleBrokerNavigation() {
@@ -2405,7 +2687,7 @@
       allAccounts.forEach(acc => {
         let accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
 
         accTxs.forEach(tx => {
@@ -2561,7 +2843,7 @@
     }
 
     function getAccountLiveBalanceText(accId) {
-      let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === String(accId));
+      let accTxs = transactionsByAccountMap[String(accId)] || [];
       let currs = {};
       accTxs.forEach(tx => {
         let rawCurr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').trim();
@@ -2590,7 +2872,10 @@
     }
 
     function navigateBack() {
-      if (window.history.length > 1) {
+      const activeView = document.querySelector('.view-section.active');
+      const activeId = activeView ? activeView.id : 'viewDashboard';
+      if (activeId === 'viewDashboard') return;
+      if (window.history.state && window.history.state.view && window.history.state.view !== 'viewDashboard' && window.history.length > 1) {
         window.history.back();
       } else {
         switchView('viewDashboard', false);
@@ -2691,7 +2976,12 @@
             document.getElementById("adminContainer").style.display = "block";
             renderDashboardMenu();
             updateBottomNavActive('viewDashboard');
-            await loadDataFromSupabase(true);
+            if (restoreFastCacheFromStorage()) {
+              hideFullPageLoader();
+              loadDataFromSupabase(false);
+            } else {
+              await loadDataFromSupabase(true);
+            }
             return;
           }
           hideFullPageLoader();
@@ -2719,7 +3009,12 @@
             document.getElementById("adminContainer").style.display = "block";
             renderDashboardMenu();
             updateBottomNavActive('viewDashboard');
-            await loadDataFromSupabase(true);
+            if (restoreFastCacheFromStorage()) {
+              hideFullPageLoader();
+              loadDataFromSupabase(false);
+            } else {
+              await loadDataFromSupabase(true);
+            }
             return;
           }
         }
@@ -2737,10 +3032,25 @@
       location.reload(); 
     }
 
+    function clearTransientInputsOnNavigate() {
+      const idsToClear = ['searchAccountInput', 'searchPhoneInput', 'globalLedgerSearchInput', 'drawerSearchInput'];
+      idsToClear.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const clearBtns = ['clearSearchBtn', 'clearPhoneSearchBtn'];
+      clearBtns.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = 'none';
+      });
+    }
+
     function switchView(viewId, pushHistory = true) {
+      clearTransientInputsOnNavigate();
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       const targetEl = document.getElementById(viewId);
       if (targetEl) targetEl.classList.add('active');
+      if (viewId === 'viewAccounts') renderAccountsList(allAccounts);
       updateBottomNavActive(viewId);
       if (pushHistory) window.history.pushState({ view: viewId }, '');
       window.scrollTo(0, 0);
@@ -2848,63 +3158,492 @@
     // ==========================================================================
     // ماژول ۴: بارگذاری داده‌ها و مرتب‌سازی حساب‌ها از قدیمی به جدید
     // ==========================================================================
-    async function loadDataFromSupabase(showLoader = true) {
-      if (showLoader) {
-        showFullPageLoader("در حال دریافت و همگام‌سازی اطلاعات...");
+
+    // ==========================================================================
+    // کش سریع مرورگر (localStorage) و ماشین‌حساب مبلغ
+    // ==========================================================================
+    const CACHE_KEY_PREFIX = "karimi_trust_fast_cache_v1_";
+    let isSyncInProgress = false;
+    let lastSuccessfulSyncTime = null;
+    let lastDataSourceState = "init";
+
+    function formatSyncClock(ts) {
+      if (!ts) return "--:--";
+      const d = new Date(ts);
+      const hh = formatEnNum(String(d.getHours()).padStart(2, "0"));
+      const mm = formatEnNum(String(d.getMinutes()).padStart(2, "0"));
+      const ss = formatEnNum(String(d.getSeconds()).padStart(2, "0"));
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function setSyncButtonsDisabled(disabled) {
+      document.querySelectorAll(".js-real-sync-btn").forEach(btn => {
+        btn.disabled = disabled;
+        if (disabled) {
+          btn.innerHTML = `<span class="spin-icon-active">🔄</span> در حال دریافت...`;
+        } else {
+          btn.innerHTML = `🔄 بروزرسانی`;
+        }
+      });
+    }
+
+    function updateSyncStatusBanner(state, detailMsg = "") {
+      lastDataSourceState = state;
+      const bar = document.getElementById("globalSyncStatusBar");
+      const textEl = document.getElementById("globalSyncStatusText");
+      const timeEl = document.getElementById("globalSyncLastTime");
+      const floatInd = document.getElementById("syncIndicator");
+
+      if (timeEl) {
+        timeEl.innerText = lastSuccessfulSyncTime ? `آخرین تایید سرور: ${formatSyncClock(lastSuccessfulSyncTime)}` : "";
+      }
+
+      if (bar && textEl) {
+        bar.classList.remove("status-syncing", "status-live", "status-cache-error");
+        if (state === "syncing") {
+          bar.classList.add("status-syncing");
+          textEl.innerText = detailMsg || "🔄 در حال دریافت داده واقعی از سرور...";
+        } else if (state === "live") {
+          bar.classList.add("status-live");
+          textEl.innerText = detailMsg || "✅ متصل به سرور (داده‌ها کاملاً به‌روز هستند)";
+        } else if (state === "cache_error") {
+          bar.classList.add("status-cache-error");
+          textEl.innerText = detailMsg || "⚠️ خطا در اتصال به سرور — نمایش از حافظه کش محلی";
+        }
+      }
+
+      if (floatInd) {
+        if (state === "syncing") {
+          floatInd.style.background = "var(--info-blue)";
+          floatInd.innerText = "🔄 در حال بروزرسانی واقعی از سرور...";
+          floatInd.style.display = "block";
+        } else if (state === "cache_error") {
+          floatInd.style.background = "var(--debit-red)";
+          floatInd.innerText = detailMsg || "⚠️ خطا در ارتباط با سرور (نمایش نسخه کش)";
+          floatInd.style.display = "block";
+          setTimeout(() => { if (lastDataSourceState !== "syncing") floatInd.style.display = "none"; }, 4500);
+        } else {
+          floatInd.style.display = "none";
+        }
+      }
+    }
+
+    function rerenderActiveView() {
+      renderDashboardStats();
+      populateOpTypeSelect();
+      populateGlobalLedgerAccountFilterOptions();
+      renderDashboardMenu();
+
+      const activeView = document.querySelector(".view-section.active");
+      const activeId = activeView ? activeView.id : "viewDashboard";
+
+      if (activeId === "viewAccounts") {
+        const searchVal = (document.getElementById("searchAccountInput")?.value || "").trim();
+        if (searchVal) advancedSearchAccounts();
+        else renderAccountsList(allAccounts);
+      } else if (activeId === "viewAccountDetail" && currentAccountId) {
+        const found = allAccounts.find(a => String(getVal(a, ["AccountID", "accountid"])) === String(currentAccountId));
+        if (found) {
+          document.getElementById("detailAccountTitle").innerText = `حساب: ${String(getVal(found, ["Name", "name"]) || currentAccountName)}`;
+          renderAccountDetailTransactions(currentAccountId);
+        }
+      } else if (activeId === "viewAllTransactionsPage") {
+        renderGlobalTransactionsList(true);
+      } else if (activeId === "viewTransfersReport") {
+        renderTransfersReport();
+      } else if (activeId === "viewDebtorsReport") {
+        openDebtorsReport(true);
+      } else if (activeId === "viewCreditorsReport") {
+        openCreditorsReport(true);
+      } else if (activeId === "viewPhoneDirectoryPage") {
+        const pSearch = (document.getElementById("searchPhoneInput")?.value || "").trim();
+        if (pSearch) filterPhonesDirectory();
+        else renderPhoneDirectoryList(phoneArchiveList);
+      } else if (activeId === "viewTransactionDetail" && selectedTxId) {
+        const txExists = allTransactions.find(t => String(getVal(t, ["TransID", "transid"]) || getVal(t, ["id"])) === String(selectedTxId));
+        if (txExists) selectTransaction(selectedTxId);
+      }
+    }
+
+    function saveFastCacheToStorage() {
+      try {
+        const adminKey = currentLoggedInAdmin ? String(currentLoggedInAdmin.id) : "default";
+        const payload = {
+          ts: Date.now(),
+          accounts: allAccounts,
+          transactions: allTransactions,
+          admins: allAdmins,
+          opTypes: customOpTypes,
+          ownerSettings: ownerSettings,
+          phoneArchive: phoneArchiveList
+        };
+        localStorage.setItem(CACHE_KEY_PREFIX + adminKey, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreFastCacheFromStorage() {
+      try {
+        const adminKey = currentLoggedInAdmin ? String(currentLoggedInAdmin.id) : "default";
+        const raw = localStorage.getItem(CACHE_KEY_PREFIX + adminKey);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.accounts)) return false;
+
+        allAccounts = parsed.accounts || [];
+        allTransactions = parsed.transactions || [];
+        rebuildTransactionIndex();
+        allAccounts = sortAccountsByFinancialPriority(allAccounts);
+        if (Array.isArray(parsed.admins) && parsed.admins.length > 0) allAdmins = parsed.admins;
+        if (Array.isArray(parsed.opTypes) && parsed.opTypes.length > 0) customOpTypes = parsed.opTypes;
+        if (parsed.ownerSettings && parsed.ownerSettings.id) ownerSettings = { ...ownerSettings, ...parsed.ownerSettings };
+        if (Array.isArray(parsed.phoneArchive) && parsed.phoneArchive.length > 0) phoneArchiveList = parsed.phoneArchive;
+
+        rerenderActiveView();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function triggerManualSync() {
+      await loadDataFromSupabase(true, true);
+    }
+
+    let calcTargetInputId = null;
+    let calcExpr = "0";
+
+    function openQuickCalc(targetId) {
+      calcTargetInputId = targetId;
+      const curVal = document.getElementById(targetId)?.value;
+      calcExpr = curVal && !isNaN(parseFloat(curVal)) ? String(parseFloat(curVal)) : "0";
+      refreshCalcDisplay();
+      document.getElementById("quickCalcModal").style.display = "flex";
+    }
+
+    function closeQuickCalc() {
+      document.getElementById("quickCalcModal").style.display = "none";
+    }
+
+    function refreshCalcDisplay() {
+      const exprEl = document.getElementById("calcDisplayExpr");
+      const valEl = document.getElementById("calcDisplayVal");
+      if (exprEl) exprEl.innerText = calcExpr;
+      if (valEl) valEl.innerText = calcExpr;
+    }
+
+
+    // ==========================================================================
+    // ارتقای ماشین‌حساب (پشتیبانی از فیصد ٪)، مخفی‌سازی حساب‌ها، انتخاب کل/جز و PDF واقعی
+    // ==========================================================================
+    let hiddenAccountIdsSet = new Set();
+    try {
+      const savedHidden = JSON.parse(localStorage.getItem("hiddenAccountsSet_v1") || "[]");
+      if (Array.isArray(savedHidden)) hiddenAccountIdsSet = new Set(savedHidden.map(String));
+    } catch (e) {}
+
+    function persistHiddenAccounts() {
+      try {
+        localStorage.setItem("hiddenAccountsSet_v1", JSON.stringify(Array.from(hiddenAccountIdsSet)));
+      } catch (e) {}
+    }
+
+    function hideSelectedAccounts(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const keys = Object.keys(mapObj);
+      if (keys.length === 0) return;
+      keys.forEach(k => {
+        const accId = k.split('_')[0];
+        hiddenAccountIdsSet.add(String(accId));
+      });
+      persistHiddenAccounts();
+      if (kind === 'debtors') openDebtorsReport(true);
+      else openCreditorsReport(true);
+    }
+
+    function showAllHiddenAccounts(kind) {
+      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
+      list.forEach(item => hiddenAccountIdsSet.delete(String(item.id)));
+      persistHiddenAccounts();
+      if (kind === 'debtors') openDebtorsReport(true);
+      else openCreditorsReport(true);
+    }
+
+    function updateHiddenStatusButton(kind) {
+      const wrapId = kind === 'debtors' ? 'debtorsHiddenStatusWrap' : 'creditorsHiddenStatusWrap';
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const list = kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors;
+      const hiddenCount = list.filter(item => hiddenAccountIdsSet.has(String(item.id))).length;
+      if (hiddenCount > 0) {
+        wrap.innerHTML = `<button type="button" class="btn btn-warning btn-sm" onclick="playInteractionEffect(); showAllHiddenAccounts('${kind}')">👁️ نمایش مخفی‌ها (${formatEnNum(hiddenCount)})</button>`;
+      } else {
+        wrap.innerHTML = '';
+      }
+    }
+
+    let lastRenderedDebtors = [];
+    let lastRenderedCreditors = [];
+
+    function selectAllOrClear(kind, checkAll) {
+      const list = (kind === 'debtors' ? lastRenderedDebtors : lastRenderedCreditors)
+        .filter(item => !hiddenAccountIdsSet.has(String(item.id)));
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+
+      if (!checkAll) {
+        for (let k in mapObj) delete mapObj[k];
+      } else {
+        list.forEach(item => {
+          mapObj[`${item.id}_${item.currency}`] = { curr: item.currency, amt: item.amount };
+        });
+      }
+
+      if (kind === 'debtors') {
+        updateDebtorsBatchSummary();
+        openDebtorsReport(true);
+      } else {
+        updateCreditorsBatchSummary();
+        openCreditorsReport(true);
+      }
+    }
+
+    function exportRealPDF(kind) {
+      const isDebtors = kind === 'debtors';
+      const mapObj = isDebtors ? selectedDebtorsMap : selectedCreditorsMap;
+      const sourceList = (isDebtors ? lastRenderedDebtors : lastRenderedCreditors)
+        .filter(item => !hiddenAccountIdsSet.has(String(item.id)));
+
+      const selectedKeys = Object.keys(mapObj);
+      const itemsToPrint = selectedKeys.length > 0
+        ? sourceList.filter(item => Boolean(mapObj[`${item.id}_${item.currency}`]))
+        : sourceList;
+
+      const title = isDebtors ? "گزارش رسمی بدهکاران - امانت‌داری کریمی" : "گزارش رسمی بستانکاران - امانت‌داری کریمی";
+      const colorHex = isDebtors ? "#b91c1c" : "#047857";
+      const totalsByCurr = {};
+      itemsToPrint.forEach(it => {
+        if (!totalsByCurr[it.currency]) totalsByCurr[it.currency] = 0;
+        totalsByCurr[it.currency] += it.amount;
+      });
+
+      const rowsHtml = itemsToPrint.map((it, idx) => `
+        <tr>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${formatEnNum(idx + 1)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; font-weight:700;">${it.name}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${formatEnNum(it.id)}</td>
+          <td style="padding:8px; border:1px solid #cbd5e1; text-align:left; font-weight:900; color:${colorHex};">${formatEnMoney(it.amount)} ${it.currency}</td>
+        </tr>
+      `).join("");
+
+      const totalsHtml = Object.keys(totalsByCurr).map(c =>
+        `<div style="font-weight:900; margin-top:4px;">مجموع ${c}: ${formatEnMoney(totalsByCurr[c])} ${c}</div>`
+      ).join("");
+
+      const printArea = document.getElementById("pdfPrintArea");
+      if (!printArea) return;
+      printArea.innerHTML = `
+        <div style="direction:rtl; font-family:'Vazirmatn',tahoma,sans-serif; color:#0f172a;">
+          <div style="border-bottom:2px solid ${colorHex}; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="margin:0; color:${colorHex};">${title}</h2>
+            <span style="font-size:13px; color:#475569;">تاریخ: ${formatEnNum(new Date().toISOString().split('T')[0])}</span>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="padding:8px; border:1px solid #cbd5e1; width:8%;">#</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">نام مشتری</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; width:22%;">کد حساب</th>
+                <th style="padding:8px; border:1px solid #cbd5e1; width:28%;">مبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="4" style="padding:12px; text-align:center;">موردی برای چاپ انتخاب نشده است</td></tr>'}</tbody>
+          </table>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
+            <div style="font-weight:900;">تعداد موارد: ${formatEnNum(itemsToPrint.length)}</div>
+            ${totalsHtml}
+          </div>
+        </div>
+      `;
+      printArea.style.display = "block";
+      window.print();
+      setTimeout(() => { printArea.style.display = "none"; }, 500);
+    }
+
+    // پشتیبانی کامل از فیصد (%) در ماشین‌حساب راست‌به‌چپ
+    function calcPress(token) {
+      if (token === 'AC') {
+        calcExpr = "0";
+      } else if (token === 'DEL') {
+        calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : "0";
+      } else if (token === '%') {
+        // تبدیل عدد پایانی یا عبارت به درصد فیصد
+        const match = calcExpr.match(/^(.*?)([+\-*/]?)(\d+(?:\.\d+)?)$/);
+        if (match) {
+          const prefix = match[1] || "";
+          const op = match[2] || "";
+          const num = parseFloat(match[3]);
+          if (!isNaN(num)) {
+            if ((op === '+' || op === '-') && prefix) {
+              try {
+                const baseVal = Function('"use strict";return (' + prefix.replace(/[^0-9+\-*/().]/g, '') + ')')();
+                const pctVal = (baseVal * num) / 100;
+                calcExpr = prefix + op + String(pctVal);
+                refreshCalcDisplay();
+                return;
+              } catch (e) {}
+            }
+            calcExpr = prefix + op + String(num / 100);
+          }
+        }
+      } else {
+        const ops = ['+', '-', '*', '/'];
+        const lastChar = calcExpr.slice(-1);
+        if (ops.includes(token) && ops.includes(lastChar)) {
+          calcExpr = calcExpr.slice(0, -1) + token;
+        } else if (calcExpr === "0" && !ops.includes(token) && token !== '.') {
+          calcExpr = token;
+        } else {
+          calcExpr += token;
+        }
+      }
+      refreshCalcDisplay();
+    }
+
+    // نسخه جایگزین در بالا تعریف شده است
+    function _unusedCalcPress(token) {
+      if (token === 'AC') {
+        calcExpr = "0";
+      } else if (token === 'DEL') {
+        calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : "0";
+      } else {
+        const ops = ['+', '-', '*', '/'];
+        const lastChar = calcExpr.slice(-1);
+        if (ops.includes(token) && ops.includes(lastChar)) {
+          calcExpr = calcExpr.slice(0, -1) + token;
+        } else if (calcExpr === "0" && !ops.includes(token) && token !== '.') {
+          calcExpr = token;
+        } else {
+          calcExpr += token;
+        }
+      }
+      refreshCalcDisplay();
+    }
+
+    let calcMemoryValue = 0;
+    function calcMemory(action) {
+      playInteractionEffect();
+      calcEval();
+      const cur = parseFloat(calcExpr) || 0;
+      if (action === 'MC') calcMemoryValue = 0;
+      else if (action === 'M+') calcMemoryValue += cur;
+      else if (action === 'M-') calcMemoryValue -= cur;
+      else if (action === 'MR') {
+        calcExpr = String(calcMemoryValue);
+        refreshCalcDisplay();
+      }
+      const badge = document.getElementById('calcMemBadge');
+      if (badge) {
+        badge.style.display = calcMemoryValue !== 0 ? 'inline-block' : 'none';
+        badge.innerText = 'M: ' + formatEnMoney(calcMemoryValue);
+      }
+    }
+
+    function calcCopyResult() {
+      playInteractionEffect();
+      calcEval();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(calcExpr);
+      }
+    }
+
+    function calcEval() {
+      try {
+        const cleanExpr = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+        if (!cleanExpr) return;
+        const result = Function('"use strict";return (' + cleanExpr + ')')();
+        if (typeof result === 'number' && isFinite(result)) {
+          calcExpr = String(Math.round((result + Number.EPSILON) * 1000000) / 1000000);
+          refreshCalcDisplay();
+        }
+      } catch (e) {}
+    }
+
+    function calcApplyResult() {
+      calcEval();
+      const target = document.getElementById(calcTargetInputId);
+      if (target) {
+        const num = parseFloat(calcExpr);
+        target.value = isNaN(num) ? "" : String(num);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      closeQuickCalc();
+    }
+
+    async function loadDataFromSupabase(showLoader = true, isManualRefresh = false) {
+      if (isSyncInProgress) return false;
+      isSyncInProgress = true;
+      setSyncButtonsDisabled(true);
+
+      const hadCache = !isManualRefresh ? restoreFastCacheFromStorage() : (allAccounts.length > 0);
+      updateSyncStatusBanner("syncing", hadCache ? "🔄 نمایش موقت کش — در حال دریافت داده قطعی از سرور..." : "🔄 در حال اتصال و دریافت داده از سرور...");
+
+      if (showLoader && (!hadCache || isManualRefresh)) {
+        showFullPageLoader(isManualRefresh ? "در حال دریافت تازه‌ترین اطلاعات از سرور..." : "در حال دریافت و همگام‌سازی اطلاعات...");
       }
 
       try {
         const client = await ensureRuntimeConfig();
-        if (!client) return;
+        if (!client) {
+          throw new Error("پیکربندی اتصال Supabase در دسترس نیست.");
+        }
 
-        await fetchOwnerSettingsFromDB();
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("زمان پاسخ سرور به پایان رسید (Timeout)")), 18000)
+        );
 
-        const [accRes, txRes, opRes, admRes] = await Promise.all([
-          client.from('accounts').select('*'),
-          client.from('transactions').select('*'),
-          client.from('operation_types').select('*'),
-          client.from('admins').select('*')
-        ]);
+        const fetchPromise = (async () => {
+          await fetchOwnerSettingsFromDB();
+          return await Promise.all([
+            client.from('accounts').select('*'),
+            client.from('transactions').select('*'),
+            client.from('operation_types').select('*'),
+            client.from('admins').select('*')
+          ]);
+        })();
+
+        const [accRes, txRes, opRes, admRes] = await Promise.race([fetchPromise, timeoutPromise]);
+
+        if (accRes.error) throw new Error("خطا در دریافت حساب‌ها: " + accRes.error.message);
+        if (txRes.error) throw new Error("خطا در دریافت تراکنش‌ها: " + txRes.error.message);
+        if (opRes.error) throw new Error("خطا در دریافت انواع عملیات: " + opRes.error.message);
+        if (admRes.error) throw new Error("خطا در دریافت ادمین‌ها: " + admRes.error.message);
 
         if (admRes.data) allAdmins = admRes.data;
 
         let isMaster = isMasterUser();
-        let currentAdminId = currentLoggedInAdmin ? currentLoggedInAdmin.id : "";
+        let currentAdminId = String(currentLoggedInAdmin ? currentLoggedInAdmin.id : "").trim();
 
         let rawAccounts = accRes.data || [];
-        
+
         if (isMaster) {
           allAccounts = rawAccounts.filter(acc => {
             let creator = String(getVal(acc, ['CreatedBy', 'createdby', 'AdminID', 'adminid']) || '').trim();
-            return creator === MASTER_ADMIN_ID || creator === "" || creator === "master_owner" || creator === "null";
+            return creator === MASTER_ADMIN_ID || creator === "" || creator === "master_owner" || creator === "null" || creator === "undefined";
           });
         } else {
           allAccounts = rawAccounts.filter(acc => {
             let creator = String(getVal(acc, ['CreatedBy', 'createdby', 'AdminID', 'adminid']) || '').trim();
-            return creator === String(currentAdminId);
+            return creator === currentAdminId;
           });
         }
-
-        // مرتب‌سازی حساب‌ها بر اساس تاریخ ثبت از قدیمی به جدید (قدیمی بالا، جدید پایین)
-        allAccounts.sort((a, b) => {
-          let ta = new Date(getVal(a, ['created_at', 'CreatedAt', 'Date', 'date']) || 0).getTime();
-          let tb = new Date(getVal(b, ['created_at', 'CreatedAt', 'Date', 'date']) || 0).getTime();
-          if (isNaN(ta)) ta = 0;
-          if (isNaN(tb)) tb = 0;
-          if (ta !== tb) return ta - tb;
-          let ida = Number(getVal(a, ['id']) || 0);
-          let idb = Number(getVal(b, ['id']) || 0);
-          return ida - idb;
-        });
 
         updatePhoneDirectoryArchive();
 
         let rawTransactions = txRes.data || [];
-        let authorizedAccountIds = allAccounts.map(a => String(getVal(a, ['AccountID', 'accountid'])));
-        
+        let authorizedAccountIds = new Set(allAccounts.map(a => String(getVal(a, ['AccountID', 'accountid'])).trim()));
+
         allTransactions = rawTransactions.filter(tx => {
-          let txAccId = String(getVal(tx, ['AccountID', 'accountid']));
-          return authorizedAccountIds.includes(txAccId);
+          let txAccId = String(getVal(tx, ['AccountID', 'accountid']) || '').trim();
+          return authorizedAccountIds.has(txAccId);
         });
 
         allTransactions.sort((a, b) => {
@@ -2915,21 +3654,27 @@
           return db - da;
         });
 
+        rebuildTransactionIndex();
+        allAccounts = sortAccountsByFinancialPriority(allAccounts);
         if (opRes.data && opRes.data.length > 0) customOpTypes = opRes.data.map(o => o.title);
 
-        renderDashboardStats();
-        renderAccountsList(allAccounts);
-        populateOpTypeSelect();
-        populateGlobalLedgerAccountFilterOptions();
-        renderDashboardMenu();
-
-        if (currentAccountId) {
-          let found = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(currentAccountId));
-          if (found) renderAccountDetailTransactions(currentAccountId);
+        lastSuccessfulSyncTime = Date.now();
+        saveFastCacheToStorage();
+        rerenderActiveView();
+        updateSyncStatusBanner("live", "✅ داده‌ها مستقیماً از سرور بروزرسانی شدند");
+        return true;
+      } catch (e) {
+        console.error("خطای همگام‌سازی با Supabase:", e);
+        const errText = e && e.message ? e.message : "خطای ناشناخته شبکه";
+        updateSyncStatusBanner("cache_error", `⚠️ خطا در بروزرسانی از سرور (${errText}) — نمایش نسخه کش`);
+        if (isManualRefresh) {
+          alert(`⚠️ بروزرسانی از سرور انجام نشد:\n${errText}\n\nاطلاعات فعلی از حافظه کش نمایش داده می‌شود.`);
         }
-      } catch (e) { console.log("خطا:", e); }
-      finally {
-        if (showLoader) hideFullPageLoader();
+        return false;
+      } finally {
+        isSyncInProgress = false;
+        setSyncButtonsDisabled(false);
+        hideFullPageLoader();
       }
     }
 
@@ -3289,9 +4034,9 @@
           return op === 'حواله' || op === 'انتقال';
         }).length;
         kpiBanner.innerHTML = `
-          <div class="stats-kpi-box">
+          <div class="stats-kpi-box" style="cursor:pointer; border-color:var(--emerald-primary);" onclick="playInteractionEffect(); openViewWithLoader('viewAccounts')" title="مشاهده لیست حساب‌ها">
             <div class="stats-kpi-num">${formatEnNum(allAccounts.length)}</div>
-            <div class="stats-kpi-label">👥 کل حساب‌ها</div>
+            <div class="stats-kpi-label">👥 کل حساب‌ها ←</div>
           </div>
           <div class="stats-kpi-box">
             <div class="stats-kpi-num" style="color:var(--info-blue);">${formatEnNum(allTransactions.length)}</div>
@@ -3308,17 +4053,8 @@
     }
 
     function openPhoneDirectoryPage() {
-      showFullPageLoader("در حال بارگذاری بانک شماره‌ها...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewPhoneDirectoryPage');
-            renderPhoneDirectoryList(phoneArchiveList);
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 60);
-      });
+      switchView('viewPhoneDirectoryPage');
+      renderPhoneDirectoryList(phoneArchiveList);
     }
 
     function renderPhoneDirectoryList(list) {
@@ -3355,7 +4091,7 @@
         let balanceBadges = '';
 
         if (liveAcc && !item.isDeleted) {
-          let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === item.accId);
+          let accTxs = transactionsByAccountMap[item.accId] || [];
           let accCurrencies = {};
           accTxs.forEach(tx => {
             let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -3482,21 +4218,11 @@
       openAddTransactionModal();
     }
 
-    // باز کردن دفتر کل همراه با لودینگ تمام صفحه واقعی
     function openAllTransactionsPage() {
-      showFullPageLoader("در حال بارگذاری دفتر کل...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewAllTransactionsPage', true);
-            const searchEl = document.getElementById("globalLedgerSearchInput");
-            if (searchEl) searchEl.value = "";
-            selectGlobalLedgerAccount("all", "");
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 70);
-      });
+      switchView('viewAllTransactionsPage', true);
+      const searchEl = document.getElementById("globalLedgerSearchInput");
+      if (searchEl) searchEl.value = "";
+      selectGlobalLedgerAccount("all", "");
     }
 
     function openTxFromGlobalLedger(txId, accId, accName) {
@@ -3506,9 +4232,16 @@
       selectTransaction(txId);
     }
 
-    function renderGlobalTransactionsList() {
+    let globalLedgerVisibleLimit = 60;
+
+    function loadMoreGlobalLedgerRows() {
+      globalLedgerVisibleLimit += 80;
+      renderGlobalTransactionsList(true);
+    }
+
+    function renderGlobalTransactionsList(keepLimit = false) {
       const container = document.getElementById("globalTransactionsListContainer");
-      container.innerHTML = "";
+      if (!keepLimit) globalLedgerVisibleLimit = 60;
 
       const searchEl = document.getElementById("globalLedgerSearchInput");
       const q = searchEl ? formatEnNum(searchEl.value.trim().toLowerCase()) : "";
@@ -3516,110 +4249,98 @@
       const filterEl = document.getElementById("globalLedgerAccountFilter");
       const selectedAccFilter = filterEl ? filterEl.value : "all";
 
-      let sortedTxs = allTransactions.slice().sort((a, b) => {
-        let da = new Date(getVal(a, ['Date', 'date', 'created_at']) || 0).getTime();
-        let db = new Date(getVal(b, ['Date', 'date', 'created_at']) || 0).getTime();
-        if (isNaN(da)) da = 0;
-        if (isNaN(db)) db = 0;
-        return db - da;
-      });
+      // ساخت نقشه نام حساب‌ها در O(N)
+      const accNameMap = {};
+      for (let i = 0; i < allAccounts.length; i++) {
+        const a = allAccounts[i];
+        accNameMap[String(getVal(a, ['AccountID', 'accountid']))] = String(getVal(a, ['Name', 'name']) || 'بدون نام');
+      }
 
+      // پیش‌محاسبه مانده لحظه‌ای بعد از هر تراکنش در O(N) به جای O(N^2)
+      const runningBalAfterTx = {};
+      for (const accId in transactionsByAccountMap) {
+        const list = transactionsByAccountMap[accId]; // مرتب‌شده از جدید به قدیم
+        const curTotals = {};
+        for (let i = list.length - 1; i >= 0; i--) {
+          const t = list[i];
+          const tid = String(getVal(t, ['TransID', 'transid']) || getVal(t, ['id']) || '');
+          const c = String(getVal(t, ['Currency', 'currency']) || 'AFN').toUpperCase();
+          const d = String(getVal(t, ['Direction', 'direction']) || '');
+          const a = parseFloat(getVal(t, ['Amount', 'amount'])) || 0;
+          if (!curTotals[c]) curTotals[c] = 0;
+          if (d.includes("بستانکار")) curTotals[c] += a;
+          else if (d.includes("بدهکار")) curTotals[c] -= a;
+          runningBalAfterTx[tid] = curTotals[c];
+        }
+      }
+
+      let filteredTxs = allTransactions;
       if (selectedAccFilter !== "all") {
-        sortedTxs = sortedTxs.filter(tx => String(getVal(tx, ['AccountID', 'accountid'])) === String(selectedAccFilter));
+        filteredTxs = transactionsByAccountMap[String(selectedAccFilter)] || [];
       }
 
       if (q) {
-        sortedTxs = sortedTxs.filter(tx => {
+        filteredTxs = filteredTxs.filter(tx => {
           let txId = String(getVal(tx, ['TransID', 'transid']) || '').toLowerCase();
-          let accId = String(getVal(tx, ['AccountID', 'accountid']) || '').toLowerCase();
-          let acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])).toLowerCase() === accId);
-          let accName = acc ? String(getVal(acc, ['Name', 'name'])).toLowerCase() : "";
+          let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
+          let accName = (accNameMap[accId] || "").toLowerCase();
           let amt = formatEnNum(getVal(tx, ['Amount', 'amount'])).toLowerCase();
           let curr = String(getVal(tx, ['Currency', 'currency']) || '').toLowerCase();
           let desc = String(getVal(tx, ['Description', 'description']) || '').toLowerCase();
-          return txId.includes(q) || accId.includes(q) || accName.includes(q) || amt.includes(q) || curr.includes(q) || desc.includes(q);
+          return txId.includes(q) || accId.toLowerCase().includes(q) || accName.includes(q) || amt.includes(q) || curr.includes(q) || desc.includes(q);
         });
       }
 
-      if (sortedTxs.length === 0) {
+      if (filteredTxs.length === 0) {
         container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">تراکنشی یافت نشد</div>`;
         return;
       }
 
+      const totalCount = filteredTxs.length;
+      const visibleSlice = filteredTxs.slice(0, globalLedgerVisibleLimit);
+
       const groupsByDay = {};
-      sortedTxs.forEach(tx => {
+      const dayOrder = [];
+      for (let i = 0; i < visibleSlice.length; i++) {
+        const tx = visibleSlice[i];
         let rawDate = getVal(tx, ['Date', 'date', 'created_at']) || '';
-        let dateObj = rawDate ? new Date(rawDate) : null;
-        let dayKey = (dateObj && !isNaN(dateObj.getTime()))
-          ? formatEnNum(dateObj.toISOString().split('T')[0])
-          : (formatEnNum(String(rawDate).split('T')[0]) || 'نامشخص');
-        if (!groupsByDay[dayKey]) groupsByDay[dayKey] = [];
+        let dayKey = formatEnNum(String(rawDate).split('T')[0]) || 'نامشخص';
+        if (!groupsByDay[dayKey]) {
+          groupsByDay[dayKey] = [];
+          dayOrder.push(dayKey);
+        }
         groupsByDay[dayKey].push(tx);
-      });
+      }
 
-      const totalCount = sortedTxs.length;
       let globalCounter = 0;
+      const htmlParts = [];
 
-      Object.keys(groupsByDay).forEach(dayKey => {
+      for (let dIdx = 0; dIdx < dayOrder.length; dIdx++) {
+        const dayKey = dayOrder[dIdx];
         const dayTxs = groupsByDay[dayKey];
         let rowsHtml = "";
-
         let dayTotals = {};
-        dayTxs.forEach(tx => {
-          let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
-          let dir = String(getVal(tx, ['Direction', 'direction']) || '');
-          let amt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
-          if (!dayTotals[curr]) dayTotals[curr] = { cred: 0, deb: 0 };
-          if (dir.includes("بستانکار")) dayTotals[curr].cred += amt;
-          if (dir.includes("بدهکار")) dayTotals[curr].deb += amt;
-        });
 
-        let daySummaryParts = [];
-        for (let c in dayTotals) {
-          let cCred = dayTotals[c].cred;
-          let cDeb = dayTotals[c].deb;
-          if (cCred > 0) daySummaryParts.push(`بستانکار: ${formatEnMoney(cCred)} ${c}`);
-          if (cDeb > 0) daySummaryParts.push(`بدهکار: ${formatEnMoney(cDeb)} ${c}`);
-        }
-        let daySummaryText = daySummaryParts.join(' | ') || 'بدون دادوستد';
-
-        dayTxs.forEach(tx => {
+        for (let j = 0; j < dayTxs.length; j++) {
+          const tx = dayTxs[j];
           const rowNum = formatEnNum(totalCount - globalCounter);
           globalCounter++;
 
           let txId = String(getVal(tx, ['TransID', 'transid']) || getVal(tx, ['id']) || '');
           let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
-          let acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === accId);
-          let accName = acc ? String(getVal(acc, ['Name', 'name'])) : "مشتری نامشخص";
+          let accName = accNameMap[accId] || "مشتری نامشخص";
 
-          let amt = formatEnMoney(getVal(tx, ['Amount', 'amount']));
+          let rawAmt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
+          let amt = formatEnMoney(rawAmt);
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
           let dir = String(getVal(tx, ['Direction', 'direction']) || '');
           let opType = String(getVal(tx, ['OperationType', 'operationtype']) || 'امانت');
 
-          let currentAccTxs = allTransactions
-            .filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId)
-            .slice()
-            .sort((a, b) => {
-              let da = new Date(getVal(a, ['Date', 'date', 'created_at']) || 0).getTime();
-              let db = new Date(getVal(b, ['Date', 'date', 'created_at']) || 0).getTime();
-              if (isNaN(da)) da = 0;
-              if (isNaN(db)) db = 0;
-              return db - da;
-            });
-          let txIndex = currentAccTxs.findIndex(t => String(getVal(t, ['TransID', 'transid']) || getVal(t, ['id'])) === txId);
-          let subTxs = txIndex !== -1 ? currentAccTxs.slice(txIndex) : currentAccTxs;
+          if (!dayTotals[curr]) dayTotals[curr] = { cred: 0, deb: 0 };
+          if (dir.includes("بستانکار")) dayTotals[curr].cred += rawAmt;
+          else if (dir.includes("بدهکار")) dayTotals[curr].deb += rawAmt;
 
-          let sameCurrBalance = 0;
-          subTxs.forEach(stx => {
-            let scurr = String(getVal(stx, ['Currency', 'currency']) || 'AFN').toUpperCase();
-            if (scurr !== curr) return;
-            let sdir = String(getVal(stx, ['Direction', 'direction']) || '');
-            let samt = parseFloat(getVal(stx, ['Amount', 'amount'])) || 0;
-            if (sdir.includes("بستانکار")) sameCurrBalance += samt;
-            if (sdir.includes("بدهکار")) sameCurrBalance -= samt;
-          });
-
+          let sameCurrBalance = runningBalAfterTx[txId] !== undefined ? runningBalAfterTx[txId] : 0;
           let balStatus = sameCurrBalance > 0 ? 'بست.' : (sameCurrBalance < 0 ? 'بده.' : 'تسویه');
           let balColor = sameCurrBalance > 0 ? '#047857' : (sameCurrBalance < 0 ? '#b91c1c' : '#475569');
           let balanceStr = sameCurrBalance === 0
@@ -3631,7 +4352,7 @@
           let dirColor = isCreditor ? '#047857' : '#b91c1c';
 
           rowsHtml += `
-            <tr style="background:${rowBg}; cursor:pointer;" onclick="playInteractionEffect(); openTxFromGlobalLedger('${txId}', '${accId}', '${accName.replace(/'/g, "\\'")}')">
+            <tr style="background:${rowBg}; cursor:pointer;" onclick="playInteractionEffect(); openTxFromGlobalLedger('${txId}', '${accId}', '${accName.replace(/'/g, "\'")}')">
               <td style="text-align:center; font-weight:900; color:#334155;">${rowNum}</td>
               <td style="text-align:right;">
                 <div style="font-weight:900; color:var(--emerald-dark); font-size:0.76rem; overflow:hidden; text-overflow:ellipsis;">${accName}</div>
@@ -3651,14 +4372,21 @@
               </td>
             </tr>
           `;
-        });
+        }
 
-        container.innerHTML += `
+        let daySummaryParts = [];
+        for (let c in dayTotals) {
+          if (dayTotals[c].cred > 0) daySummaryParts.push(`بستانکار: ${formatEnMoney(dayTotals[c].cred)} ${c}`);
+          if (dayTotals[c].deb > 0) daySummaryParts.push(`بدهکار: ${formatEnMoney(dayTotals[c].deb)} ${c}`);
+        }
+        let daySummaryText = daySummaryParts.join(' | ') || 'بدون دادوستد';
+
+        htmlParts.push(`
           <div style="margin-bottom:14px; border-top:2px solid #cbd5e1; border-bottom:2px solid #cbd5e1; background:#ffffff; box-shadow:var(--shadow-card);">
             <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; padding: 9px 12px; display: flex; flex-direction: column; gap: 4px;">
               <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.85rem;">
                 <span>📅 تاریخ: ${dayKey}</span>
-                <span style="font-size: 0.78rem; color: #cbd5e1;">تعداد: ${formatEnNum(dayTxs.length)} تراکنش</span>
+                <span style="font-size: 0.78rem; color: #cbd5e1;">نمایش: ${formatEnNum(dayTxs.length)} تراکنش</span>
               </div>
               <div style="font-size: 0.78rem; color: #047857; font-weight: 900; background: #ecfdf5; padding: 4px 8px; border-radius: 7px;">
                 📊 مجموع روز ➔ ${daySummaryText}
@@ -3679,25 +4407,29 @@
               </table>
             </div>
           </div>
-        `;
-      });
+        `);
+      }
+
+      if (totalCount > visibleSlice.length) {
+        const remaining = totalCount - visibleSlice.length;
+        htmlParts.push(`
+          <div style="padding:10px 0 18px; text-align:center;">
+            <button type="button" class="btn btn-info" style="border-radius:14px; padding:11px;" onclick="playInteractionEffect(); loadMoreGlobalLedgerRows()">
+              ⬇️ نمایش موارد بیشتر (${formatEnNum(remaining)} تراکنش دیگر باقی‌مانده)
+            </button>
+          </div>
+        `);
+      }
+
+      container.innerHTML = htmlParts.join('');
     }
 
     // ==========================================================================
     // ماژول ۵: گزارشات حواله، بدهکاران و بستانکاران
     // ==========================================================================
     function openTransfersReport() {
-      showFullPageLoader("در حال بارگذاری گزارش حواله‌ها...");
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            switchView('viewTransfersReport');
-            renderTransfersReport();
-          } finally {
-            hideFullPageLoader();
-          }
-        }, 60);
-      });
+      switchView('viewTransfersReport');
+      renderTransfersReport();
     }
 
     function toggleCustomDateFilter() {
@@ -3789,10 +4521,12 @@
       });
     }
 
-    function openDebtorsReport() {
-      switchView('viewDebtorsReport');
-      selectedDebtorsMap = {};
-      document.getElementById("debtorsBatchSummaryBox").style.display = "none";
+    function openDebtorsReport(preserveSelection = false) {
+      if (!preserveSelection) {
+        switchView('viewDebtorsReport');
+        selectedDebtorsMap = {};
+        document.getElementById("debtorsBatchSummaryBox").style.display = "none";
+      }
 
       const container = document.getElementById("debtorsContainer");
       const headerContainer = document.getElementById("debtorsSummaryHeader");
@@ -3803,7 +4537,7 @@
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
         accTxs.forEach(tx => {
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -3828,18 +4562,29 @@
       for (let curr in currencyTotals) summaryHtml += `<div class="stat-row"><span>مجموع بدهکاری (${curr}):</span><b style="color:var(--debit-red);">${formatEnMoney(currencyTotals[curr])} ${curr}</b></div>`;
       headerContainer.innerHTML = summaryHtml;
 
-      if(debtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکاری وجود ندارد</div>`; return; }
+      lastRenderedDebtors = debtors.slice();
+      updateHiddenStatusButton('debtors');
+      const visibleDebtors = debtors.filter(d => !hiddenAccountIdsSet.has(String(d.id)));
+      if(visibleDebtors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بدهکار قابل نمایشی وجود ندارد</div>`; return; }
+      debtors = visibleDebtors;
       
-      debtors.forEach(d => {
-        container.innerHTML += `
-          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:12px;">
-            <input type="checkbox" onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:22px; height:22px; accent-color:var(--debit-red); cursor:pointer;">
-            <div style="flex:1;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\\'")}')">
-              <div class="stat-row"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
+      const debCards = [];
+      debtors.forEach((d, idx) => {
+        const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(d.id));
+        const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
+        debCards.push(`
+          <div class="tx-item-card tx-debtor" style="flex-direction:row; align-items:center; gap:8px;">
+            <input type="checkbox" ${selectedDebtorsMap[`${d.id}_${d.currency}`] ? 'checked' : ''} onchange="toggleDebtorSelection('${d.id}', '${d.currency}', ${d.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--debit-red); cursor:pointer;">
+            <span class="acc-index-pill" style="background:var(--debit-red);">${formatEnNum(idx + 1)}</span>
+            <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${d.id}', '${d.name.replace(/'/g, "\'")}')">
+              <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${d.name}</span><span style="color:var(--debit-red); font-weight:900;">بدهکار: ${formatEnMoney(d.amount)} ${d.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${d.id}')" title="تسویه">⚖️</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
-        `;
+        `);
       });
+      container.innerHTML = debCards.join('');
     }
 
     function toggleDebtorSelection(accId, curr, amt, isChecked) {
@@ -3847,6 +4592,45 @@
       if (isChecked) selectedDebtorsMap[key] = { curr, amt };
       else delete selectedDebtorsMap[key];
       updateDebtorsBatchSummary();
+    }
+
+    function buildSelectedReportText(mapObj, titleLabel) {
+      let lines = [`📋 *${titleLabel}*`, `────────────────`];
+      let currs = {};
+      let count = 0;
+      for (let k in mapObj) {
+        const item = mapObj[k];
+        const accId = k.split('_')[0];
+        const acc = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(accId));
+        const accName = acc ? String(getVal(acc, ['Name', 'name'])) : accId;
+        lines.push(`• ${accName}: ${formatEnMoney(item.amt)} ${item.curr}`);
+        if (!currs[item.curr]) currs[item.curr] = 0;
+        currs[item.curr] += item.amt;
+        count++;
+      }
+      if (count === 0) return "";
+      lines.push(`────────────────`, `تعداد انتخاب‌شده: ${formatEnNum(count)}`);
+      for (let c in currs) lines.push(`▫️ مجموع ${c}: ${formatEnMoney(currs[c])}`);
+      return lines.join('\n');
+    }
+
+    function shareSelectedReportWhatsApp(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const title = kind === 'debtors' ? 'گزارش بدهکاران انتخاب‌شده' : 'گزارش بستانکاران انتخاب‌شده';
+      const txt = buildSelectedReportText(mapObj, title);
+      if (!txt) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    function printSelectedReportPDF(kind) {
+      const mapObj = kind === 'debtors' ? selectedDebtorsMap : selectedCreditorsMap;
+      const title = kind === 'debtors' ? 'گزارش بدهکاران انتخاب‌شده' : 'گزارش بستانکاران انتخاب‌شده';
+      const txt = buildSelectedReportText(mapObj, title).replace(/\*/g, '');
+      if (!txt) return;
+      const w = window.open('', '_blank');
+      if (!w) { alert("لطفاً پاپ‌آپ مرورگر را برای خروجی PDF فعال کنید."); return; }
+      w.document.write(`<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Vazirmatn,tahoma,sans-serif;padding:24px;line-height:1.9;color:#111;}pre{white-space:pre-wrap;font-size:15px;background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #cbd5e1;}</style></head><body><h2>${title}</h2><pre>${txt}</pre><script>window.print();<\/script></body></html>`);
+      w.document.close();
     }
 
     function updateDebtorsBatchSummary() {
@@ -3866,14 +4650,17 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#fca5a5;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
+      html += `<div class="flex-row" style="gap:6px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="playInteractionEffect(); shareSelectedReportWhatsApp('debtors')">💬 واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="playInteractionEffect(); exportRealPDF('debtors')">📄 PDF</button><button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="playInteractionEffect(); hideSelectedAccounts('debtors')">🙈 مخفی کردن</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
 
-    function openCreditorsReport() {
-      switchView('viewCreditorsReport');
-      selectedCreditorsMap = {};
-      document.getElementById("creditorsBatchSummaryBox").style.display = "none";
+    function openCreditorsReport(preserveSelection = false) {
+      if (!preserveSelection) {
+        switchView('viewCreditorsReport');
+        selectedCreditorsMap = {};
+        document.getElementById("creditorsBatchSummaryBox").style.display = "none";
+      }
 
       const container = document.getElementById("creditorsContainer");
       const headerContainer = document.getElementById("creditorsSummaryHeader");
@@ -3884,7 +4671,7 @@
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         if(!accId) return;
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
         accTxs.forEach(tx => {
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
@@ -3908,18 +4695,29 @@
       for (let curr in currencyTotals) summaryHtml += `<div class="stat-row"><span>مجموع بستانکاری (${curr}):</span><b style="color:var(--credit-green);">${formatEnMoney(currencyTotals[curr])} ${curr}</b></div>`;
       headerContainer.innerHTML = summaryHtml;
 
-      if(creditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکاری وجود ندارد</div>`; return; }
+      lastRenderedCreditors = creditors.slice();
+      updateHiddenStatusButton('creditors');
+      const visibleCreditors = creditors.filter(c => !hiddenAccountIdsSet.has(String(c.id)));
+      if(visibleCreditors.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ حساب بستانکار قابل نمایشی وجود ندارد</div>`; return; }
+      creditors = visibleCreditors;
       
-      creditors.forEach(c => {
-        container.innerHTML += `
-          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:12px;">
-            <input type="checkbox" onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:22px; height:22px; accent-color:var(--credit-green); cursor:pointer;">
-            <div style="flex:1;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\\'")}')">
-              <div class="stat-row"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
+      const credCards = [];
+      creditors.forEach((c, idx) => {
+        const accObj = allAccounts.find(a => String(getVal(a, ['AccountID', 'accountid'])) === String(c.id));
+        const cleanPhone = accObj ? formatEnNum(getVal(accObj, ['Phone', 'phone']) || '').replace(/\D/g, '') : '';
+        credCards.push(`
+          <div class="tx-item-card tx-creditor" style="flex-direction:row; align-items:center; gap:8px;">
+            <input type="checkbox" ${selectedCreditorsMap[`${c.id}_${c.currency}`] ? 'checked' : ''} onchange="toggleCreditorSelection('${c.id}', '${c.currency}', ${c.amount}, this.checked)" style="width:20px; height:20px; accent-color:var(--credit-green); cursor:pointer;">
+            <span class="acc-index-pill">${formatEnNum(idx + 1)}</span>
+            <div style="flex:1; min-width:0;" onclick="playInteractionEffect(); selectAccount('${c.id}', '${c.name.replace(/'/g, "\'")}')">
+              <div class="stat-row" style="margin:0;"><span style="font-weight:900;">${c.name}</span><span style="color:var(--credit-green); font-weight:900;">بستانکار: ${formatEnMoney(c.amount)} ${c.currency}</span></div>
             </div>
+            <button type="button" class="btn btn-info btn-sm" style="padding:6px 8px;" onclick="event.stopPropagation(); playInteractionEffect(); openSettlementModal('${c.id}')" title="تسویه">⚖️</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" style="padding:6px 9px;" onclick="event.stopPropagation(); playInteractionEffect(); openDirectWhatsApp('${cleanPhone}')" title="واتساپ">💬</button>
           </div>
-        `;
+        `);
       });
+      container.innerHTML = credCards.join('');
     }
 
     function toggleCreditorSelection(accId, curr, amt, isChecked) {
@@ -3946,6 +4744,7 @@
 
       let html = `<div style="font-size:0.9rem; margin-bottom:6px; color:#cbd5e1;">تعداد افراد انتخاب‌شده: ${formatEnNum(count)} نفر</div>`;
       for (let c in currs) html += `<div style="font-weight:900; font-size:1.05rem; color:#6ee7b7;">▫️ ${c}: ${formatEnMoney(currs[c])}</div>`;
+      html += `<div class="flex-row" style="gap:6px; margin-top:10px;"><button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="playInteractionEffect(); shareSelectedReportWhatsApp('creditors')">💬 واتساپ</button><button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="playInteractionEffect(); exportRealPDF('creditors')">📄 PDF</button><button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="playInteractionEffect(); hideSelectedAccounts('creditors')">🙈 مخفی کردن</button></div>`;
       content.innerHTML = html;
       box.style.display = "block";
     }
@@ -3955,32 +4754,34 @@
     // ==========================================================================
     function renderAccountsList(accounts, matchedTxHints = {}) {
       const container = document.getElementById("accountsListContainer");
-      container.innerHTML = "";
-      if(accounts.length === 0) {
+      if (accounts.length === 0) {
         container.innerHTML = `<div style="text-align:center; color:#64748b; padding:14px;">حسابی یافت نشد</div>`;
         return;
       }
 
-      accounts.forEach((acc, index) => {
+      const cardsHtml = [];
+      for (let index = 0; index < accounts.length; index++) {
+        const acc = accounts[index];
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
+        if (!accId) continue;
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
         let accPhone = formatEnNum(getVal(acc, ['Phone', 'phone']) || '');
         let photoUrl = getVal(acc, ['Photo', 'photo']);
-        if (!accId) return;
 
-        let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === accId);
+        let accTxs = transactionsByAccountMap[accId] || [];
         let accCurrencies = {};
-        accTxs.forEach(tx => {
+        for (let j = 0; j < accTxs.length; j++) {
+          const tx = accTxs[j];
           let curr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').toUpperCase();
           let dir = String(getVal(tx, ['Direction', 'direction']) || '');
           let amt = parseFloat(getVal(tx, ['Amount', 'amount'])) || 0;
-          if(!accCurrencies[curr]) accCurrencies[curr] = 0;
-          if(dir.includes("بستانکار")) accCurrencies[curr] += amt;
-          if(dir.includes("بدهکار")) accCurrencies[curr] -= amt;
-        });
+          if (!accCurrencies[curr]) accCurrencies[curr] = 0;
+          if (dir.includes("بستانکار")) accCurrencies[curr] += amt;
+          else if (dir.includes("بدهکار")) accCurrencies[curr] -= amt;
+        }
 
         let badgesHtml = '';
-        for(let curr in accCurrencies) {
+        for (let curr in accCurrencies) {
           let val = accCurrencies[curr];
           let color = val > 0 ? '#059669' : (val < 0 ? '#dc2626' : '#64748b');
           let label = val > 0 ? `بست: ${formatEnMoney(Math.abs(val))}` : (val < 0 ? `بده: ${formatEnMoney(Math.abs(val))}` : `تسویه`);
@@ -3988,11 +4789,11 @@
         }
 
         let cleanPhone = accPhone.replace(/\D/g, '');
-        let photoHtml = photoUrl ? `<img src="${photoUrl}" class="profile-img-preview" style="width:28px; height:28px;">` : '';
+        let photoHtml = photoUrl ? `<img src="${photoUrl}" loading="lazy" class="profile-img-preview" style="width:28px; height:28px;">` : '';
         let txMatchBanner = matchedTxHints[accId] ? `<div style="font-size:0.71rem; color:var(--emerald-dark); background:rgba(20,150,92,0.1); padding:3px 7px; border-radius:7px; font-weight:800;">🔎 تطابق تراکنش: ${matchedTxHints[accId]}</div>` : '';
 
-        container.innerHTML += `
-          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\\'")}')">
+        cardsHtml.push(`
+          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\'")}')">
             <div class="acc-glass-top-row">
               <div class="acc-glass-identity">
                 <span class="acc-index-pill">${formatEnNum(index + 1)}</span>
@@ -4014,8 +4815,9 @@
               <div style="display:flex; gap:4px; flex-wrap:wrap;">${badgesHtml || '<span style="font-size:0.74rem; color:var(--ink-muted); font-weight:800;">تسویه حساب کامل</span>'}</div>
             </div>
           </div>
-        `;
-      });
+        `);
+      }
+      container.innerHTML = cardsHtml.join('');
     }
 
     function openDirectWhatsApp(phone) {
@@ -4086,7 +4888,7 @@
     // مودال و منطق تسویه حساب (تسویه کامل و تسویه جزئی)
     // ==========================================================================
     function getAccountBalancesByCurrency(accId) {
-      let accTxs = allTransactions.filter(t => String(getVal(t, ['AccountID', 'accountid'])) === String(accId));
+      let accTxs = transactionsByAccountMap[String(accId)] || [];
       let balances = {};
       accTxs.forEach(tx => {
         let rawCurr = String(getVal(tx, ['Currency', 'currency']) || 'AFN').trim();
@@ -4359,9 +5161,19 @@
       };
 
       if (editId) {
-        await client.from('accounts').update(payload).eq('AccountID', editId);
+        const { error: updAccErr } = await client.from('accounts').update(payload).eq('AccountID', editId);
+        if (updAccErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در ویرایش حساب روی سرور: " + updAccErr.message);
+          return;
+        }
       } else {
-        await client.from('accounts').insert([payload]);
+        const { error: insAccErr } = await client.from('accounts').insert([payload]);
+        if (insAccErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در ثبت حساب جدید روی سرور: " + insAccErr.message);
+          return;
+        }
         let { token } = getCurrentAdminTokenAndChat();
         if (token && accChatId) {
           let msg = `✨ *امانت‌داری کریمی* ✨\n\n` +
@@ -4420,12 +5232,22 @@
       }
 
       showFullPageLoader("در حال حذف حساب...");
+      if (client) {
+        const { error: txDelErr } = await client.from('transactions').delete().eq('AccountID', accIdToDelete);
+        if (txDelErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در حذف تراکنش‌های حساب: " + txDelErr.message);
+          return;
+        }
+        const { error: accDelErr } = await client.from('accounts').delete().eq('AccountID', accIdToDelete);
+        if (accDelErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در حذف حساب از سرور: " + accDelErr.message);
+          return;
+        }
+      }
       currentAccountId = null;
       switchView('viewAccounts');
-      if (client) {
-        await client.from('accounts').delete().eq('AccountID', accIdToDelete);
-        await client.from('transactions').delete().eq('AccountID', accIdToDelete);
-      }
       await loadDataFromSupabase(false);
       hideFullPageLoader();
       alert("✅ حساب با موفقیت حذف شد.");
@@ -4891,9 +5713,19 @@
       };
 
       if (editTransId) {
-        await client.from('transactions').update(payload).eq('TransID', editTransId);
+        const { error: updTxErr } = await client.from('transactions').update(payload).eq('TransID', editTransId);
+        if (updTxErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در ویرایش تراکنش روی سرور: " + updTxErr.message);
+          return;
+        }
       } else {
-        await client.from('transactions').insert([payload]);
+        const { error: insTxErr } = await client.from('transactions').insert([payload]);
+        if (insTxErr) {
+          hideFullPageLoader();
+          alert("❌ خطا در ثبت تراکنش روی سرور: " + insTxErr.message);
+          return;
+        }
       }
 
       await loadDataFromSupabase(false);
