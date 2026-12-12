@@ -1524,6 +1524,90 @@
       }
     }
 
+  
+    /* کنترل جستجوی ساده و جستجوی پیشرفته با دکمه فعال/خاموش و محدودیت نمایش */
+    .search-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(235,246,240,0.9) 100%);
+      border: 1.5px solid var(--border-subtle);
+      box-shadow: 0 2px 8px rgba(19, 34, 27, 0.05);
+      flex-wrap: wrap;
+    }
+    .search-mode-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .search-mode-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ink-primary);
+    }
+    .search-mode-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+    .search-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      font-size: 0.73rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+    .search-toggle-btn.is-on {
+      background: linear-gradient(135deg, var(--emerald-primary) 0%, var(--emerald-dark) 100%);
+      color: #ffffff;
+      border-color: var(--emerald-dark);
+      box-shadow: 0 3px 10px rgba(12, 110, 67, 0.24);
+    }
+    .search-toggle-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--ink-secondary);
+      font-size: 0.62rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+    .search-toggle-btn.is-on .search-toggle-dot {
+      color: var(--emerald-dark);
+    }
+    .search-cap-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--ink-primary);
+      font-size: 0.73rem;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
   </style>
 </head>
 <body>
@@ -1545,11 +1629,21 @@
   <div id="searchDrawerModal" onclick="closeSearchDrawerOnBack(event)">
     <div class="modal-card-box" style="margin-top: 16px;" onclick="event.stopPropagation()">
       <div class="flex-row" style="justify-content: space-between; margin-bottom: 10px;">
-        <h3>🔍 جستجوی هوشمند</h3>
+        <h3>🔍 جستجوی حساب</h3>
         <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); closeSearchDrawer()">✕ بستن</button>
       </div>
+      <div class="search-mode-bar">
+        <div class="search-mode-info">
+          <span class="search-mode-title" id="drawerSearchModeLabel">حالت ساده: فقط نام، شماره یا آی‌دی حساب</span>
+          <span class="search-mode-sub" id="drawerSearchModeSub">با روشن کردن جستجوی پیشرفته، حواله، شرح و مبلغ هم بررسی می‌شوند</span>
+        </div>
+        <button type="button" id="drawerAdvancedToggleBtn" class="search-toggle-btn" aria-pressed="false" onclick="toggleAdvancedSearchMode('drawer')">
+          <span class="search-toggle-dot" id="drawerAdvancedToggleDot">○</span>
+          <span id="drawerAdvancedToggleText">پیشرفته: خاموش</span>
+        </button>
+      </div>
       <div class="form-group" style="margin-bottom: 0;">
-        <input type="text" id="drawerSearchInput" placeholder="نام، تلفن، کُد حساب، شماره حواله یا شرح..." oninput="handleDrawerSearch()">
+        <input type="text" id="drawerSearchInput" placeholder="نام، شماره تماس یا آی‌دی حساب را وارد کنید..." oninput="handleDrawerSearch()">
       </div>
       <div id="drawerSearchResults" style="margin-top: 10px; max-height: 55vh; overflow-y: auto;"></div>
     </div>
@@ -1855,8 +1949,18 @@
           <h3>👥 لیست کامل حساب‌ها</h3>
           <button class="btn btn-secondary btn-sm" onclick="playInteractionEffect(); navigateBack()">← بازگشت</button>
         </div>
+        <div class="search-mode-bar">
+          <div class="search-mode-info">
+            <span class="search-mode-title" id="accountsSearchModeLabel">جستجوی حساب (نام، شماره یا آی‌دی حساب)</span>
+            <span class="search-mode-sub" id="accountsSearchModeSub">نمایش کنترل‌شده بدون لود یک‌باره کل دیتابیس؛ برای جزئیات تراکنش کلید را روشن کنید</span>
+          </div>
+          <button type="button" id="accountsAdvancedToggleBtn" class="search-toggle-btn" aria-pressed="false" onclick="toggleAdvancedSearchMode('accounts')">
+            <span class="search-toggle-dot" id="accountsAdvancedToggleDot">○</span>
+            <span id="accountsAdvancedToggleText">جستجوی پیشرفته: خاموش</span>
+          </button>
+        </div>
         <div class="form-group" style="position: relative; margin-bottom: 10px;">
-          <input type="text" id="searchAccountInput" placeholder="🔍 جستجو در نام، تلفن، کد حساب، شماره حواله یا شرح تراکنش..." oninput="advancedSearchAccounts()" style="padding-left: 38px;">
+          <input type="text" id="searchAccountInput" placeholder="🔍 نام، شماره تماس یا آی‌دی حساب را بنویسید..." oninput="advancedSearchAccounts()" style="padding-left: 38px;">
           <button type="button" id="clearSearchBtn" onclick="playInteractionEffect(); clearAccountSearch()" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 0.95rem; cursor: pointer; color: #64748b; display: none;">✕</button>
         </div>
         <div id="accountsListContainer" style="margin-top: 8px;"></div>
@@ -2932,7 +3036,7 @@
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       const targetEl = document.getElementById(viewId);
       if (targetEl) targetEl.classList.add('active');
-      if (viewId === 'viewAccounts') renderAccountsList(allAccounts);
+      if (viewId === 'viewAccounts') { accountsDisplayLimit = 15; renderAccountsList(allAccounts); }
       updateBottomNavActive(viewId);
       if (pushHistory) window.history.pushState({ view: viewId }, '');
       window.scrollTo(0, 0);
@@ -2966,62 +3070,141 @@
       const container = document.getElementById("drawerSearchResults");
       container.innerHTML = "";
 
-      if (q.length === 0) return;
+      if (q.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--ink-secondary); padding:14px; font-size:0.8rem; font-weight:700;">برای پیدا کردن حساب، نام، شماره یا آی‌دی حساب را تایپ کنید${isAdvancedSearchEnabled ? ' یا جزئیات حواله/شرح را جستجو نمایید' : ''}.</div>`;
+        return;
+      }
 
       let matchedAccountIdsFromTxs = new Set();
       let matchedTxSnippets = {};
 
-      allTransactions.forEach(t => {
-        let txId = formatEnNum(String(getVal(t, ['TransID', 'transid', 'id']) || '')).toLowerCase();
-        let desc = formatEnNum(String(getVal(t, ['Description', 'description']) || '')).toLowerCase();
-        let opType = String(getVal(t, ['OperationType', 'operationtype']) || '').toLowerCase();
-        let amt = formatEnNum(String(getVal(t, ['Amount', 'amount']) || '')).toLowerCase();
-        let accId = String(getVal(t, ['AccountID', 'accountid']) || '');
+      if (isAdvancedSearchEnabled) {
+        for (let i = 0; i < allTransactions.length; i++) {
+          const t = allTransactions[i];
+          let txId = formatEnNum(String(getVal(t, ['TransID', 'transid', 'id']) || '')).toLowerCase();
+          let desc = formatEnNum(String(getVal(t, ['Description', 'description']) || '')).toLowerCase();
+          let opType = String(getVal(t, ['OperationType', 'operationtype']) || '').toLowerCase();
+          let amt = formatEnNum(String(getVal(t, ['Amount', 'amount']) || '')).toLowerCase();
+          let accId = String(getVal(t, ['AccountID', 'accountid']) || '');
 
-        if (txId.includes(q) || desc.includes(q) || opType.includes(q) || amt.includes(q)) {
-          matchedAccountIdsFromTxs.add(accId);
-          if (!matchedTxSnippets[accId]) {
-            let rawDesc = String(getVal(t, ['Description', 'description']) || '').replaceAll('+', ' ').trim();
-            matchedTxSnippets[accId] = `${getVal(t, ['OperationType', 'operationtype']) || 'تراکنش'}: ${formatEnMoney(getVal(t, ['Amount', 'amount']))} ${getVal(t, ['Currency', 'currency']) || ''} ${rawDesc ? '(' + rawDesc + ')' : ''}`;
+          if (txId.includes(q) || desc.includes(q) || opType.includes(q) || amt.includes(q)) {
+            matchedAccountIdsFromTxs.add(accId);
+            if (!matchedTxSnippets[accId]) {
+              let rawDesc = String(getVal(t, ['Description', 'description']) || '').replaceAll('+', ' ').trim();
+              matchedTxSnippets[accId] = `${getVal(t, ['OperationType', 'operationtype']) || 'تراکنش'}: ${formatEnMoney(getVal(t, ['Amount', 'amount']))} ${getVal(t, ['Currency', 'currency']) || ''} ${rawDesc ? '(' + rawDesc + ')' : ''}`;
+            }
           }
         }
-      });
+      }
 
       let filtered = allAccounts.filter(acc => {
         let name = String(getVal(acc, ['Name', 'name']) || '').toLowerCase();
         let phone = formatEnNum(getVal(acc, ['Phone', 'phone']) || '').toLowerCase();
         let accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
         let accIdLower = formatEnNum(accId).toLowerCase();
-        return name.includes(q) || phone.includes(q) || accIdLower.includes(q) || matchedAccountIdsFromTxs.has(accId);
+        let basicMatch = name.includes(q) || phone.includes(q) || accIdLower.includes(q);
+        return isAdvancedSearchEnabled ? (basicMatch || matchedAccountIdsFromTxs.has(accId)) : basicMatch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:10px;">نتیجه‌ای یافت نشد</div>`;
+        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">نتیجه‌ای یافت نشد</div>`;
         return;
       }
 
-      filtered.forEach(acc => {
+      const visibleSlice = filtered.slice(0, drawerDisplayLimit);
+      let htmlOut = "";
+      if (filtered.length > visibleSlice.length) {
+        htmlOut += `<div class="search-cap-banner"><span>نمایش ${formatEnNum(visibleSlice.length)} از ${formatEnNum(filtered.length)} نتیجه</span><button type="button" class="btn btn-info btn-sm" onclick="showMoreDrawerSearchResults()">نمایش بیشتر (+۱۲)</button></div>`;
+      }
+
+      visibleSlice.forEach(acc => {
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
+        let accPhone = formatEnNum(getVal(acc, ['Phone', 'phone']) || '');
         let photoUrl = getVal(acc, ['Photo', 'photo']);
         let photoHtml = photoUrl ? `<img src="${photoUrl}" class="profile-img-preview" style="width:34px; height:34px; margin-left:8px;">` : '';
-        let txHint = matchedTxSnippets[accId] ? `<div style="font-size:0.73rem; color:var(--emerald-dark); margin-top:3px; font-weight:800;">🔎 تطابق در تراکنش: ${matchedTxSnippets[accId]}</div>` : '';
+        let txHint = (isAdvancedSearchEnabled && matchedTxSnippets[accId]) ? `<div style="font-size:0.73rem; color:var(--emerald-dark); margin-top:3px; font-weight:800;">🔎 تطابق در تراکنش: ${matchedTxSnippets[accId]}</div>` : '';
 
-        container.innerHTML += `
-          <div class="account-item-card-glass" style="padding:9px 11px;" onclick="closeSearchDrawer(); selectAccount('${accId}', '${accName.replace(/'/g, "\\'")}')">
+        htmlOut += `
+          <div class="account-item-card-glass" style="padding:9px 11px;" onclick="closeSearchDrawer(); selectAccount('${accId}', '${accName.replace(/'/g, "\'")}')">
             <div class="flex-row">
               ${photoHtml}
               <div>
                 <span style="font-weight:900; font-size:0.92rem;">${accName}</span>
-                <span style="font-size:0.78rem; color:#64748b; margin-right:6px;">کُد: ${accId}</span>
+                <span style="font-size:0.78rem; color:#64748b; margin-right:6px;">کُد: ${accId}${accPhone ? ' · ' + accPhone : ''}</span>
                 ${txHint}
               </div>
             </div>
           </div>
         `;
       });
+
+      container.innerHTML = htmlOut;
     }
 
+    let isAdvancedSearchEnabled = false;
+    let accountsDisplayLimit = 15;
+    let drawerDisplayLimit = 12;
+
+    function syncSearchToggleUI() {
+      const ids = [
+        ['drawerAdvancedToggleBtn', 'drawerAdvancedToggleDot', 'drawerAdvancedToggleText', 'drawerSearchModeLabel', 'drawerSearchModeSub', 'drawerSearchInput'],
+        ['accountsAdvancedToggleBtn', 'accountsAdvancedToggleDot', 'accountsAdvancedToggleText', 'accountsSearchModeLabel', 'accountsSearchModeSub', 'searchAccountInput']
+      ];
+      ids.forEach(([btnId, dotId, txtId, lblId, subId, inpId]) => {
+        const btn = document.getElementById(btnId);
+        const dot = document.getElementById(dotId);
+        const txt = document.getElementById(txtId);
+        const lbl = document.getElementById(lblId);
+        const sub = document.getElementById(subId);
+        const inp = document.getElementById(inpId);
+
+        if (btn) {
+          btn.classList.toggle('is-on', isAdvancedSearchEnabled);
+          btn.setAttribute('aria-pressed', isAdvancedSearchEnabled ? 'true' : 'false');
+        }
+        if (dot) dot.innerText = isAdvancedSearchEnabled ? '✓' : '○';
+        if (txt) {
+          txt.innerText = btnId.startsWith('drawer')
+            ? (isAdvancedSearchEnabled ? 'پیشرفته: روشن' : 'پیشرفته: خاموش')
+            : (isAdvancedSearchEnabled ? 'جستجوی پیشرفته: روشن' : 'جستجوی پیشرفته: خاموش');
+        }
+        if (lbl) {
+          lbl.innerText = isAdvancedSearchEnabled
+            ? 'حالت پیشرفته فعال: حساب + حواله، شرح، مبلغ و تاریخ'
+            : 'حالت ساده فعال: فقط نام، شماره تماس یا آی‌دی حساب';
+        }
+        if (sub) {
+          sub.innerText = isAdvancedSearchEnabled
+            ? 'جستجوی عمیق در جزئیات تراکنش‌ها با نمایش محدود و کنترل‌شده'
+            : 'بدون لود یک‌باره کل دیتابیس؛ فقط حساب‌های مرتبط با عبارت شما نمایش داده می‌شوند';
+        }
+        if (inp) {
+          inp.placeholder = isAdvancedSearchEnabled
+            ? '🔍 نام، شماره، آی‌دی، شماره حواله، شرح یا مبلغ...'
+            : '🔍 نام، شماره تماس یا آی‌دی حساب را وارد کنید...';
+        }
+      });
+    }
+
+    function toggleAdvancedSearchMode(source = 'accounts') {
+      playInteractionEffect();
+      isAdvancedSearchEnabled = !isAdvancedSearchEnabled;
+      accountsDisplayLimit = 15;
+      drawerDisplayLimit = 12;
+      syncSearchToggleUI();
+      if (source === 'drawer') {
+        handleDrawerSearch();
+      } else {
+        advancedSearchAccounts();
+      }
+    }
+
+    function showMoreDrawerSearchResults() {
+      playInteractionEffect();
+      drawerDisplayLimit += 12;
+      handleDrawerSearch();
+    }
     function selectTxDirection(dir) {
       playInteractionEffect();
       selectedDirectionValue = dir;
@@ -4538,16 +4721,48 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     // ==========================================================================
     // لیست حساب‌ها: کوچک، شیشه‌ای، شماره‌گذاری‌شده، دکمه تسویه و جستجوی پیشرفته
     // ==========================================================================
-    function renderAccountsList(accounts, matchedTxHints = {}) {
+    function loadMoreAccountsSlice() {
+      playInteractionEffect();
+      accountsDisplayLimit += 15;
+      const inp = document.getElementById("searchAccountInput");
+      if (inp && inp.value.trim()) {
+        advancedSearchAccounts();
+      } else {
+        renderAccountsList(allAccounts);
+      }
+    }
+
+    function renderAccountsList(accounts, matchedTxHints = {}, isSearchActive = false) {
       const container = document.getElementById("accountsListContainer");
       if (accounts.length === 0) {
         container.innerHTML = `<div style="text-align:center; color:#64748b; padding:14px;">حسابی یافت نشد</div>`;
         return;
       }
 
+      const totalCount = accounts.length;
+      const visibleAccounts = accounts.slice(0, accountsDisplayLimit);
+      const remainingCount = Math.max(0, totalCount - visibleAccounts.length);
+
+      let bannerHtml = '';
+      if (!isSearchActive && remainingCount > 0) {
+        bannerHtml = `
+          <div class="search-cap-banner">
+            <span>نمایش کنترل‌شده ${formatEnNum(visibleAccounts.length)} از ${formatEnNum(totalCount)} حساب (برای پیداکردن سریع‌تر، نام یا شماره را جستجو کنید)</span>
+            <button type="button" class="btn btn-info btn-sm" onclick="loadMoreAccountsSlice()">+۱۵ حساب دیگر</button>
+          </div>
+        `;
+      } else if (isSearchActive && remainingCount > 0) {
+        bannerHtml = `
+          <div class="search-cap-banner">
+            <span>نمایش ${formatEnNum(visibleAccounts.length)} از ${formatEnNum(totalCount)} نتیجه یافت‌شده</span>
+            <button type="button" class="btn btn-info btn-sm" onclick="loadMoreAccountsSlice()">نمایش بیشتر (+۱۵)</button>
+          </div>
+        `;
+      }
+
       const cardsHtml = [];
-      for (let index = 0; index < accounts.length; index++) {
-        const acc = accounts[index];
+      for (let index = 0; index < visibleAccounts.length; index++) {
+        const acc = visibleAccounts[index];
         let accId = formatEnNum(getVal(acc, ['AccountID', 'accountid']) || '');
         if (!accId) continue;
         let accName = String(getVal(acc, ['Name', 'name']) || 'بدون نام');
@@ -4576,10 +4791,10 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
 
         let cleanPhone = accPhone.replace(/\D/g, '');
         let photoHtml = photoUrl ? `<img src="${photoUrl}" loading="lazy" class="profile-img-preview" style="width:28px; height:28px;">` : '';
-        let txMatchBanner = matchedTxHints[accId] ? `<div style="font-size:0.71rem; color:var(--emerald-dark); background:rgba(20,150,92,0.1); padding:3px 7px; border-radius:7px; font-weight:800;">🔎 تطابق تراکنش: ${matchedTxHints[accId]}</div>` : '';
+        let txMatchBanner = (isAdvancedSearchEnabled && matchedTxHints[accId]) ? `<div style="font-size:0.71rem; color:var(--emerald-dark); background:rgba(20,150,92,0.1); padding:3px 7px; border-radius:7px; font-weight:800;">🔎 تطابق تراکنش: ${matchedTxHints[accId]}</div>` : '';
 
         cardsHtml.push(`
-          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\'")}')">
+          <div class="account-item-card-glass" onclick="playInteractionEffect(); selectAccount('${accId}', '${accName.replace(/'/g, "\\'")}')">
             <div class="acc-glass-top-row">
               <div class="acc-glass-identity">
                 <span class="acc-index-pill">${formatEnNum(index + 1)}</span>
@@ -4603,7 +4818,12 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           </div>
         `);
       }
-      container.innerHTML = cardsHtml.join('');
+
+      let loadMoreBtnHtml = remainingCount > 0
+        ? `<button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="loadMoreAccountsSlice()">⬇️ نمایش ${formatEnNum(Math.min(15, remainingCount))} حساب بعدی (${formatEnNum(remainingCount)} باقی‌مانده)</button>`
+        : '';
+
+      container.innerHTML = bannerHtml + cardsHtml.join('') + loadMoreBtnHtml;
     }
 
     function openDirectWhatsApp(phone) {
@@ -4621,55 +4841,61 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       window.open(`https://wa.me/${phone}`, '_blank');
     }
 
-    // جستجوی پیشرفته روی تمام ستون‌های حساب و همچنین تمام تراکنش‌ها (شماره حواله، شرح، مبلغ و...)
     function advancedSearchAccounts() {
       const inputEl = document.getElementById("searchAccountInput");
       const clearBtn = document.getElementById("clearSearchBtn");
       const q = formatEnNum(inputEl.value.trim().toLowerCase());
-      
+
       clearBtn.style.display = q.length > 0 ? "block" : "none";
 
-      if (!q) { renderAccountsList(allAccounts); return; }
+      if (!q) {
+        accountsDisplayLimit = 15;
+        renderAccountsList(allAccounts, {}, false);
+        return;
+      }
 
       let matchedTxHints = {};
-      allTransactions.forEach(tx => {
-        let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
-        let txId = formatEnNum(String(getVal(tx, ['TransID', 'transid', 'id']) || '')).toLowerCase();
-        let desc = formatEnNum(String(getVal(tx, ['Description', 'description']) || '')).toLowerCase();
-        let op = String(getVal(tx, ['OperationType', 'operationtype']) || '').toLowerCase();
-        let amt = formatEnNum(String(getVal(tx, ['Amount', 'amount']) || '')).toLowerCase();
-        let curr = String(getVal(tx, ['Currency', 'currency']) || '').toLowerCase();
-        let dateStr = formatEnNum(String(getVal(tx, ['Date', 'date']) || '')).toLowerCase();
+      if (isAdvancedSearchEnabled) {
+        for (let i = 0; i < allTransactions.length; i++) {
+          const tx = allTransactions[i];
+          let accId = String(getVal(tx, ['AccountID', 'accountid']) || '');
+          let txId = formatEnNum(String(getVal(tx, ['TransID', 'transid', 'id']) || '')).toLowerCase();
+          let desc = formatEnNum(String(getVal(tx, ['Description', 'description']) || '')).toLowerCase();
+          let op = String(getVal(tx, ['OperationType', 'operationtype']) || '').toLowerCase();
+          let amt = formatEnNum(String(getVal(tx, ['Amount', 'amount']) || '')).toLowerCase();
+          let curr = String(getVal(tx, ['Currency', 'currency']) || '').toLowerCase();
+          let dateStr = formatEnNum(String(getVal(tx, ['Date', 'date']) || '')).toLowerCase();
 
-        if (txId.includes(q) || desc.includes(q) || op.includes(q) || amt.includes(q) || curr.includes(q) || dateStr.includes(q)) {
-          if (!matchedTxHints[accId]) {
-            let cleanDesc = String(getVal(tx, ['Description', 'description']) || '').replaceAll('+', ' ').trim();
-            matchedTxHints[accId] = `${getVal(tx, ['OperationType', 'operationtype']) || 'ثبت'} ${formatEnMoney(getVal(tx, ['Amount', 'amount']))} ${getVal(tx, ['Currency', 'currency']) || ''}${cleanDesc ? ' · ' + cleanDesc : ''}`;
+          if (txId.includes(q) || desc.includes(q) || op.includes(q) || amt.includes(q) || curr.includes(q) || dateStr.includes(q)) {
+            if (!matchedTxHints[accId]) {
+              let cleanDesc = String(getVal(tx, ['Description', 'description']) || '').replaceAll('+', ' ').trim();
+              matchedTxHints[accId] = `${getVal(tx, ['OperationType', 'operationtype']) || 'ثبت'} ${formatEnMoney(getVal(tx, ['Amount', 'amount']))} ${getVal(tx, ['Currency', 'currency']) || ''}${cleanDesc ? ' · ' + cleanDesc : ''}`;
+            }
           }
         }
-      });
+      }
 
       const filtered = allAccounts.filter(acc => {
         let accId = String(getVal(acc, ['AccountID', 'accountid']) || '');
         let name = String(getVal(acc, ['Name', 'name']) || '').toLowerCase();
         let phone = formatEnNum(getVal(acc, ['Phone', 'phone']) || '').toLowerCase();
-        let chatId = formatEnNum(getVal(acc, ['ChatID', 'chatid']) || '').toLowerCase();
         let accIdLower = formatEnNum(accId).toLowerCase();
-        return name.includes(q) || phone.includes(q) || chatId.includes(q) || accIdLower.includes(q) || Boolean(matchedTxHints[accId]);
+        let basicMatch = name.includes(q) || phone.includes(q) || accIdLower.includes(q);
+        return isAdvancedSearchEnabled ? (basicMatch || Boolean(matchedTxHints[accId])) : basicMatch;
       });
 
-      renderAccountsList(filtered, matchedTxHints);
+      renderAccountsList(filtered, matchedTxHints, true);
     }
 
     function clearAccountSearch() {
       playInteractionEffect();
       const inputEl = document.getElementById("searchAccountInput");
       inputEl.value = "";
+      accountsDisplayLimit = 15;
       document.getElementById("clearSearchBtn").style.display = "none";
-      renderAccountsList(allAccounts);
+      renderAccountsList(allAccounts, {}, false);
       inputEl.focus();
     }
-
     // ==========================================================================
     // مودال و منطق تسویه حساب (تسویه کامل و تسویه جزئی)
     // ==========================================================================
@@ -5752,8 +5978,10 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       if (mode === 'side') modal.classList.add('side-docked');
       else modal.classList.remove('side-docked');
       modal.style.display = 'flex';
+      drawerDisplayLimit = 12;
+      syncSearchToggleUI();
       document.getElementById('drawerSearchInput').value = '';
-      document.getElementById('drawerSearchResults').innerHTML = '';
+      document.getElementById('drawerSearchResults').innerHTML = '<div style="text-align:center; color:var(--ink-secondary); padding:14px; font-size:0.8rem; font-weight:700;">نام، شماره تماس یا آی‌دی حساب را تایپ کنید تا فقط حساب‌های مرتبط نمایش داده شوند.</div>';
       setTimeout(() => document.getElementById('drawerSearchInput').focus(), 100);
       pushModalHistory('searchDrawerModal');
     }
