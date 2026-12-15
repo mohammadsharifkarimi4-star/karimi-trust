@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ماشین‌حساب و دفتر حسابداری کریمی</title>
+  <title>ماشین حساب و دفتر حسابداری</title>
   
   <!-- کتابخانه Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1653,7 +1653,7 @@
   <div id="authOverlay">
     <div class="auth-card">
       <div class="auth-brand-badge">🏛️</div>
-      <div class="auth-title">مدیریت امانت‌داری کریمی</div>
+      <div class="auth-title">مدیریت امانت داری</div>
       <div class="auth-subtitle">ورود امن به سامانه حسابداری و حواله</div>
       <div class="form-group"><label>ایمیل ادمین:</label><input type="email" id="loginEmail" dir="ltr" placeholder="ایمیل..."></div>
       <div class="form-group"><label>کد عبور (PIN):</label><input type="password" id="loginPin" dir="ltr" placeholder="رمز عبور..."></div>
@@ -1672,7 +1672,7 @@
             <div class="wallet-avatar-circle" id="walletHeaderAvatar">ک</div>
             <div>
               <div class="wallet-greeting">خوش آمدید</div>
-              <div class="wallet-brand-name" id="walletHeaderTitle">امانت‌داری کریمی</div>
+              <div class="wallet-brand-name" id="walletHeaderTitle">اامانتداری</div>
             </div>
           </div>
           <div class="flex-row" style="gap: 6px;">
@@ -3951,7 +3951,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         if (chatId) {
           let welcomeMsg = `✨ *تبریک، حساب مدیریتی شما ایجاد شد* ✨\n\n` +
                            `سلام *${name}* عزیز،\n` +
-                           `پنل مدیریت امانت‌داری کریمی برای شما فعال گردید.\n\n` +
+                           `پنل مدیریت امانت‌داری  برای شما فعال گردید.\n\n` +
                            `📧 ایمیل ورود: \`${email}\`\n` +
                            `🔑 رمز عبور: \`${pin}\``;
           sendTelegramMessage("", chatId, welcomeMsg);
@@ -5068,7 +5068,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         let liveBalance = getAccountLiveBalanceText(accId);
         let customerChatId = acc ? formatEnNum(getVal(acc, ['ChatID', 'chatid']) || '').trim() : '';
         if (customerChatId) {
-          let custMsg = `✨ *امانت‌داری کریمی* ✨\n\nمحترم *${accName}*،\nردیف *تسویه* در حساب شما ثبت شد:\n\n🔹 نوع: *تسویه* (${regDir})\n💰 مبلغ: *${formatEnMoney(regAmt)} ${curr}*\n📝 شرح: ${finalDesc}\n\n📊 *بیلان به‌روز حساب شما:*\n${liveBalance}`;
+          let custMsg = `✨ *امانت‌داری* ✨\n\nمحترم *${accName}*،\nردیف *تسویه* در حساب شما ثبت شد:\n\n🔹 نوع: *تسویه* (${regDir})\n💰 مبلغ: *${formatEnMoney(regAmt)} ${curr}*\n📝 شرح: ${finalDesc}\n\n📊 *بیلان به‌روز حساب شما:*\n${liveBalance}`;
           sendTelegramMessage(token, customerChatId, custMsg);
         }
         if (adminChatId) {
@@ -5178,7 +5178,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         await client.from('accounts').insert([payload]);
         let { token } = getCurrentAdminTokenAndChat();
         if (token && accChatId) {
-          let msg = `✨ *امانت‌داری کریمی* ✨\n\n` +
+          let msg = `✨ *امانتداری* ✨\n\n` +
                     `حساب شما با موفقیت ایجاد شد.\n` +
                     `مشتری گرامی *${accName}*، از اعتماد شما سپاسگزاریم.\n` +
                     `📌 اطلاعات حساب شما:\n` +
@@ -5727,7 +5727,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           if (customerChatId) {
             let isTransferOrRemittance = (opType === "حواله" || opType === "انتقال");
             if (isTransferOrRemittance) {
-              let msg1 = `✨ *امانت‌داری کریمی* ✨\n\nمحترم *${currentAccountName}*،\n${actionTitle}\n\n💰 مبلغ: *${formatEnMoney(amt)} ${selectedCurrencyValue}* (${selectedDirectionValue})\n📅 تاریخ: ${displayDateFormatted}`;
+              let msg1 = `✨ *امانتداری* ✨\n\nمحترم *${currentAccountName}*،\n${actionTitle}\n\n💰 مبلغ: *${formatEnMoney(amt)} ${selectedCurrencyValue}* (${selectedDirectionValue})\n📅 تاریخ: ${displayDateFormatted}`;
               let msg2 = `📜 *رسید انتقال:*\n${desc || 'بدون مشخصات'}\n\n⚠️ *برای گرفتن پول داشتن اسناد الزامی است*`;
               let msg3 = `📊 *بیلان به‌روز حساب شما:*\n${liveBalance}`;
               
@@ -5735,7 +5735,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
               await sendTelegramMessage(token, customerChatId, msg2);
               await sendTelegramMessage(token, customerChatId, msg3);
             } else {
-              let msg1 = `✨ *امانت‌داری کریمی* ✨\n\nمحترم *${currentAccountName}*،\n${actionTitle}\n\n🔹 نوع: *${opType}* (${selectedDirectionValue})\n💰 مبلغ: *${formatEnMoney(amt)} ${selectedCurrencyValue}*\n📅 تاریخ: ${displayDateFormatted}`;
+              let msg1 = `✨ *امانتداری* ✨\n\nمحترم *${currentAccountName}*،\n${actionTitle}\n\n🔹 نوع: *${opType}* (${selectedDirectionValue})\n💰 مبلغ: *${formatEnMoney(amt)} ${selectedCurrencyValue}*\n📅 تاریخ: ${displayDateFormatted}`;
               let msg2 = `📊 *بیلان به‌روز حساب شما:*\n${liveBalance}`;
 
               await sendTelegramMessage(token, customerChatId, msg1);
@@ -5852,7 +5852,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       let isTransferOrRemittance = (opType === "حواله" || opType === "انتقال");
 
       let lines = [
-        `✨ *امانت‌داری کریمی* ✨`,
+        `✨ *امانتداری* ✨`,
         `────────────────────────`,
         `محترم آقای *${currentAccountName}*`,
         `با سلام و احترام، جزئیات ثبت‌شده در سیستم:`,
@@ -5890,7 +5890,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       let liveBalText = getAccountLiveBalanceText(currentAccountId);
 
       let lines = [
-        `✨ *امانت‌داری کریمی* ✨`,
+        `✨ *امانتداری* ✨`,
         `────────────────────────`,
         `محترم آقای *${currentAccountName}*`,
         `با سلام و احترام، گزارش کامل وضعیت حساب و بیلان فعلی شما به شرح زیر است:`,
