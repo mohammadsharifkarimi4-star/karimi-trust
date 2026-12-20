@@ -6025,9 +6025,30 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       initDraggableSearchDock();
     });
   </script>
-<!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۵ کامل (ثبت هم‌زمان در حساب اصلی و کیف پول) - ویژه مالک) -->
+<!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۶ کامل (احراز هویت مالک با ایمیل و رمز از owner_settings + حفظ نشست + خروج)) -->
 <section id="provider-21col-log-section" style="margin: 14px 0 10px; display: none;">
   <style>
+    .k-auth-card {
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(224, 242, 254, 0.96));
+      border: 1.5px solid rgba(2, 132, 199, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 10px 0;
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.1);
+    }
+    .k-auth-title {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #0c4a6e;
+    }
+    .k-auth-sub {
+      font-size: 0.74rem;
+      color: #475569;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
     .k-audit-glass {
       background: linear-gradient(145deg, rgba(240, 249, 255, 0.96), rgba(236, 253, 245, 0.94));
       backdrop-filter: blur(12px);
@@ -6488,7 +6509,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       </div>
       <div class="k-top-actions">
         <button type="button" class="btn btn-soft k-btn-sm" onclick="p21OpenAdvancedMenu(this)">☰ مدیریت پیشرفته</button>
-        <button type="button" class="btn btn-primary k-btn-sm" onclick="p21LoadFromTable()">🔄 بروزرسانی</button>
+        <button type="button" class="btn btn-soft k-btn-sm" onclick="p21OwnerLogout()">🚪 خروج مالک</button>
         <button type="button" class="btn btn-danger k-btn-sm" onclick="p21ToggleReport(false)">بستن</button>
       </div>
     </div>
@@ -6505,6 +6526,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       <input type="text" id="p21SearchInput" class="k-form-input" style="padding:8px 11px; font-size:0.78rem;" placeholder="جستجو: کد پیگیری، خریدار، حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
     </div>
 
+    <div id="p21OwnerAuthGate" style="display:none;"></div>
     <div id="p21GroupedBody">
       <div style="padding:14px; text-align:center; font-size:0.78rem; color:#64748b;">در انتظار باز کردن گزارش...</div>
     </div>
@@ -6630,6 +6652,25 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     <span style="width:60px;"></span>
   </div>
   <div class="k-fs-body" id="p21DetailBody"></div>
+</div>
+
+<!-- مودال ورود مالک (ایمیل و رمز از owner_settings) -->
+<div id="p21OwnerLoginModal" class="k-modal-layer" onclick="if(event.target===this)p21CloseOwnerLogin()">
+  <div class="k-modal-sheet" style="max-width:410px;">
+    <div class="k-auth-card" style="margin:0;">
+      <h3 class="k-auth-title">🔐 ورود ویژه مالک</h3>
+      <div class="k-auth-sub">برای دسترسی به گزارش تطبیق و مدیریت کیف پول‌ها، ایمیل و رمز (PIN) مالک را وارد کنید. تا زمان خروج، نیاز به ورود مجدد نیست.</div>
+      <label class="k-form-label" for="p21ModalOwnerEmail">ایمیل مالک</label>
+      <input type="email" id="p21ModalOwnerEmail" class="k-form-input" dir="ltr" autocomplete="username" placeholder="owner@example.com">
+      <label class="k-form-label" for="p21ModalOwnerPin">رمز / PIN مالک</label>
+      <input type="password" id="p21ModalOwnerPin" class="k-form-input" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-primary k-btn-sm" style="width:100%; padding:10px;" onclick="p21SubmitOwnerLogin('modal')">ورود مالک</button>
+        <button type="button" class="btn btn-soft k-btn-sm" style="width:100%; padding:10px;" onclick="p21CloseOwnerLogin()">انصراف</button>
+      </div>
+      <div id="p21ModalAuthMsg" class="k-reconcile-note"></div>
+    </div>
+  </div>
 </div>
 
 <!-- مودال رسید رسمی و شیک (مناسب اسکرین‌شات و اشتراک‌گذاری) -->
@@ -6845,36 +6886,150 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     }
   }
 
-  async function isOwnerUser() {
+  const OWNER_SESSION_KEY = 'karimi_owner_verified_session_v1';
+  let _p21PendingAfterLogin = null;
+
+  function getSavedOwnerSession() {
     try {
-      const client = await getClient();
-      if (!client) return false;
-      let curEmail = '';
-      if (client.auth && typeof client.auth.getUser === 'function') {
-        try {
-          const { data } = await client.auth.getUser();
-          curEmail = String(data?.user?.email || '').trim().toLowerCase();
-        } catch (_) {}
-      }
-      if (!curEmail) {
-        curEmail = String(
-          window.CURRENT_USER_EMAIL || window.loggedInEmail ||
-          localStorage.getItem('owner_email') || localStorage.getItem('admin_email') ||
-          localStorage.getItem('user_email') || ''
-        ).trim().toLowerCase();
-      }
-      const role = String(
-        window.CURRENT_USER_ROLE || localStorage.getItem('user_role') || localStorage.getItem('admin_role') || ''
-      ).trim().toLowerCase();
-      if (role === 'owner') return true;
-      const { data: owners, error } = await client.from('owner_settings').select('id,email,name');
-      if (!error && Array.isArray(owners) && owners.length > 0 && curEmail) {
-        return owners.some((o) => String(o.email || '').trim().toLowerCase() === curEmail);
-      }
-      return Boolean(document.getElementById('viewGlobalStatsPage') && role !== 'admin' && role !== 'user' && !curEmail);
-    } catch (_) {
-      return false;
+      const raw = localStorage.getItem(OWNER_SESSION_KEY) || sessionStorage.getItem(OWNER_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.verified === true && parsed.email) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  function setSavedOwnerSession(ownerRow) {
+    const payload = {
+      verified: true,
+      id: ownerRow.id || 'owner',
+      name: ownerRow.name || 'مالک',
+      email: String(ownerRow.email || '').trim().toLowerCase(),
+      verified_at: new Date().toISOString()
+    };
+    try { localStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(payload)); } catch (_) {}
+    try { sessionStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(payload)); } catch (_) {}
+  }
+
+  function clearSavedOwnerSession() {
+    try { localStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (_) {}
+  }
+
+  async function isOwnerUser() {
+    return Boolean(getSavedOwnerSession());
+  }
+
+  function renderInlineOwnerLogin() {
+    const gate = document.getElementById('p21OwnerAuthGate');
+    const body = document.getElementById('p21GroupedBody');
+    if (body) body.style.display = 'none';
+    if (!gate) return;
+    gate.style.display = 'block';
+    gate.innerHTML = `
+      <div class="k-auth-card">
+        <h3 class="k-auth-title">🔐 احراز هویت مالک برای مشاهده گزارش تطبیق</h3>
+        <div class="k-auth-sub">این بخش مخصوص مالک است و برای همکاران/ادمین‌ها قفل است. ایمیل و رمز (PIN) مالک را وارد کنید تا باز شود و تا زمان خروج باز بماند.</div>
+        <label class="k-form-label" for="p21InlineOwnerEmail">ایمیل مالک</label>
+        <input type="email" id="p21InlineOwnerEmail" class="k-form-input" dir="ltr" autocomplete="username" placeholder="owner@example.com">
+        <label class="k-form-label" for="p21InlineOwnerPin">رمز / PIN مالک</label>
+        <input type="password" id="p21InlineOwnerPin" class="k-form-input" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+        <button type="button" class="btn btn-primary k-btn-sm" style="width:100%; margin-top:12px; padding:10px;" onclick="p21SubmitOwnerLogin('inline')">ورود به بخش مالک</button>
+        <div id="p21InlineAuthMsg" class="k-reconcile-note"></div>
+      </div>
+    `;
+  }
+
+  window.p21OpenOwnerLogin = function (afterAction) {
+    _p21PendingAfterLogin = typeof afterAction === 'function' ? afterAction : null;
+    const modal = document.getElementById('p21OwnerLoginModal');
+    const msg = document.getElementById('p21ModalAuthMsg');
+    if (msg) msg.className = 'k-reconcile-note';
+    if (modal) modal.classList.add('open');
+  };
+
+  window.p21CloseOwnerLogin = function () {
+    _p21PendingAfterLogin = null;
+    document.getElementById('p21OwnerLoginModal')?.classList.remove('open');
+  };
+
+  window.p21SubmitOwnerLogin = async function (source) {
+    const isModal = source === 'modal';
+    const emailEl = document.getElementById(isModal ? 'p21ModalOwnerEmail' : 'p21InlineOwnerEmail');
+    const pinEl = document.getElementById(isModal ? 'p21ModalOwnerPin' : 'p21InlineOwnerPin');
+    const msgEl = document.getElementById(isModal ? 'p21ModalAuthMsg' : 'p21InlineAuthMsg');
+
+    const email = String(emailEl?.value || '').trim().toLowerCase();
+    const pin = String(pinEl?.value || '').trim();
+
+    if (!email || !pin) {
+      if (msgEl) { msgEl.className = 'k-reconcile-note show err'; msgEl.textContent = 'ایمیل و رمز مالک را وارد کنید.'; }
+      return;
     }
+
+    const client = await getClient();
+    if (!client) {
+      if (msgEl) { msgEl.className = 'k-reconcile-note show err'; msgEl.textContent = 'اتصال به دیتابیس برقرار نیست.'; }
+      return;
+    }
+
+    const { data: owners, error } = await client
+      .from('owner_settings')
+      .select('id,name,email,pin')
+      .limit(50);
+
+    if (error || !Array.isArray(owners) || !owners.length) {
+      if (msgEl) { msgEl.className = 'k-reconcile-note show err'; msgEl.textContent = 'خطا در خواندن تنظیمات مالک.'; }
+      return;
+    }
+
+    const matched = owners.find((o) =>
+      String(o.email || '').trim().toLowerCase() === email &&
+      String(o.pin || '').trim() === pin
+    );
+
+    if (!matched) {
+      if (msgEl) { msgEl.className = 'k-reconcile-note show err'; msgEl.textContent = 'ایمیل یا رمز مالک نادرست است.'; }
+      return;
+    }
+
+    setSavedOwnerSession(matched);
+    if (pinEl) pinEl.value = '';
+    if (msgEl) { msgEl.className = 'k-reconcile-note show ok'; msgEl.textContent = `خوش آمدید ${matched.name || 'مالک'}.`; }
+
+    const gate = document.getElementById('p21OwnerAuthGate');
+    const body = document.getElementById('p21GroupedBody');
+    if (gate) gate.style.display = 'none';
+    if (body) body.style.display = 'block';
+
+    if (isModal) {
+      const cb = _p21PendingAfterLogin;
+      _p21PendingAfterLogin = null;
+      document.getElementById('p21OwnerLoginModal')?.classList.remove('open');
+      if (cb) { await cb(); return; }
+    }
+
+    await p21LoadFromTable();
+  };
+
+  window.p21OwnerLogout = function () {
+    clearSavedOwnerSession();
+    _p21LoadedOnce = false;
+    document.getElementById('p21AdvancedMenu')?.classList.remove('open');
+    document.getElementById('p21WalletDetailPage')?.classList.remove('open');
+    document.getElementById('p21WalletListPage')?.classList.remove('open');
+    renderInlineOwnerLogin();
+    const st = document.getElementById('p21StatusText');
+    if (st) st.innerText = 'از حساب مالک خارج شدید.';
+  };
+
+  async function ensureOwnerAuthenticated(onSuccess) {
+    if (await isOwnerUser()) {
+      if (typeof onSuccess === 'function') await onSuccess();
+      return true;
+    }
+    p21OpenOwnerLogin(onSuccess);
+    return false;
   }
 
   function findCompanyMatchForRow(row, providerRows, customQuery) {
@@ -6929,7 +7084,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   }
 
   window.p21OpenAdvancedMenu = async function (anchorEl) {
-    const allowed = await isOwnerUser();
+    const allowed = await ensureOwnerAuthenticated();
     if (!allowed) return;
     document.getElementById('p21ReportChoiceMenu')?.classList.remove('open');
     const menu = document.getElementById('p21AdvancedMenu');
@@ -6953,7 +7108,10 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
 
   // صفحات تمام‌صفحه مدیریت کیف پول
   window.wmOpenListPage = async function () {
-    const allowed = await isOwnerUser();
+    const allowed = await ensureOwnerAuthenticated(async () => {
+      document.getElementById('p21WalletListPage')?.classList.add('open');
+      await wmLoadWallets();
+    });
     if (!allowed) return;
     document.getElementById('p21WalletListPage')?.classList.add('open');
     await wmLoadWallets();
@@ -7473,8 +7631,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   };
 
   window.p21OpenChoiceMenu = async function (anchorEl) {
-    const allowed = await isOwnerUser();
-    if (!allowed) return;
     document.getElementById('p21AdvancedMenu')?.classList.remove('open');
     const menu = document.getElementById('p21ReportChoiceMenu');
     if (!menu) return;
@@ -7516,13 +7672,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   async function placeReportButtonInsideReports() {
     const sec = document.getElementById('provider-21col-log-section');
     if (!sec) return;
-    const allowed = await isOwnerUser();
-    if (!allowed) {
-      sec.style.display = 'none';
-      const oldBtn = document.getElementById('p21OpenReportBtn');
-      if (oldBtn) oldBtn.style.display = 'none';
-      return;
-    }
     const reportsView = document.getElementById('viewGlobalStatsPage');
     if (reportsView && sec.parentElement !== reportsView.querySelector('.card')) {
       (reportsView.querySelector('.card') || reportsView).appendChild(sec);
@@ -7545,14 +7694,20 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   }
 
   window.p21ToggleReport = async function (forceState) {
-    const allowed = await isOwnerUser();
-    if (!allowed) return;
     const sec = document.getElementById('provider-21col-log-section');
     if (!sec) return;
     const nextShown = typeof forceState === 'boolean' ? forceState : (sec.style.display === 'none');
     sec.style.display = nextShown ? 'block' : 'none';
     if (nextShown) {
       sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!(await isOwnerUser())) {
+        renderInlineOwnerLogin();
+        return;
+      }
+      const gate = document.getElementById('p21OwnerAuthGate');
+      const body = document.getElementById('p21GroupedBody');
+      if (gate) gate.style.display = 'none';
+      if (body) body.style.display = 'block';
       if (!_p21LoadedOnce) { _p21LoadedOnce = true; await p21LoadFromTable(); }
     }
   };
