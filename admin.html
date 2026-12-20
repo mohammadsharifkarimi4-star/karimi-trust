@@ -6025,7 +6025,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       initDraggableSearchDock();
     });
   </script>
-  <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۴ تمام‌صفحه و مدرن - ویژه مالک) -->
+<!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۵ کامل (ثبت هم‌زمان در حساب اصلی و کیف پول) - ویژه مالک) -->
 <section id="provider-21col-log-section" style="margin: 14px 0 10px; display: none;">
   <style>
     .k-audit-glass {
@@ -6821,17 +6821,25 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     return all;
   }
 
-  // محاسبه موجودی حساب اصلی مشتری از جدول transactions (در صورت وجود)
+  // محاسبه دقیق موجودی حساب اصلی (IQD) از جدول transactions با ستون‌های واقعی
   async function fetchMainAccountBalance(client, accountId) {
     if (!client || !accountId) return null;
     try {
       const { data, error } = await client
         .from('transactions')
-        .select('amount')
-        .eq('account_id', accountId)
+        .select('Amount, Direction, Currency, wallet_type')
+        .eq('AccountID', accountId)
         .limit(5000);
       if (error || !Array.isArray(data)) return null;
-      return data.reduce((sum, r) => sum + (Number.isFinite(toNum(r.amount)) ? toNum(r.amount) : 0), 0);
+      return data.reduce((sum, r) => {
+        const curr = String(r.Currency || 'IQD').trim().toUpperCase();
+        if (curr && curr !== 'IQD') return sum;
+        const amt = Number.isFinite(toNum(r.Amount)) ? Math.abs(toNum(r.Amount)) : 0;
+        const dir = String(r.Direction || '').trim();
+        if (dir === 'بدهکار' || dir.toLowerCase() === 'debit') return sum - amt;
+        if (dir === 'بستانکار' || dir.toLowerCase() === 'credit') return sum + amt;
+        return sum + (Number.isFinite(toNum(r.Amount)) ? toNum(r.Amount) : 0);
+      }, 0);
     } catch (_) {
       return null;
     }
@@ -7234,9 +7242,9 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       if (mode === 'add_debit_main') {
         receiptTitle = 'رسید شارژ کیف پول (بدهکار شدن حساب اصلی)';
         const mainInfo = mainBefore !== null
-          ? ` | حساب اصلی قبلی: ${fmt(mainBefore)} | حساب اصلی فعلی: ${fmt(mainAfter)}`
+          ? ` | حساب اصلی: ${fmt(mainBefore)} ← ${fmt(mainAfter)}`
           : '';
-        autoDesc = `افزایش کیف پول با بدهکار کردن حساب اصلی | مبلغ: ${fmt(amt)} دینار | کیف پول قبلی: ${fmt(walletBefore)} | کیف پول فعلی: ${fmt(walletAfter)}${mainInfo}` + (customNote ? ` | یادداشت: ${customNote}` : '');
+        autoDesc = `شارژ کیف پول کردیت به مبلغ ${fmt(amt)} دینار (بدهکار شدن حساب اصلی) — کیف پول: ${fmt(walletBefore)} ← ${fmt(walletAfter)}${mainInfo}` + (customNote ? ` | یادداشت: ${customNote}` : '');
         txRecorded = true;
 
         await client.from('credit_wallet_transactions').insert({
@@ -7252,19 +7260,25 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           description: autoDesc
         });
 
-        try {
-          await client.from('transactions').insert({
-            tx_id: mainTxId,
-            account_id: w.account_id,
-            amount: -amt,
-            type: 'debit',
-            description: autoDesc
-          });
-        } catch (_) {}
+        await client.from('transactions').insert({
+          TransID: mainTxId,
+          AccountID: w.account_id,
+          Amount: amt,
+          Currency: 'IQD',
+          Direction: 'بدهکار',
+          OperationType: 'شارژ کیف پول کردیت',
+          Description: autoDesc,
+          Date: nowIso,
+          wallet_type: 'main_account',
+          linked_trans_id: txId,
+          counterparty_wallet_id: w.wallet_id,
+          counterparty_account_id: w.account_id,
+          Status: 'موفق'
+        });
 
       } else if (mode === 'add_cash_no_debit') {
         receiptTitle = 'رسید شارژ کیف پول (پول تحویل شده)';
-        autoDesc = `افزایش کیف پول (پول تحویل شده · حساب اصلی منفی نشد) | مبلغ: ${fmt(amt)} دینار | موجودی قبلی: ${fmt(walletBefore)} | موجودی فعلی: ${fmt(walletAfter)}` + (customNote ? ` | یادداشت: ${customNote}` : '');
+        autoDesc = `شارژ کیف پول کردیت به مبلغ ${fmt(amt)} دینار (پول تحویل شده · حساب اصلی منفی نشد) — موجودی: ${fmt(walletBefore)} ← ${fmt(walletAfter)}` + (customNote ? ` | یادداشت: ${customNote}` : '');
         txRecorded = true;
 
         await client.from('credit_wallet_transactions').insert({
@@ -7287,8 +7301,8 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       } else if (mode === 'sub_with_tx') {
         receiptTitle = 'رسید کسر از کیف پول (با ثبت تراکنش)';
         autoDesc = customNote
-          ? `${customNote} | مبلغ: -${fmt(amt)} دینار | قبلی: ${fmt(walletBefore)} | فعلی: ${fmt(walletAfter)}`
-          : `کسر از کیف پول | مبلغ: -${fmt(amt)} دینار | موجودی قبلی: ${fmt(walletBefore)} | موجودی فعلی: ${fmt(walletAfter)}`;
+          ? `${customNote} — مبلغ: -${fmt(amt)} دینار | موجودی: ${fmt(walletBefore)} ← ${fmt(walletAfter)}`
+          : `کسر از کیف پول به مبلغ ${fmt(amt)} دینار — موجودی: ${fmt(walletBefore)} ← ${fmt(walletAfter)}`;
         txRecorded = true;
 
         await client.from('credit_wallet_transactions').insert({
