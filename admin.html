@@ -6025,7 +6025,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       initDraggableSearchDock();
     });
   </script>
-  <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (ویژه مالک) -->
+  <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۴ تمام‌صفحه و مدرن - ویژه مالک) -->
 <section id="provider-21col-log-section" style="margin: 14px 0 10px; display: none;">
   <style>
     .k-audit-glass {
@@ -6034,74 +6034,74 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(14, 165, 233, 0.28);
       border-radius: 18px;
-      padding: 10px 12px;
+      padding: 12px;
       box-shadow: 0 10px 24px rgba(2, 132, 199, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     .k-top-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .k-top-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
     }
     .k-btn-sm {
-      padding: 5px 9px;
-      font-size: 0.7rem;
+      padding: 7px 12px;
+      font-size: 0.74rem;
       font-weight: 800;
       width: auto;
-      border-radius: 10px;
+      border-radius: 11px;
       cursor: pointer;
     }
     .k-day-block {
-      margin-top: 9px;
+      margin-top: 10px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid rgba(203, 213, 225, 0.85);
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
     .k-day-top {
       background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(209, 250, 229, 0.95));
-      padding: 6px 9px;
+      padding: 7px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.35);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 5px;
-      font-size: 0.69rem;
+      gap: 6px;
+      font-size: 0.72rem;
       font-weight: 900;
       color: #0c4a6e;
     }
     .k-day-stats-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
     }
     .k-day-stat-chip {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.32);
       border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.64rem;
+      padding: 2px 8px;
+      font-size: 0.67rem;
       font-weight: 800;
       color: #0f172a;
     }
     .k-tbl-compact {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.68rem;
+      font-size: 0.71rem;
       text-align: right;
     }
     .k-tbl-compact th {
-      padding: 5px 5px;
+      padding: 7px 6px;
       background: #f8fafc;
       color: #334155;
       border-bottom: 1px solid #e2e8f0;
@@ -6109,7 +6109,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       white-space: nowrap;
     }
     .k-tbl-compact td {
-      padding: 5px 5px;
+      padding: 7px 6px;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
       white-space: nowrap;
@@ -6121,83 +6121,70 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     .k-row-tap:hover {
       background: rgba(224, 242, 254, 0.55);
     }
-    .k-modal-layer {
+
+    /* صفحات تمام‌صفحه مدرن با دکمه بازگشت */
+    .k-fullscreen-page {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(5px);
-      z-index: 99999;
+      z-index: 99990;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      flex-direction: column;
+      background: linear-gradient(155deg, #f0f9ff 0%, #ecfdf5 55%, #e0f2fe 100%);
+      overflow: hidden;
     }
-    .k-modal-layer.open {
+    .k-fullscreen-page.open {
       display: flex;
     }
-    .k-modal-sheet {
-      width: 100%;
-      max-width: 520px;
-      max-height: calc(100dvh - 20px);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(240, 249, 255, 0.97));
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(14, 165, 233, 0.35);
-      border-radius: 18px;
-      padding: 12px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.26);
-      font-size: 0.72rem;
-    }
-    .k-sheet-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 8px 0;
-    }
-    .k-sheet-box {
+    .k-fs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
       background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 6px 8px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+      flex-shrink: 0;
     }
-    .k-sheet-box span {
-      display: block;
-      font-size: 0.63rem;
-      color: #64748b;
-      font-weight: 700;
-    }
-    .k-sheet-box strong {
-      display: block;
-      font-size: 0.71rem;
-      color: #0f172a;
-      font-weight: 800;
-      margin-top: 2px;
-      word-break: break-word;
-    }
-    .k-sheet-json {
-      background: #0f172a;
-      color: #e2e8f0;
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 0.62rem;
-      line-height: 1.35;
-      max-height: 150px;
-      overflow: auto;
-      direction: ltr;
-      text-align: left;
-      white-space: pre-wrap;
-      word-break: break-all;
+    .k-fs-title {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #0c4a6e;
       margin: 0;
     }
+    .k-fs-back-btn {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(2, 132, 199, 0.32);
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      color: #0c4a6e;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .k-fs-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 26px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    /* منوی کشویی / پاپ‌آپ */
     .k-choice-menu {
       position: fixed;
       z-index: 99998;
       display: none;
       flex-direction: column;
-      gap: 5px;
-      min-width: 235px;
-      padding: 8px;
+      gap: 6px;
+      min-width: 250px;
+      padding: 9px;
       border-radius: 16px;
       background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(224, 242, 254, 0.97));
       backdrop-filter: blur(14px);
@@ -6214,13 +6201,13 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       justify-content: space-between;
       gap: 8px;
       width: 100%;
-      padding: 8px 10px;
+      padding: 10px 12px;
       border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.94);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.95);
       color: #0f172a;
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       text-align: right;
@@ -6236,26 +6223,207 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       color: #fff;
       border: none;
     }
+
+    /* مودال رسید رسمی قابل اسکرین‌شات */
+    .k-modal-layer {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(6px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .k-modal-layer.open {
+      display: flex;
+    }
+    .k-modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.99), rgba(240, 249, 255, 0.98));
+      border: 1px solid rgba(14, 165, 233, 0.38);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.3);
+      font-size: 0.78rem;
+    }
+    .k-receipt-card {
+      background: linear-gradient(160deg, #ffffff 0%, #f0f9ff 60%, #ecfdf5 100%);
+      border: 2px solid rgba(2, 132, 199, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.12);
+    }
+    .k-receipt-header {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed rgba(2, 132, 199, 0.35);
+      margin-bottom: 10px;
+    }
+    .k-receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      font-size: 0.78rem;
+    }
+    .k-receipt-row span {
+      color: #475569;
+      font-weight: 700;
+    }
+    .k-receipt-row strong {
+      color: #0f172a;
+      font-weight: 900;
+      text-align: left;
+    }
+    .k-receipt-highlight {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+    .k-receipt-highlight.is-debit {
+      background: linear-gradient(135deg, #e11d48 0%, #b91c1c 100%);
+    }
+
+    /* کارت‌های مدرن داخل صفحه کیف پول */
+    .k-glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.06);
+    }
+    .k-sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    @media (max-width: 480px) {
+      .k-sheet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .k-sheet-box {
+      background: rgba(248, 250, 252, 0.96);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .k-sheet-box span {
+      display: block;
+      font-size: 0.69rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .k-sheet-box strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #0f172a;
+      font-weight: 900;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .k-wallet-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.97);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .k-wallet-item:hover {
+      transform: translateY(-1px);
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .k-wallet-item strong {
+      font-size: 0.85rem;
+      color: #0c4a6e;
+    }
+    .k-wallet-item small {
+      display: block;
+      font-size: 0.71rem;
+      color: #64748b;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .k-form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0c4a6e;
+      margin: 10px 0 4px;
+    }
+    .k-form-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+    .k-form-input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+    .k-tx-card {
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
     .k-pending-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 7px;
-      padding: 5px 8px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid rgba(14, 165, 233, 0.2);
+      margin-bottom: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(14, 165, 233, 0.22);
     }
     .k-pill-btn {
-      padding: 4px 10px;
-      border-radius: 9px;
+      padding: 5px 11px;
+      border-radius: 10px;
       border: 1px solid rgba(2, 132, 199, 0.3);
       background: #fff;
       color: #0f172a;
       font-family: inherit;
-      font-size: 0.68rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -6266,53 +6434,19 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     }
     .k-badge-wait {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.64rem;
+      font-size: 0.67rem;
       font-weight: 900;
       background: rgba(245, 158, 11, 0.2);
       color: #92400e;
       border: 1px solid rgba(245, 158, 11, 0.42);
     }
-    .k-reconcile-box {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(14, 165, 233, 0.28);
-    }
-    .k-reconcile-box label {
-      display: block;
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: #0c4a6e;
-      margin: 6px 0 2px;
-    }
-    .k-reconcile-box input,
-    .k-reconcile-box select,
-    .k-reconcile-box textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 6px 8px;
-      border-radius: 9px;
-      border: 1px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #0f172a;
-      background: #fff;
-    }
-    .k-reconcile-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
     .k-reconcile-note {
-      margin-top: 7px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      font-size: 0.68rem;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      font-size: 0.75rem;
       font-weight: 800;
       display: none;
     }
@@ -6321,55 +6455,36 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     .k-reconcile-note.err { background: #fee2e2; color: #991b1b; }
     .k-reconcile-note.warn { background: #fef3c7; color: #92400e; }
     .k-preview-wrap {
-      margin-top: 8px;
-      padding: 8px;
-      border-radius: 10px;
+      margin-top: 9px;
+      padding: 9px;
+      border-radius: 11px;
       background: #f0f9ff;
       border: 1px dashed rgba(2, 132, 199, 0.45);
       display: none;
     }
     .k-preview-wrap.show { display: block; }
-    .k-wallet-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.96);
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-    .k-wallet-card:hover {
-      background: #f0f9ff;
-      border-color: rgba(2, 132, 199, 0.4);
-    }
-    .k-wallet-card strong {
-      font-size: 0.72rem;
-      color: #0c4a6e;
-    }
-    .k-wallet-card small {
-      display: block;
-      font-size: 0.64rem;
-      color: #64748b;
-      font-weight: 700;
-    }
-    .k-tx-mini {
-      border-bottom: 1px solid #f1f5f9;
-      padding: 5px 4px;
-      font-size: 0.66rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+    .k-sheet-json {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.68rem;
+      line-height: 1.4;
+      max-height: 180px;
+      overflow: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
     }
   </style>
 
   <div class="k-audit-glass">
     <div class="k-top-bar">
       <div>
-        <h3 style="margin:0; font-size:0.88rem; font-weight:900; color:#0c4a6e;">گزارش تطبیق شرکت و خریدار (ویژه مالک)</h3>
-        <div id="p21StatusText" style="font-size:0.69rem; color:#475569; margin-top:2px; font-weight:700;">آماده دریافت اطلاعات...</div>
+        <h3 style="margin:0; font-size:0.92rem; font-weight:900; color:#0c4a6e;">گزارش تطبیق شرکت و خریدار (ویژه مالک)</h3>
+        <div id="p21StatusText" style="font-size:0.72rem; color:#475569; margin-top:2px; font-weight:700;">آماده دریافت اطلاعات...</div>
       </div>
       <div class="k-top-actions">
         <button type="button" class="btn btn-soft k-btn-sm" onclick="p21OpenAdvancedMenu(this)">☰ مدیریت پیشرفته</button>
@@ -6379,19 +6494,19 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     </div>
 
     <div class="k-pending-strip">
-      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="p21TabAll" class="k-pill-btn active" onclick="p21SetFilterMode('all')">همه</button>
         <button type="button" id="p21TabPending" class="k-pill-btn" onclick="p21SetFilterMode('pending')">⏳ در حال بررسی</button>
       </div>
-      <span id="p21PendingBadgeCount" style="font-size:0.68rem; font-weight:900; color:#92400e;">در حال بررسی: 0</span>
+      <span id="p21PendingBadgeCount" style="font-size:0.72rem; font-weight:900; color:#92400e;">در حال بررسی: 0</span>
     </div>
 
-    <div class="form-group" style="margin-bottom:6px;">
-      <input type="text" id="p21SearchInput" style="padding:6px 9px; font-size:0.72rem;" placeholder="جستجو: کد پیگیری، خریدار، حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
+    <div class="form-group" style="margin-bottom:8px;">
+      <input type="text" id="p21SearchInput" class="k-form-input" style="padding:8px 11px; font-size:0.78rem;" placeholder="جستجو: کد پیگیری، خریدار، حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
     </div>
 
     <div id="p21GroupedBody">
-      <div style="padding:12px; text-align:center; font-size:0.73rem; color:#64748b;">در انتظار باز کردن گزارش...</div>
+      <div style="padding:14px; text-align:center; font-size:0.78rem; color:#64748b;">در انتظار باز کردن گزارش...</div>
     </div>
   </div>
 </section>
@@ -6408,11 +6523,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   </button>
 </div>
 
-<!-- منوی پیشرفته مدیریت (بازشو از دکمه مدیریت پیشرفته) -->
+<!-- منوی پیشرفته مدیریت -->
 <div id="p21AdvancedMenu" class="k-choice-menu" role="menu">
   <button type="button" class="k-choice-item primary-opt" onclick="p21AdvAction('wallet_mgr')">
     <span>👛 مدیریت کیف پول و شارژ/کسر</span>
-    <span>والت</span>
+    <span>تمام‌صفحه</span>
   </button>
   <button type="button" class="k-choice-item" onclick="p21AdvAction('pending_only')">
     <span>⏳ فقط در حال بررسی‌ها</span>
@@ -6428,68 +6543,102 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   </button>
 </div>
 
-<!-- پنجره جزئیات تک‌تراکنش و تطبیق اختیاری -->
-<div id="p21DetailModal" class="k-modal-layer" onclick="if(event.target===this)p21CloseModal()">
-  <div class="k-modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong style="font-size:0.82rem; color:#0c4a6e;">جزئیات تراکنش و تطبیق اختیاری</strong>
-      <button type="button" class="btn btn-soft k-btn-sm" onclick="p21CloseModal()">✕ بستن</button>
+<!-- صفحه تمام‌صفحه ۱: لیست کیف پول‌ها -->
+<div id="p21WalletListPage" class="k-fullscreen-page">
+  <div class="k-fs-header">
+    <button type="button" class="k-fs-back-btn" onclick="wmCloseListPage()">← بازگشت</button>
+    <h3 class="k-fs-title">👛 مدیریت کیف پول‌ها</h3>
+    <button type="button" class="btn btn-soft k-btn-sm" onclick="wmLoadWallets()">🔄</button>
+  </div>
+  <div class="k-fs-body">
+    <div class="k-glass-card">
+      <label class="k-form-label" style="margin-top:0;" for="wmSearchInput">جستجوی مشتری / والت / شماره حساب</label>
+      <input type="text" id="wmSearchInput" class="k-form-input" placeholder="نام مشتری، CW-ACC یا AccountID..." oninput="wmRenderWalletList()">
+      <div id="wmWalletCount" style="font-size:0.71rem; color:#64748b; font-weight:800; margin-top:6px;">در حال بارگذاری...</div>
     </div>
-    <div id="p21DetailBody"></div>
+    <div id="wmWalletList"></div>
   </div>
 </div>
 
-<!-- پنجره مدیریت کیف پول‌ها: مشاهده، تاریخچه، افزایش/کسر (با یا بدون تراکنش و بدهکار شدن حساب اصلی) -->
-<div id="p21WalletModal" class="k-modal-layer" onclick="if(event.target===this)p21CloseWalletModal()">
-  <div class="k-modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong style="font-size:0.84rem; color:#0c4a6e;">👛 مدیریت کیف پول‌ها (ویژه مالک)</strong>
-      <button type="button" class="btn btn-soft k-btn-sm" onclick="p21CloseWalletModal()">✕ بستن</button>
+<!-- صفحه تمام‌صفحه ۲: جزئیات و عملیات روی یک کیف پول -->
+<div id="p21WalletDetailPage" class="k-fullscreen-page">
+  <div class="k-fs-header">
+    <button type="button" class="k-fs-back-btn" onclick="wmBackToWalletList()">← بازگشت</button>
+    <h3 class="k-fs-title" id="wmDetailHeaderTitle">جزئیات کیف پول</h3>
+    <button type="button" class="btn btn-soft k-btn-sm" onclick="wmRefreshSelectedWallet()">🔄</button>
+  </div>
+  <div class="k-fs-body">
+    <div class="k-glass-card">
+      <div class="k-sheet-grid" style="margin:0;">
+        <div class="k-sheet-box">
+          <span>نام مشتری</span>
+          <strong id="wmDetName">—</strong>
+        </div>
+        <div class="k-sheet-box">
+          <span>شناسه کیف پول / اکانت</span>
+          <strong id="wmDetIds" class="ltr">—</strong>
+        </div>
+        <div class="k-sheet-box">
+          <span>موجودی فعلی کیف پول</span>
+          <strong id="wmDetWalletBal" style="color:#047857; font-size:0.95rem;">0 دینار</strong>
+        </div>
+        <div class="k-sheet-box">
+          <span>موجودی فعلی حساب اصلی</span>
+          <strong id="wmDetMainBal" style="color:#0369a1; font-size:0.95rem;">در حال بررسی...</strong>
+        </div>
+      </div>
     </div>
 
-    <div class="k-reconcile-box" style="margin-top:0;">
-      <label for="wmSearchInput" style="margin-top:0;">جستجوی والت / نام مشتری / آی‌دی حساب</label>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="wmSearchInput" placeholder="مثلاً: CW-ACC یا نام مشتری..." oninput="wmRenderWalletList()">
-        <button type="button" class="btn btn-soft k-btn-sm" onclick="wmLoadWallets()">🔄</button>
-      </div>
-      <div id="wmWalletList" style="max-height:175px; overflow-y:auto; margin-top:7px;"></div>
-    </div>
+    <div class="k-glass-card">
+      <strong style="font-size:0.86rem; color:#0c4a6e;">انجام عملیات افزایش / کسر موجودی</strong>
 
-    <div id="wmActionPanel" class="k-reconcile-box" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-        <strong id="wmSelTitle" style="color:#0c4a6e; font-size:0.76rem;">—</strong>
-        <span id="wmSelBal" class="k-day-stat-chip" style="color:#047857; font-size:0.7rem;">موجودی: 0</span>
-      </div>
-
-      <label for="wmModeSelect">نوع عملیات</label>
-      <select id="wmModeSelect" onchange="wmUpdateHint()">
-        <option value="add_debit_main">➕ افزایش کیف پول + بدهکار کردن حساب اصلی (قرض/انتقال از حساب اصلی)</option>
+      <label class="k-form-label" for="wmModeSelect">نوع عملیات</label>
+      <select id="wmModeSelect" class="k-form-input" onchange="wmUpdateHint()">
+        <option value="add_debit_main">➕ افزایش کیف پول + بدهکار کردن حساب اصلی (شرح خودکار)</option>
         <option value="add_cash_no_debit">➕ افزایش کیف پول (پول تحویل شده · حساب اصلی منفی نشود)</option>
         <option value="add_silent_no_tx">➕ افزایش موجودی بدون ثبت تراکنش (اصلاح دستی)</option>
         <option value="sub_with_tx">➖ کسر از کیف پول با ثبت تراکنش</option>
-        <option value="sub_silent_no_tx">➖ کسر از کیف پول بدون ثبت تراکنش (برای ارسال اضافی)</option>
+        <option value="sub_silent_no_tx">➖ کسر از کیف پول بدون ثبت تراکنش (ارسال اضافی)</option>
       </select>
-      <div id="wmModeHint" style="font-size:0.64rem; color:#475569; margin-top:4px; font-weight:700;"></div>
+      <div id="wmModeHint" style="font-size:0.72rem; color:#475569; margin-top:6px; font-weight:700; line-height:1.5;"></div>
 
-      <div class="k-sheet-grid" style="margin:6px 0;">
-        <div>
-          <label for="wmAmountInput" style="margin-top:0;">مبلغ (دینار عراقی)</label>
-          <input type="text" id="wmAmountInput" placeholder="مثلاً 10000" dir="ltr">
-        </div>
-        <div>
-          <label for="wmNoteInput" style="margin-top:0;">توضیح / یادداشت</label>
-          <input type="text" id="wmNoteInput" placeholder="اختیاری...">
-        </div>
-      </div>
+      <label class="k-form-label" for="wmAmountInput">مبلغ (دینار عراقی)</label>
+      <input type="text" id="wmAmountInput" class="k-form-input" placeholder="مثلاً 10000" dir="ltr" inputmode="decimal">
 
-      <button type="button" class="btn btn-primary" style="width:100%; padding:7px; font-size:0.74rem; font-weight:900; border-radius:10px;" onclick="wmExecuteOperation()">اجرای عملیات روی کیف پول</button>
+      <label class="k-form-label" for="wmNoteInput">توضیح / یادداشت (اختیاری)</label>
+      <input type="text" id="wmNoteInput" class="k-form-input" placeholder="اختیاری — برای حالت‌های خودکار شرح دقیق خودکار ساخته می‌شود">
+
+      <button type="button" id="wmExecBtn" class="btn btn-primary" style="width:100%; margin-top:12px; padding:11px; font-size:0.84rem; font-weight:900; border-radius:12px;" onclick="wmExecuteOperation()">اجرای عملیات و نمایش رسید</button>
       <div id="wmOpNote" class="k-reconcile-note"></div>
+    </div>
 
-      <div style="margin-top:10px; border-top:1px solid #e2e8f0; padding-top:7px;">
-        <strong style="font-size:0.72rem; color:#0c4a6e;">تراکنش‌های این کیف پول</strong>
-        <div id="wmTxList" style="max-height:175px; overflow-y:auto; margin-top:5px;"></div>
+    <div class="k-glass-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.84rem; color:#0c4a6e;">تاریخچه تراکنش‌های این کیف پول</strong>
+        <span id="wmTxCountBadge" class="k-day-stat-chip">0</span>
       </div>
+      <div id="wmTxList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- صفحه تمام‌صفحه ۳: جزئیات تک‌تراکنش گزارش و تطبیق اختیاری -->
+<div id="p21DetailPage" class="k-fullscreen-page">
+  <div class="k-fs-header">
+    <button type="button" class="k-fs-back-btn" onclick="p21CloseModal()">← بازگشت</button>
+    <h3 class="k-fs-title">جزئیات تراکنش و تطبیق</h3>
+    <span style="width:60px;"></span>
+  </div>
+  <div class="k-fs-body" id="p21DetailBody"></div>
+</div>
+
+<!-- مودال رسید رسمی و شیک (مناسب اسکرین‌شات و اشتراک‌گذاری) -->
+<div id="p21ReceiptModal" class="k-modal-layer" onclick="if(event.target===this)wmCloseReceipt()">
+  <div class="k-modal-sheet">
+    <div id="wmReceiptContent" class="k-receipt-card"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+      <button type="button" class="btn btn-soft k-btn-sm" style="width:100%; padding:10px;" onclick="wmCopyReceiptText()">📋 کپی متن رسید</button>
+      <button type="button" class="btn btn-primary k-btn-sm" style="width:100%; padding:10px;" onclick="wmCloseReceipt()">✓ بستن رسید</button>
     </div>
   </div>
 </div>
@@ -6503,6 +6652,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   window._wmWallets = [];
   window._wmSelected = null;
   window._wmNameMap = new Map();
+  window._wmLastReceiptText = '';
   let _p21LoadedOnce = false;
 
   const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -6540,18 +6690,12 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     return Number.isNaN(d.getTime()) ? null : d;
   }
 
-  function pad2(n) {
-    return String(n).padStart(2, '0');
-  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
 
   function gregorianDayKey(iso) {
     const d = parseGregorian(iso);
     if (!d) return 'Unknown Date';
-    const y = d.getFullYear();
-    const m = pad2(d.getMonth() + 1);
-    const day = pad2(d.getDate());
-    const wd = d.getDay();
-    return `${y}-${m}-${day} (${WEEKDAYS_EN[wd]} / ${WEEKDAYS_FA[wd]})`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} (${WEEKDAYS_EN[d.getDay()]} / ${WEEKDAYS_FA[d.getDay()]})`;
   }
 
   function gregorianHms(iso) {
@@ -6563,11 +6707,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   function gregorianFullDateTime(iso) {
     const d = parseGregorian(iso);
     if (!d) return esc(iso || '—');
-    const y = d.getFullYear();
-    const m = pad2(d.getMonth() + 1);
-    const day = pad2(d.getDate());
-    const wd = d.getDay();
-    return `${y}-${m}-${day} ${gregorianHms(iso)} · ${WEEKDAYS_EN[wd]} (${WEEKDAYS_FA[wd]})`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${gregorianHms(iso)} · ${WEEKDAYS_EN[d.getDay()]} (${WEEKDAYS_FA[d.getDay()]})`;
   }
 
   function sortNewestFirst(rows) {
@@ -6575,9 +6715,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       const ta = parseGregorian(a.created_at)?.getTime() || 0;
       const tb = parseGregorian(b.created_at)?.getTime() || 0;
       if (tb !== ta) return tb - ta;
-      const na = Number(a.provider_tx_id || 0);
-      const nb = Number(b.provider_tx_id || 0);
-      return nb - na;
+      return Number(b.provider_tx_id || 0) - Number(a.provider_tx_id || 0);
     });
   }
 
@@ -6606,8 +6744,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const p1 = normPhone(a);
     const p2 = normPhone(b);
     if (!p1 || !p2) return false;
-    if (p1 === p2) return true;
-    return p1.slice(-9).length === 9 && p1.slice(-9) === p2.slice(-9);
+    return p1 === p2 || (p1.slice(-9).length === 9 && p1.slice(-9) === p2.slice(-9));
   }
 
   function sameOperator(a, b) {
@@ -6628,17 +6765,10 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   function isPendingStatus(row) {
     const st = String(row.outcome_status || row.provider_status || '').toLowerCase();
     const msg = String(row.reason_message || row.raw_response?.description || '').toLowerCase();
-    const alreadyDone =
-      msg.includes('پول به حساب شما برگشت داده شد') ||
-      msg.includes('برگشت وجه') ||
-      msg.includes('تطبیق‌شده با جدول شرکت');
-    if (alreadyDone) return false;
-    return (
-      st.includes('pending') ||
-      st.includes('review') ||
-      st.includes('بررسی') ||
-      msg.includes('در حال بررسی')
-    );
+    if (msg.includes('پول به حساب شما برگشت داده شد') || msg.includes('برگشت وجه') || msg.includes('تطبیق‌شده با جدول شرکت')) {
+      return false;
+    }
+    return st.includes('pending') || st.includes('review') || st.includes('بررسی') || msg.includes('در حال بررسی');
   }
 
   function buildCompanyMatchedDescription(row, provMatch) {
@@ -6667,9 +6797,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   function providerRowSentConfirmed(p) {
     if (!p) return false;
     const st = String(p.outcome_status || p.provider_status || '').toLowerCase();
-    if (st.includes('fail') || st.includes('error') || st.includes('unsent') || st.includes('refund') || st.includes('ناموفق') || st.includes('غیر موفق')) {
-      return false;
-    }
+    if (st.includes('fail') || st.includes('error') || st.includes('unsent') || st.includes('refund') || st.includes('ناموفق') || st.includes('غیر موفق')) return false;
     const bBefore = toNum(p.provider_balance_before);
     const bAfter = toNum(p.provider_balance_after);
     const deducted = Number.isFinite(bBefore) && Number.isFinite(bAfter) && bAfter < bBefore;
@@ -6693,11 +6821,26 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     return all;
   }
 
+  // محاسبه موجودی حساب اصلی مشتری از جدول transactions (در صورت وجود)
+  async function fetchMainAccountBalance(client, accountId) {
+    if (!client || !accountId) return null;
+    try {
+      const { data, error } = await client
+        .from('transactions')
+        .select('amount')
+        .eq('account_id', accountId)
+        .limit(5000);
+      if (error || !Array.isArray(data)) return null;
+      return data.reduce((sum, r) => sum + (Number.isFinite(toNum(r.amount)) ? toNum(r.amount) : 0), 0);
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function isOwnerUser() {
     try {
       const client = await getClient();
       if (!client) return false;
-
       let curEmail = '';
       if (client.auth && typeof client.auth.getUser === 'function') {
         try {
@@ -6705,36 +6848,21 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           curEmail = String(data?.user?.email || '').trim().toLowerCase();
         } catch (_) {}
       }
-
       if (!curEmail) {
         curEmail = String(
-          window.CURRENT_USER_EMAIL ||
-          window.loggedInEmail ||
-          localStorage.getItem('owner_email') ||
-          localStorage.getItem('admin_email') ||
-          localStorage.getItem('user_email') ||
-          ''
+          window.CURRENT_USER_EMAIL || window.loggedInEmail ||
+          localStorage.getItem('owner_email') || localStorage.getItem('admin_email') ||
+          localStorage.getItem('user_email') || ''
         ).trim().toLowerCase();
       }
-
       const role = String(
-        window.CURRENT_USER_ROLE ||
-        localStorage.getItem('user_role') ||
-        localStorage.getItem('admin_role') ||
-        ''
+        window.CURRENT_USER_ROLE || localStorage.getItem('user_role') || localStorage.getItem('admin_role') || ''
       ).trim().toLowerCase();
-
       if (role === 'owner') return true;
-
-      const { data: owners, error } = await client
-        .from('owner_settings')
-        .select('id,email,name');
-
+      const { data: owners, error } = await client.from('owner_settings').select('id,email,name');
       if (!error && Array.isArray(owners) && owners.length > 0 && curEmail) {
-        if (owners.some((o) => String(o.email || '').trim().toLowerCase() === curEmail)) return true;
-        return false;
+        return owners.some((o) => String(o.email || '').trim().toLowerCase() === curEmail);
       }
-
       return Boolean(document.getElementById('viewGlobalStatsPage') && role !== 'admin' && role !== 'user' && !curEmail);
     } catch (_) {
       return false;
@@ -6749,74 +6877,42 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const rOp = row.operator_code || '';
     const rAfn = toNum(row.amount_afn);
     const rTime = parseGregorian(row.created_at)?.getTime() || 0;
-
     let best = null;
     for (const p of list) {
       let score = 0;
       const reasons = [];
-
       const pPhone = p.target_phone || p.raw_response?.target_phone || p.raw_response?.phone || '';
       const phoneOk = Boolean(rPhone && pPhone && samePhone(rPhone, pPhone));
-      if (phoneOk) {
-        score += 55;
-        reasons.push('تطابق شماره موبایل');
-      }
-
+      if (phoneOk) { score += 55; reasons.push('تطابق شماره موبایل'); }
       const pTx = String(p.provider_tx_id || '').trim();
       const pRef = String(p.raw_response?.external_ref || p.raw_response?.tx_id || '').trim();
       const refOk = Boolean(rTx && ((pTx && pTx === rTx) || (pRef && pRef === rTx)));
-      if (refOk) {
-        score += 40;
-        reasons.push('تطابق کد تراکنش');
-      }
-
-      if (sameOperator(rOp, p.operator_code)) {
-        score += 15;
-        reasons.push('تطابق اپراتور');
-      }
-
+      if (refOk) { score += 40; reasons.push('تطابق کد تراکنش'); }
+      if (sameOperator(rOp, p.operator_code)) { score += 15; reasons.push('تطابق اپراتور'); }
       const pAfn = toNum(p.amount_afn);
-      if (Number.isFinite(rAfn) && rAfn > 0 && Number.isFinite(pAfn) && pAfn > 0) {
-        if (Math.abs(rAfn - pAfn) / Math.max(rAfn, pAfn) <= 0.02) {
-          score += 20;
-          reasons.push('تطابق مبلغ افغانی');
-        }
+      if (Number.isFinite(rAfn) && rAfn > 0 && Number.isFinite(pAfn) && pAfn > 0 && Math.abs(rAfn - pAfn) / Math.max(rAfn, pAfn) <= 0.02) {
+        score += 20; reasons.push('تطابق مبلغ افغانی');
       }
-
       const pTime = parseGregorian(p.created_at)?.getTime() || 0;
       if (rTime > 0 && pTime > 0) {
         const mins = Math.abs(rTime - pTime) / 60000;
-        if (mins <= 5) {
-          score += 15;
-          reasons.push('هم‌زمانی دقیق');
-        } else if (mins <= 30) {
-          score += 8;
-          reasons.push('هم‌زمانی نزدیک');
-        }
+        if (mins <= 5) { score += 15; reasons.push('هم‌زمانی دقیق'); }
+        else if (mins <= 30) { score += 8; reasons.push('هم‌زمانی نزدیک'); }
       }
-
       const sentOk = providerRowSentConfirmed(p);
-      if (sentOk) {
-        score += 15;
-        reasons.push('تایید ارسال در شرکت');
-      }
-
-      if (score > 0 && (!best || score > best.score)) {
-        best = { row: p, score, reasons, phoneOk, refOk, sentOk };
-      }
+      if (sentOk) { score += 15; reasons.push('تایید ارسال در شرکت'); }
+      if (score > 0 && (!best || score > best.score)) best = { row: p, score, reasons, phoneOk, refOk, sentOk };
     }
-
-    const matched = Boolean(best && best.sentOk && best.score >= 60 && (best.phoneOk || best.refOk));
-    return { matched, best };
+    return { matched: Boolean(best && best.sentOk && best.score >= 60 && (best.phoneOk || best.refOk)), best };
   }
 
-  // منوی پیشرفته
+  // منوها
   function positionMenu(menu, anchorEl) {
     const rect = anchorEl ? anchorEl.getBoundingClientRect() : null;
     menu.classList.add('open');
     if (rect) {
-      const mW = menu.offsetWidth || 235;
-      const mH = menu.offsetHeight || 150;
+      const mW = menu.offsetWidth || 250;
+      const mH = menu.offsetHeight || 160;
       const left = Math.max(10, Math.min(window.innerWidth - mW - 10, rect.left));
       const top = rect.bottom + mH + 8 <= window.innerHeight ? rect.bottom + 6 : Math.max(10, rect.top - mH - 6);
       menu.style.left = left + 'px';
@@ -6830,17 +6926,14 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('p21ReportChoiceMenu')?.classList.remove('open');
     const menu = document.getElementById('p21AdvancedMenu');
     if (!menu) return;
-    if (menu.classList.contains('open')) {
-      menu.classList.remove('open');
-      return;
-    }
+    if (menu.classList.contains('open')) { menu.classList.remove('open'); return; }
     positionMenu(menu, anchorEl);
   };
 
   window.p21AdvAction = async function (action) {
     document.getElementById('p21AdvancedMenu')?.classList.remove('open');
     if (action === 'wallet_mgr') {
-      await p21OpenWalletModal();
+      await wmOpenListPage();
     } else if (action === 'pending_only') {
       p21SetFilterMode('pending');
     } else if (action === 'sync_company') {
@@ -6850,17 +6943,21 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     }
   };
 
-  // مدیریت کیف پول‌ها
-  window.p21OpenWalletModal = async function () {
+  // صفحات تمام‌صفحه مدیریت کیف پول
+  window.wmOpenListPage = async function () {
     const allowed = await isOwnerUser();
     if (!allowed) return;
-    document.getElementById('p21WalletModal')?.classList.add('open');
-    wmUpdateHint();
+    document.getElementById('p21WalletListPage')?.classList.add('open');
     await wmLoadWallets();
   };
 
-  window.p21CloseWalletModal = function () {
-    document.getElementById('p21WalletModal')?.classList.remove('open');
+  window.wmCloseListPage = function () {
+    document.getElementById('p21WalletListPage')?.classList.remove('open');
+  };
+
+  window.wmBackToWalletList = function () {
+    document.getElementById('p21WalletDetailPage')?.classList.remove('open');
+    document.getElementById('p21WalletListPage')?.classList.add('open');
   };
 
   window.wmUpdateHint = function () {
@@ -6868,18 +6965,19 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const hint = document.getElementById('wmModeHint');
     if (!hint) return;
     const map = {
-      add_debit_main: 'کیف پول مثبت می‌شود، تراکنش کیف پول ثبت می‌شود و همزمان حساب اصلی مشتری بدهکار (منفی) می‌شود.',
-      add_cash_no_debit: 'کیف پول مثبت می‌شود و تراکنش شارژ ثبت می‌شود؛ حساب اصلی مشتری تغییر نمی‌کند (منفی نمی‌شود).',
-      add_silent_no_tx: 'فقط موجودی کیف پول زیاد می‌شود و هیچ تراکنشی در تاریخچه ثبت نمی‌شود.',
-      sub_with_tx: 'موجودی کیف پول کم می‌شود و یک تراکنش کسر در تاریخچه ثبت می‌شود.',
-      sub_silent_no_tx: 'فقط موجودی کیف پول کم می‌شود (برای ارسال اضافی) و هیچ تراکنشی ثبت نمی‌شود.'
+      add_debit_main: 'کیف پول افزایش می‌یابد، حساب اصلی مشتری بدهکار (منفی) می‌شود و شرح خودکار با مبلغ و موجودی قبلی/فعلی هر دو حساب ثبت می‌گردد.',
+      add_cash_no_debit: 'کیف پول افزایش می‌یابد و حساب اصلی منفی نمی‌شود. شرح خودکار با مبلغ و موجودی قبلی/فعلی کیف پول ثبت می‌گردد.',
+      add_silent_no_tx: 'هیچ تراکنشی در جدول ثبت نمی‌شود؛ فقط موجودی کیف پول افزایش می‌یابد. شرح اختیاری است.',
+      sub_with_tx: 'موجودی کیف پول کم می‌شود و یک تراکنش کسر ثبت می‌شود. توضیح اختیاری است.',
+      sub_silent_no_tx: 'هیچ تراکنشی در جدول ثبت نمی‌شود؛ فقط موجودی کیف پول کم می‌شود (مناسب اصلاح ارسال اضافی). توضیح اختیاری است.'
     };
     hint.textContent = map[mode] || '';
   };
 
   window.wmLoadWallets = async function () {
     const listEl = document.getElementById('wmWalletList');
-    if (listEl) listEl.innerHTML = '<div style="padding:8px; color:#64748b; text-align:center;">در حال بارگذاری کیف پول‌ها...</div>';
+    const cntEl = document.getElementById('wmWalletCount');
+    if (listEl) listEl.innerHTML = '<div style="padding:18px; color:#64748b; text-align:center; font-weight:700;">در حال بارگذاری کیف پول‌ها...</div>';
     const client = await getClient();
     if (!client) return;
 
@@ -6898,7 +6996,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       ...w,
       customer_name: nameMap.get(String(w.account_id || '').trim()) || w.account_id || 'نامشخص'
     }));
-
+    if (cntEl) cntEl.textContent = `تعداد کل کیف پول‌ها: ${window._wmWallets.length}`;
     wmRenderWalletList();
   };
 
@@ -6910,19 +7008,20 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       if (!q) return true;
       return `${w.wallet_id} ${w.account_id} ${w.customer_name}`.toLowerCase().includes(q);
     });
-
     if (!items.length) {
-      listEl.innerHTML = '<div style="padding:8px; color:#64748b; text-align:center;">کیف پولی پیدا نشد.</div>';
+      listEl.innerHTML = '<div style="padding:16px; color:#64748b; text-align:center; font-weight:700;">کیف پولی پیدا نشد.</div>';
       return;
     }
-
-    listEl.innerHTML = items.slice(0, 80).map((w) => `
-      <div class="k-wallet-card" onclick="wmSelectWallet('${esc(w.wallet_id)}')">
+    listEl.innerHTML = items.slice(0, 120).map((w) => `
+      <div class="k-wallet-item" onclick="wmSelectWallet('${esc(w.wallet_id)}')">
         <div>
           <strong>${esc(w.customer_name)}</strong>
           <small class="ltr">${esc(w.wallet_id)} · ${esc(w.account_id)}</small>
         </div>
-        <span class="k-day-stat-chip" style="color:#047857;">${fmt(w.balance_iqd)} دینار</span>
+        <div style="text-align:left;">
+          <span class="k-day-stat-chip" style="color:#047857; font-size:0.78rem;">${fmt(w.balance_iqd)} دینار</span>
+          <small style="color:#0284c7; margin-top:3px;">باز کردن ›</small>
+        </div>
       </div>
     `).join('');
   };
@@ -6931,17 +7030,48 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const w = (window._wmWallets || []).find((x) => x.wallet_id === walletId);
     if (!w) return;
     window._wmSelected = w;
-    document.getElementById('wmActionPanel').style.display = 'block';
-    document.getElementById('wmSelTitle').textContent = `${w.customer_name} (${w.wallet_id})`;
-    document.getElementById('wmSelBal').textContent = `موجودی: ${fmt(w.balance_iqd)} دینار`;
+    document.getElementById('p21WalletListPage')?.classList.remove('open');
+    document.getElementById('p21WalletDetailPage')?.classList.add('open');
+
+    // خالی کردن خودکار فرم هنگام ورود به کیف پول
+    document.getElementById('wmAmountInput').value = '';
+    document.getElementById('wmNoteInput').value = '';
     document.getElementById('wmOpNote').className = 'k-reconcile-note';
-    await wmLoadWalletTx(walletId);
+    wmUpdateHint();
+    await wmRefreshSelectedWallet();
+  };
+
+  window.wmRefreshSelectedWallet = async function () {
+    const w = window._wmSelected;
+    if (!w) return;
+    document.getElementById('wmDetailHeaderTitle').textContent = w.customer_name;
+    document.getElementById('wmDetName').textContent = w.customer_name;
+    document.getElementById('wmDetIds').textContent = `${w.wallet_id} · ${w.account_id}`;
+    document.getElementById('wmDetWalletBal').textContent = `${fmt(w.balance_iqd)} دینار`;
+    document.getElementById('wmDetMainBal').textContent = 'در حال بررسی...';
+
+    const client = await getClient();
+    if (!client) return;
+
+    const [freshWRes, mainBal] = await Promise.all([
+      client.from('credit_wallets').select('balance_iqd').eq('wallet_id', w.wallet_id).maybeSingle(),
+      fetchMainAccountBalance(client, w.account_id)
+    ]);
+
+    if (freshWRes?.data) {
+      w.balance_iqd = Number(freshWRes.data.balance_iqd ?? w.balance_iqd);
+      document.getElementById('wmDetWalletBal').textContent = `${fmt(w.balance_iqd)} دینار`;
+    }
+    document.getElementById('wmDetMainBal').textContent = mainBal === null ? '— (ناموجود)' : `${fmt(mainBal)} دینار`;
+    w._mainBal = mainBal;
+    await wmLoadWalletTx(w.wallet_id);
   };
 
   async function wmLoadWalletTx(walletId) {
     const box = document.getElementById('wmTxList');
+    const cnt = document.getElementById('wmTxCountBadge');
     if (!box) return;
-    box.innerHTML = '<div style="padding:6px; color:#64748b;">در حال دریافت تراکنش‌ها...</div>';
+    box.innerHTML = '<div style="padding:10px; color:#64748b; text-align:center;">در حال دریافت تراکنش‌ها...</div>';
     const client = await getClient();
     if (!client) return;
 
@@ -6950,33 +7080,102 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       .select('tx_id,operation_type,direction,amount_iqd,description,created_at')
       .eq('wallet_id', walletId)
       .order('created_at', { ascending: false })
-      .limit(40);
+      .limit(60);
 
     if (error) {
-      box.innerHTML = `<div style="color:#991b1b; padding:6px;">خطا: ${esc(error.message)}</div>`;
+      box.innerHTML = `<div style="color:#991b1b; padding:8px;">خطا: ${esc(error.message)}</div>`;
       return;
     }
     const rows = Array.isArray(data) ? data : [];
+    if (cnt) cnt.textContent = String(rows.length);
     if (!rows.length) {
-      box.innerHTML = '<div style="padding:6px; color:#64748b;">تراکنشی ثبت نشده است.</div>';
+      box.innerHTML = '<div style="padding:10px; color:#64748b; text-align:center;">تراکنشی ثبت نشده است.</div>';
       return;
     }
-
     box.innerHTML = rows.map((t) => {
       const isCredit = String(t.direction || '').toLowerCase() === 'credit';
       const color = isCredit ? '#047857' : '#b91c1c';
       const sign = isCredit ? '+' : '-';
       return `
-        <div class="k-tx-mini">
+        <div class="k-tx-card">
           <div style="min-width:0; flex:1;">
-            <strong class="ltr">${esc(t.tx_id || '—')}</strong> · <span>${esc(gregorianHms(t.created_at))}</span>
-            <div style="color:#475569; white-space:normal; word-break:break-word;">${esc(t.description || t.operation_type || '')}</div>
+            <strong class="ltr" style="color:#0c4a6e;">${esc(t.tx_id || '—')}</strong>
+            <span style="color:#64748b; font-size:0.68rem;"> · ${esc(gregorianFullDateTime(t.created_at))}</span>
+            <div style="color:#334155; margin-top:4px; line-height:1.45; word-break:break-word;">${esc(t.description || t.operation_type || '')}</div>
           </div>
-          <strong style="color:${color}; white-space:nowrap;">${sign}${fmt(t.amount_iqd)}</strong>
+          <strong style="color:${color}; font-size:0.84rem; white-space:nowrap;">${sign}${fmt(t.amount_iqd)}</strong>
         </div>
       `;
     }).join('');
   }
+
+  function showReceiptModal(data) {
+    const {
+      title, txId, customerName, walletId, accountId, amount, isAdd,
+      walletBefore, walletAfter, mainBefore, mainAfter, mainChanged,
+      txRecorded, description, createdAt
+    } = data;
+
+    const mainSectionHtml = mainChanged
+      ? `
+        <div class="k-receipt-row"><span>موجودی قبلی حساب اصلی</span><strong class="ltr">${mainBefore === null ? '—' : fmt(mainBefore) + ' دینار'}</strong></div>
+        <div class="k-receipt-row"><span>موجودی فعلی حساب اصلی</span><strong class="ltr" style="color:#b91c1c;">${mainAfter === null ? '—' : fmt(mainAfter) + ' دینار'}</strong></div>
+      `
+      : '';
+
+    const receiptText = [
+      `🧾 ${title}`,
+      `مشتری: ${customerName}`,
+      `کیف پول: ${walletId} | حساب: ${accountId}`,
+      `شماره رسید: ${txId || 'بدون ثبت تراکنش'}`,
+      `تاریخ: ${gregorianFullDateTime(createdAt)}`,
+      `مبلغ عملیات: ${isAdd ? '+' : '-'}${fmt(amount)} دینار`,
+      `موجودی قبلی کیف پول: ${fmt(walletBefore)} دینار`,
+      `موجودی فعلی کیف پول: ${fmt(walletAfter)} دینار`,
+      ...(mainChanged ? [
+        `موجودی قبلی حساب اصلی: ${mainBefore === null ? '—' : fmt(mainBefore) + ' دینار'}`,
+        `موجودی فعلی حساب اصلی: ${mainAfter === null ? '—' : fmt(mainAfter) + ' دینار'}`
+      ] : []),
+      ...(description ? [`شرح: ${description}`] : [])
+    ].join('\n');
+
+    window._wmLastReceiptText = receiptText;
+
+    document.getElementById('wmReceiptContent').innerHTML = `
+      <div class="k-receipt-header">
+        <div style="font-size:1.05rem; font-weight:900; color:#0c4a6e;">امانتداری کریمی</div>
+        <div style="font-size:0.78rem; font-weight:800; color:#059669; margin-top:2px;">${esc(title)}</div>
+        <div style="font-size:0.68rem; color:#64748b; margin-top:3px;">${esc(gregorianFullDateTime(createdAt))}</div>
+      </div>
+      <div class="k-receipt-highlight ${isAdd ? '' : 'is-debit'}">
+        <span>${isAdd ? 'مبلغ اضافه‌شده' : 'مبلغ کسرشده'}</span>
+        <span class="ltr">${isAdd ? '+' : '-'}${fmt(amount)} IQD</span>
+      </div>
+      <div class="k-receipt-row"><span>نام مشتری</span><strong>${esc(customerName)}</strong></div>
+      <div class="k-receipt-row"><span>شناسه کیف پول</span><strong class="ltr">${esc(walletId)}</strong></div>
+      <div class="k-receipt-row"><span>شناسه حساب</span><strong class="ltr">${esc(accountId)}</strong></div>
+      <div class="k-receipt-row"><span>شماره رسید / وضعیت</span><strong class="ltr">${txRecorded ? esc(txId) : 'بدون ثبت تراکنش'}</strong></div>
+      <div class="k-receipt-row"><span>موجودی قبلی کیف پول</span><strong class="ltr">${fmt(walletBefore)} دینار</strong></div>
+      <div class="k-receipt-row"><span>موجودی فعلی کیف پول</span><strong class="ltr" style="color:#047857;">${fmt(walletAfter)} دینار</strong></div>
+      ${mainSectionHtml}
+      ${description ? `<div style="margin-top:9px; padding:8px 10px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.72rem; color:#334155; line-height:1.5;"><strong>شرح:</strong> ${esc(description)}</div>` : ''}
+    `;
+    document.getElementById('p21ReceiptModal')?.classList.add('open');
+  }
+
+  window.wmCloseReceipt = function () {
+    document.getElementById('p21ReceiptModal')?.classList.remove('open');
+  };
+
+  window.wmCopyReceiptText = async function () {
+    if (!window._wmLastReceiptText) return;
+    try {
+      await navigator.clipboard.writeText(window._wmLastReceiptText);
+      alert('متن رسید کپی شد.');
+    } catch (_) {
+      prompt('متن رسید:', window._wmLastReceiptText);
+    }
+  };
 
   window.wmExecuteOperation = async function () {
     const w = window._wmSelected;
@@ -6995,36 +7194,51 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const client = await getClient();
     if (!client) return;
 
-    const { data: freshW, error: wErr } = await client
-      .from('credit_wallets')
-      .select('wallet_id,account_id,balance_iqd')
-      .eq('wallet_id', w.wallet_id)
-      .maybeSingle();
-
-    if (wErr || !freshW) {
-      if (noteBox) { noteBox.className = 'k-reconcile-note show err'; noteBox.textContent = 'خطا در خواندن موجودی فعلی کیف پول.'; }
-      return;
-    }
-
-    const curBal = Number.isFinite(toNum(freshW.balance_iqd)) ? toNum(freshW.balance_iqd) : 0;
-    const isAdd = mode.startsWith('add_');
-    const newBal = isAdd ? curBal + amt : curBal - amt;
-
-    const { error: updErr } = await client
-      .from('credit_wallets')
-      .update({ balance_iqd: newBal, updated_at: new Date().toISOString() })
-      .eq('wallet_id', w.wallet_id);
-
-    if (updErr) {
-      if (noteBox) { noteBox.className = 'k-reconcile-note show err'; noteBox.textContent = 'خطا در تغییر موجودی کیف پول: ' + updErr.message; }
-      return;
-    }
-
-    const txId = 'WM-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
-    const mainTxId = 'MN-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
+    const btn = document.getElementById('wmExecBtn');
+    if (btn) btn.disabled = true;
 
     try {
+      const [{ data: freshW, error: wErr }, mainBefore] = await Promise.all([
+        client.from('credit_wallets').select('wallet_id,account_id,balance_iqd').eq('wallet_id', w.wallet_id).maybeSingle(),
+        fetchMainAccountBalance(client, w.account_id)
+      ]);
+
+      if (wErr || !freshW) {
+        if (noteBox) { noteBox.className = 'k-reconcile-note show err'; noteBox.textContent = 'خطا در خواندن موجودی فعلی کیف پول.'; }
+        return;
+      }
+
+      const walletBefore = Number.isFinite(toNum(freshW.balance_iqd)) ? toNum(freshW.balance_iqd) : 0;
+      const isAdd = mode.startsWith('add_');
+      const walletAfter = isAdd ? walletBefore + amt : walletBefore - amt;
+      const mainChanged = mode === 'add_debit_main';
+      const mainAfter = mainChanged && mainBefore !== null ? mainBefore - amt : mainBefore;
+      const nowIso = new Date().toISOString();
+
+      const { error: updErr } = await client
+        .from('credit_wallets')
+        .update({ balance_iqd: walletAfter, updated_at: nowIso })
+        .eq('wallet_id', w.wallet_id);
+
+      if (updErr) {
+        if (noteBox) { noteBox.className = 'k-reconcile-note show err'; noteBox.textContent = 'خطا در تغییر موجودی کیف پول: ' + updErr.message; }
+        return;
+      }
+
+      const txId = 'WM-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
+      const mainTxId = 'MN-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
+      let txRecorded = false;
+      let autoDesc = '';
+      let receiptTitle = 'رسید عملیات کیف پول';
+
       if (mode === 'add_debit_main') {
+        receiptTitle = 'رسید شارژ کیف پول (بدهکار شدن حساب اصلی)';
+        const mainInfo = mainBefore !== null
+          ? ` | حساب اصلی قبلی: ${fmt(mainBefore)} | حساب اصلی فعلی: ${fmt(mainAfter)}`
+          : '';
+        autoDesc = `افزایش کیف پول با بدهکار کردن حساب اصلی | مبلغ: ${fmt(amt)} دینار | کیف پول قبلی: ${fmt(walletBefore)} | کیف پول فعلی: ${fmt(walletAfter)}${mainInfo}` + (customNote ? ` | یادداشت: ${customNote}` : '');
+        txRecorded = true;
+
         await client.from('credit_wallet_transactions').insert({
           tx_id: txId,
           wallet_id: w.wallet_id,
@@ -7035,19 +7249,24 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           amount_afn: 0,
           exchange_rate: 0,
           main_tx_id: mainTxId,
-          description: customNote || `شارژ کیف پول از حساب اصلی (${amt.toLocaleString('en-US')} دینار)`
+          description: autoDesc
         });
-        // تلاش برای بدهکار کردن حساب اصلی در جدول تراکنش‌های اصلی (transactions)
+
         try {
           await client.from('transactions').insert({
             tx_id: mainTxId,
             account_id: w.account_id,
             amount: -amt,
             type: 'debit',
-            description: customNote || `بدهکار بابت شارژ کیف پول ${w.wallet_id}`
+            description: autoDesc
           });
         } catch (_) {}
+
       } else if (mode === 'add_cash_no_debit') {
+        receiptTitle = 'رسید شارژ کیف پول (پول تحویل شده)';
+        autoDesc = `افزایش کیف پول (پول تحویل شده · حساب اصلی منفی نشد) | مبلغ: ${fmt(amt)} دینار | موجودی قبلی: ${fmt(walletBefore)} | موجودی فعلی: ${fmt(walletAfter)}` + (customNote ? ` | یادداشت: ${customNote}` : '');
+        txRecorded = true;
+
         await client.from('credit_wallet_transactions').insert({
           tx_id: txId,
           wallet_id: w.wallet_id,
@@ -7057,9 +7276,21 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           amount_iqd: amt,
           amount_afn: 0,
           exchange_rate: 0,
-          description: customNote || `شارژ نقدی کیف پول (حساب اصلی منفی نشد) - ${amt.toLocaleString('en-US')} دینار`
+          description: autoDesc
         });
+
+      } else if (mode === 'add_silent_no_tx') {
+        receiptTitle = 'رسید افزایش موجودی (بدون ثبت تراکنش)';
+        autoDesc = customNote || '';
+        txRecorded = false;
+
       } else if (mode === 'sub_with_tx') {
+        receiptTitle = 'رسید کسر از کیف پول (با ثبت تراکنش)';
+        autoDesc = customNote
+          ? `${customNote} | مبلغ: -${fmt(amt)} دینار | قبلی: ${fmt(walletBefore)} | فعلی: ${fmt(walletAfter)}`
+          : `کسر از کیف پول | مبلغ: -${fmt(amt)} دینار | موجودی قبلی: ${fmt(walletBefore)} | موجودی فعلی: ${fmt(walletAfter)}`;
+        txRecorded = true;
+
         await client.from('credit_wallet_transactions').insert({
           tx_id: txId,
           wallet_id: w.wallet_id,
@@ -7069,31 +7300,53 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           amount_iqd: amt,
           amount_afn: 0,
           exchange_rate: 0,
-          description: customNote || `کسر از کیف پول با ثبت تراکنش - ${amt.toLocaleString('en-US')} دینار`
+          description: autoDesc
         });
+
+      } else if (mode === 'sub_silent_no_tx') {
+        receiptTitle = 'رسید کسر موجودی (بدون ثبت تراکنش)';
+        autoDesc = customNote || '';
+        txRecorded = false;
       }
-    } catch (txErr) {
+
+      // خالی کردن خودکار فرم پس از ثبت موفق
+      document.getElementById('wmAmountInput').value = '';
+      document.getElementById('wmNoteInput').value = '';
+
+      w.balance_iqd = walletAfter;
+      const listItem = (window._wmWallets || []).find((x) => x.wallet_id === w.wallet_id);
+      if (listItem) listItem.balance_iqd = walletAfter;
+      wmRenderWalletList();
+      await wmRefreshSelectedWallet();
+
       if (noteBox) {
-        noteBox.className = 'k-reconcile-note show warn';
-        noteBox.textContent = `موجودی تغییر کرد (${fmt(newBal)}) ولی ثبت تراکنش خطا داد: ${txErr.message}`;
+        noteBox.className = 'k-reconcile-note show ok';
+        noteBox.textContent = `عملیات انجام شد. موجودی جدید: ${fmt(walletAfter)} دینار.`;
       }
-    }
 
-    w.balance_iqd = newBal;
-    const item = (window._wmWallets || []).find((x) => x.wallet_id === w.wallet_id);
-    if (item) item.balance_iqd = newBal;
-    document.getElementById('wmSelBal').textContent = `موجودی: ${fmt(newBal)} دینار`;
-    document.getElementById('wmAmountInput').value = '';
-    wmRenderWalletList();
-    await wmLoadWalletTx(w.wallet_id);
-
-    if (noteBox) {
-      noteBox.className = 'k-reconcile-note show ok';
-      noteBox.textContent = `انجام شد! موجودی جدید ${w.customer_name}: ${fmt(newBal)} دینار.`;
+      showReceiptModal({
+        title: receiptTitle,
+        txId,
+        customerName: w.customer_name,
+        walletId: w.wallet_id,
+        accountId: w.account_id,
+        amount: amt,
+        isAdd,
+        walletBefore,
+        walletAfter,
+        mainBefore,
+        mainAfter,
+        mainChanged,
+        txRecorded,
+        description: autoDesc,
+        createdAt: nowIso
+      });
+    } finally {
+      if (btn) btn.disabled = false;
     }
   };
 
-  // مرحله ۱ تطبیق: جستجوی اختیاری و آماده‌سازی متن پیش‌نمایش
+  // تطبیق دو مرحله‌ای تراکنش‌های گزارش
   window.p21PrepareMatchPreview = async function (idx) {
     const r = (window._p21Filtered || window._p21Rows || [])[idx];
     const msgBox = document.getElementById('p21ReconcileNote');
@@ -7104,60 +7357,38 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     if (!r) return;
 
     const currentDesc = String(r.reason_message || '');
-    if (
-      currentDesc.includes('تطبیق‌شده با جدول شرکت') ||
-      currentDesc.includes('پول به حساب شما برگشت داده شد')
-    ) {
-      if (msgBox) {
-        msgBox.className = 'k-reconcile-note show warn';
-        msgBox.textContent = 'این تراکنش قبلاً یک بار تطبیق و نهایی شده است.';
-      }
+    if (currentDesc.includes('تطبیق‌شده با جدول شرکت') || currentDesc.includes('پول به حساب شما برگشت داده شد')) {
+      if (msgBox) { msgBox.className = 'k-reconcile-note show warn'; msgBox.textContent = 'این تراکنش قبلاً یک بار تطبیق و نهایی شده است.'; }
       return;
     }
-
     const client = await getClient();
-    if (!client) {
-      if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'اتصال دیتابیس برقرار نیست.'; }
-      return;
-    }
-
-    if (msgBox) {
-      msgBox.className = 'k-reconcile-note show warn';
-      msgBox.textContent = 'در حال جستجو در کل جدول provider_purchase_logs...';
-    }
+    if (!client) return;
+    if (msgBox) { msgBox.className = 'k-reconcile-note show warn'; msgBox.textContent = 'در حال جستجو در کل جدول provider_purchase_logs...'; }
 
     const provRows = await fetchAllRows(client, 'provider_purchase_logs', '*', 'created_at', 1000, 50000);
     const { matched, best } = findCompanyMatchForRow(r, provRows, customQ);
-
     const accId = String(document.getElementById('p21AccInput')?.value || r.account_id || best?.row?.account_id || '').trim();
     const walletId = String(document.getElementById('p21WalletInput')?.value || r.wallet_id || (accId ? `CW-${accId}` : '')).trim();
     const refundIqd = toNum(document.getElementById('p21RefundInput')?.value || r.amount_iqd);
 
-    const preparedDesc = matched && best
-      ? buildCompanyMatchedDescription(r, best.row)
-      : buildRefundedDescription(r, refundIqd);
-
+    const preparedDesc = matched && best ? buildCompanyMatchedDescription(r, best.row) : buildRefundedDescription(r, refundIqd);
     window._p21PendingPreview = { row: r, matched, best, accId, walletId, refundIqd };
-
     if (prevTxt) prevTxt.value = preparedDesc;
     if (prevWrap) prevWrap.classList.add('show');
     if (confirmBtn) confirmBtn.disabled = false;
-
     if (msgBox) {
       msgBox.className = 'k-reconcile-note show ' + (matched ? 'ok' : 'warn');
       msgBox.textContent = matched && best
-        ? `تطابق پیدا شد (${best.reasons.join('، ')} | امتیاز ${best.score}). متن آماده است؛ برای ثبت نهایی روی «تایید و ثبت نهایی» بزنید.`
-        : 'در جدول شرکت پیدا نشد. متن برگشت وجه آماده شده است؛ در صورت تایید ثبت می‌شود.';
+        ? `تطابق پیدا شد (${best.reasons.join('، ')} | امتیاز ${best.score}). متن آماده است.`
+        : 'در جدول شرکت پیدا نشد. متن برگشت وجه آماده شده است.';
     }
   };
 
-  // مرحله ۲ تطبیق: تایید نهایی و ثبت در دیتابیس
   window.p21ConfirmMatchPreview = async function () {
     const prev = window._p21PendingPreview;
     const msgBox = document.getElementById('p21ReconcileNote');
     const customDesc = String(document.getElementById('p21PreviewText')?.value || '').trim();
     if (!prev || !prev.row) return;
-
     const client = await getClient();
     if (!client) return;
 
@@ -7171,116 +7402,52 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       const mergedBundleName = prev.best.row.bundle_name || r.bundle_name || r.service_kind;
       const mergedServiceKind = prev.best.row.service_kind || r.service_kind;
       const mergedAfn = Number.isFinite(toNum(prev.best.row.amount_afn)) ? toNum(prev.best.row.amount_afn) : r.amount_afn;
-
       try {
         if (txId) {
-          await client
-            .from('credit_wallet_transactions')
-            .update({ account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, amount_afn: mergedAfn, description: mergedDesc })
-            .or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
+          await client.from('credit_wallet_transactions').update({ account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, amount_afn: mergedAfn, description: mergedDesc }).or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
+          await client.from('provider_purchase_logs').update({ account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, service_kind: mergedServiceKind, bundle_name: mergedBundleName, amount_afn: mergedAfn, outcome_status: 'success', provider_status: 'success', reason_message: mergedDesc }).eq('provider_tx_id', txId);
         }
       } catch (_) {}
-
-      try {
-        if (txId) {
-          await client
-            .from('provider_purchase_logs')
-            .update({
-              account_id: accId || r.account_id,
-              wallet_id: walletId || r.wallet_id,
-              service_kind: mergedServiceKind,
-              bundle_name: mergedBundleName,
-              amount_afn: mergedAfn,
-              outcome_status: 'success',
-              provider_status: 'success',
-              reason_message: mergedDesc
-            })
-            .eq('provider_tx_id', txId);
-        }
-      } catch (_) {}
-
-      r.account_id = accId || r.account_id;
-      r.wallet_id = walletId || r.wallet_id;
-      r.service_kind = mergedServiceKind;
-      r.bundle_name = mergedBundleName;
-      r.amount_afn = mergedAfn;
-      r.outcome_status = 'success';
-      r.provider_status = 'success';
-      r.reason_message = mergedDesc;
-
+      Object.assign(r, { account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, service_kind: mergedServiceKind, bundle_name: mergedBundleName, amount_afn: mergedAfn, outcome_status: 'success', provider_status: 'success', reason_message: mergedDesc });
       window._p21PendingPreview = null;
-      if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = 'تایید و ثبت شد: وضعیت موفق و شرح آماده ذخیره گردید.'; }
+      if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = 'تایید و ثبت شد.'; }
       p21Render(window._p21Rows || []);
       return;
     }
 
     const refundIqd = toNum(document.getElementById('p21RefundInput')?.value || prev.refundIqd || r.amount_iqd);
     if (!accId || !walletId || !Number.isFinite(refundIqd) || refundIqd <= 0) {
-      if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'برای برگشت وجه، آی‌دی اکانت، کیف پول و مبلغ دینار لازم است.'; }
+      if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'آی‌دی اکانت، کیف پول و مبلغ دینار لازم است.'; }
       return;
     }
-
     const refundMarker = `REFUND_ONCE_${txId || (r.target_phone || '')}_${refundIqd}`;
     let alreadyRefundedInDb = false;
     try {
-      const { data: prevRef } = await client
-        .from('credit_wallet_transactions')
-        .select('tx_id,description')
-        .eq('wallet_id', walletId)
-        .ilike('description', `%${refundMarker}%`)
-        .limit(1);
+      const { data: prevRef } = await client.from('credit_wallet_transactions').select('tx_id').eq('wallet_id', walletId).ilike('description', `%${refundMarker}%`).limit(1);
       if (Array.isArray(prevRef) && prevRef.length > 0) alreadyRefundedInDb = true;
     } catch (_) {}
-
     const refundDesc = (customDesc || buildRefundedDescription(r, refundIqd)) + ` [${refundMarker}]`;
-
     if (!alreadyRefundedInDb) {
-      const { data: wData } = await client
-        .from('credit_wallets')
-        .select('wallet_id,balance_iqd')
-        .eq('wallet_id', walletId)
-        .maybeSingle();
-
+      const { data: wData } = await client.from('credit_wallets').select('balance_iqd').eq('wallet_id', walletId).maybeSingle();
       const curBal = Number.isFinite(toNum(wData?.balance_iqd)) ? toNum(wData.balance_iqd) : 0;
-      await client
-        .from('credit_wallets')
-        .update({ balance_iqd: curBal + refundIqd, updated_at: new Date().toISOString() })
-        .eq('wallet_id', walletId);
-
+      await client.from('credit_wallets').update({ balance_iqd: curBal + refundIqd, updated_at: new Date().toISOString() }).eq('wallet_id', walletId);
       await client.from('credit_wallet_transactions').insert({
         tx_id: 'RF-' + (txId || Math.floor(100000 + Math.random() * 900000)),
-        wallet_id: walletId,
-        account_id: accId,
-        operation_type: 'bundle_topup_refund',
-        direction: 'credit',
-        amount_iqd: refundIqd,
-        amount_afn: 0,
-        exchange_rate: Number(r.exchange_rate || 0),
-        target_phone: r.target_phone || null,
-        operator_code: r.operator_code || null,
-        bundle_id: r.bundle_id || null,
-        external_ref: txId || null,
-        main_tx_id: txId || null,
-        description: refundDesc
+        wallet_id: walletId, account_id: accId, operation_type: 'bundle_topup_refund', direction: 'credit',
+        amount_iqd: refundIqd, amount_afn: 0, exchange_rate: Number(r.exchange_rate || 0),
+        target_phone: r.target_phone || null, operator_code: r.operator_code || null, bundle_id: r.bundle_id || null,
+        external_ref: txId || null, main_tx_id: txId || null, description: refundDesc
       });
     }
-
     try {
       if (txId) {
         await client.from('credit_wallet_transactions').update({ description: refundDesc }).or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
         await client.from('provider_purchase_logs').update({ outcome_status: 'refunded', provider_status: 'unsent', reason_message: refundDesc }).eq('provider_tx_id', txId);
       }
     } catch (_) {}
-
-    r.outcome_status = 'refunded';
-    r.provider_status = 'unsent';
-    r.reason_message = refundDesc;
-
+    Object.assign(r, { outcome_status: 'refunded', provider_status: 'unsent', reason_message: refundDesc });
     window._p21PendingPreview = null;
-    if (msgBox) {
-      msgBox.className = 'k-reconcile-note show ok';
-      msgBox.textContent = `تایید و ثبت شد: مبلغ ${refundIqd.toLocaleString('en-US')} دینار یک بار به کیف پول ${walletId} برگشت داده شد.`;
-    }
+    if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = `برگشت وجه (${fmt(refundIqd)} دینار) ثبت شد.`; }
     p21Render(window._p21Rows || []);
   };
 
@@ -7297,35 +7464,19 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('p21AdvancedMenu')?.classList.remove('open');
     const menu = document.getElementById('p21ReportChoiceMenu');
     if (!menu) return;
-    if (menu.classList.contains('open')) {
-      menu.classList.remove('open');
-      return;
-    }
-    const rect = anchorEl ? anchorEl.getBoundingClientRect() : null;
-    menu.classList.add('open');
-    if (rect) {
-      const mW = menu.offsetWidth || 230;
-      const mH = menu.offsetHeight || 96;
-      const left = Math.max(10, Math.min(window.innerWidth - mW - 10, rect.left));
-      const top = rect.top - mH - 8 >= 10 ? rect.top - mH - 8 : Math.min(window.innerHeight - mH - 10, rect.bottom + 8);
-      menu.style.left = left + 'px';
-      menu.style.top = top + 'px';
-    }
+    if (menu.classList.contains('open')) { menu.classList.remove('open'); return; }
+    positionMenu(menu, anchorEl);
   };
 
   window.p21SelectChoice = async function (choice) {
     document.getElementById('p21ReportChoiceMenu')?.classList.remove('open');
-    if (choice === 'reconcile') {
-      await p21ToggleReport(true);
-      return;
-    }
+    if (choice === 'reconcile') { await p21ToggleReport(true); return; }
     if (choice === 'native') {
       const sec = document.getElementById('provider-21col-log-section');
       if (sec) sec.style.display = 'none';
       if (typeof window.openNativeReport === 'function') { window.openNativeReport(); return; }
       if (typeof window.showGlobalStats === 'function') { window.showGlobalStats(); return; }
-      const nativeBtn = document.querySelector('[data-native-report], #nativeReportBtn, #btnNativeStats');
-      if (nativeBtn) nativeBtn.click();
+      document.querySelector('[data-native-report], #nativeReportBtn, #btnNativeStats')?.click();
     }
   };
 
@@ -7333,20 +7484,18 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const m1 = document.getElementById('p21ReportChoiceMenu');
     const m2 = document.getElementById('p21AdvancedMenu');
     const btn = document.getElementById('p21OpenReportBtn');
-    if (m1 && m1.classList.contains('open') && !m1.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
-      m1.classList.remove('open');
-    }
-    if (m2 && m2.classList.contains('open') && !m2.contains(ev.target) && !ev.target.closest('[onclick*="p21OpenAdvancedMenu"]')) {
-      m2.classList.remove('open');
-    }
+    if (m1 && m1.classList.contains('open') && !m1.contains(ev.target) && (!btn || !btn.contains(ev.target))) m1.classList.remove('open');
+    if (m2 && m2.classList.contains('open') && !m2.contains(ev.target) && !ev.target.closest('[onclick*="p21OpenAdvancedMenu"]')) m2.classList.remove('open');
   });
 
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
       document.getElementById('p21ReportChoiceMenu')?.classList.remove('open');
       document.getElementById('p21AdvancedMenu')?.classList.remove('open');
-      p21CloseModal();
-      p21CloseWalletModal();
+      if (document.getElementById('p21ReceiptModal')?.classList.contains('open')) { wmCloseReceipt(); return; }
+      if (document.getElementById('p21DetailPage')?.classList.contains('open')) { p21CloseModal(); return; }
+      if (document.getElementById('p21WalletDetailPage')?.classList.contains('open')) { wmBackToWalletList(); return; }
+      if (document.getElementById('p21WalletListPage')?.classList.contains('open')) { wmCloseListPage(); }
     }
   });
 
@@ -7360,18 +7509,14 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       if (oldBtn) oldBtn.style.display = 'none';
       return;
     }
-
     const reportsView = document.getElementById('viewGlobalStatsPage');
     if (reportsView && sec.parentElement !== reportsView.querySelector('.card')) {
-      const card = reportsView.querySelector('.card') || reportsView;
-      card.appendChild(sec);
+      (reportsView.querySelector('.card') || reportsView).appendChild(sec);
     }
-
     if (document.getElementById('p21OpenReportBtn')) {
       document.getElementById('p21OpenReportBtn').style.display = '';
       return;
     }
-
     const btn = document.createElement('button');
     btn.id = 'p21OpenReportBtn';
     btn.type = 'button';
@@ -7379,15 +7524,9 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     btn.style.marginTop = '8px';
     btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #059669 100%)';
     btn.innerText = '📊 گزارش تطبیق و مدیریت پیشرفته';
-    btn.onclick = function (ev) {
-      ev.stopPropagation();
-      p21OpenChoiceMenu(btn);
-    };
-
-    if (reportsView) {
-      const menuFlex = reportsView.querySelector('.flex-row');
-      if (menuFlex) { menuFlex.appendChild(btn); return; }
-    }
+    btn.onclick = function (ev) { ev.stopPropagation(); p21OpenChoiceMenu(btn); };
+    const menuFlex = reportsView?.querySelector('.flex-row');
+    if (menuFlex) { menuFlex.appendChild(btn); return; }
     sec.parentNode.insertBefore(btn, sec);
   }
 
@@ -7396,15 +7535,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     if (!allowed) return;
     const sec = document.getElementById('provider-21col-log-section');
     if (!sec) return;
-    const currentlyShown = sec.style.display !== 'none';
-    const nextShown = typeof forceState === 'boolean' ? forceState : !currentlyShown;
+    const nextShown = typeof forceState === 'boolean' ? forceState : (sec.style.display === 'none');
     sec.style.display = nextShown ? 'block' : 'none';
     if (nextShown) {
       sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (!_p21LoadedOnce) {
-        _p21LoadedOnce = true;
-        await p21LoadFromTable();
-      }
+      if (!_p21LoadedOnce) { _p21LoadedOnce = true; await p21LoadFromTable(); }
     }
   };
 
@@ -7417,10 +7552,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       try {
         const r = await fetch('/api/env', { cache: 'no-store' });
         const j = await r.json();
-        if (r.ok && j?.supabaseUrl && j?.supabaseKey) {
-          u = String(j.supabaseUrl).trim();
-          k = String(j.supabaseKey).trim();
-        }
+        if (r.ok && j?.supabaseUrl && j?.supabaseKey) { u = String(j.supabaseUrl).trim(); k = String(j.supabaseKey).trim(); }
       } catch (_) {}
     }
     if (u && k && window.supabase) return window.supabase.createClient(u, k);
@@ -7428,35 +7560,21 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   }
 
   async function loadSideMaps(client) {
-    const refMap = new Map();
-    const walletMap = new Map();
-    const nameMap = new Map();
+    const refMap = new Map(), walletMap = new Map(), nameMap = new Map();
     if (!client) return { refMap, walletMap, nameMap };
-
     const [wTxRows, wRows, accRows] = await Promise.all([
-      fetchAllRows(
-        client,
-        'credit_wallet_transactions',
-        'tx_id,account_id,wallet_id,external_ref,operation_type,amount_afn,amount_iqd,target_phone,operator_code,bundle_id,description,created_at',
-        'created_at',
-        1000,
-        50000
-      ),
+      fetchAllRows(client, 'credit_wallet_transactions', 'tx_id,account_id,wallet_id,external_ref,operation_type,amount_afn,amount_iqd,target_phone,operator_code,bundle_id,description,created_at', 'created_at', 1000, 50000),
       fetchAllRows(client, 'credit_wallets', 'account_id,wallet_id,balance_iqd', 'updated_at', 1000, 20000),
       fetchAllRows(client, 'accounts', 'AccountID,Name', 'registered_at', 1000, 20000)
     ]);
-
     wTxRows.forEach((t) => {
       if (t.external_ref) refMap.set(String(t.external_ref).trim(), t);
       if (t.tx_id) refMap.set(String(t.tx_id).trim(), t);
     });
-    wRows.forEach((w) => {
-      if (w.account_id) walletMap.set(String(w.account_id).trim(), w);
-    });
+    wRows.forEach((w) => { if (w.account_id) walletMap.set(String(w.account_id).trim(), w); });
     accRows.forEach((a) => {
       const id = String(a.AccountID || a.accountid || a.account_id || '').trim();
-      const nm = String(a.Name || a.name || '').trim();
-      if (id) nameMap.set(id, nm || id);
+      if (id) nameMap.set(id, String(a.Name || a.name || id).trim());
     });
     return { refMap, walletMap, nameMap };
   }
@@ -7465,152 +7583,118 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const obj = item && typeof item === 'object' ? item : {};
     const txCode = String(obj.provider_tx_id ?? obj.id ?? obj.txid ?? obj.txnid ?? '').trim() || null;
     const side = txCode ? maps.refMap.get(txCode) : null;
-
     const accId = String(obj.account_id || side?.account_id || '').trim() || null;
     const wallet = accId ? maps.walletMap.get(accId) : null;
     const walletId = obj.wallet_id || side?.wallet_id || wallet?.wallet_id || null;
     const custName = obj.customer_name || (accId ? maps.nameMap.get(accId) : '') || null;
-    const custBalIqd = obj.customer_balance_iqd ?? wallet?.balance_iqd ?? null;
-
-    const serviceKind = obj.service_kind ?? obj.type ?? 'recharge';
-    const operatorCode = obj.operator_code ?? obj.telco ?? side?.operator_code ?? null;
-    const targetPhone = obj.target_phone ?? obj.phone ?? side?.target_phone ?? null;
-    const bundleId = obj.bundle_id ?? side?.bundle_id ?? null;
-    const bundleName = obj.bundle_name ?? obj.b_name ?? serviceKind;
-
-    const afnRaw = obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn ?? null;
-    const iqdRaw = obj.amount_iqd ?? side?.amount_iqd ?? null;
-    const loanRaw = obj.loan_amount ?? obj.loan ?? 0;
-
-    const provBefore = obj.provider_balance_before ?? null;
-    const provAfter = obj.provider_balance_after ?? obj.balance ?? null;
     const rawDesc = String(obj.description ?? side?.description ?? obj.raw_response?.description ?? obj.reason_message ?? '').trim();
-
-    function extractStatusFromDescText(txt) {
-      const s = String(txt || '');
-      const m = s.match(/وضعیت\s*[:：]\s*([^|\n\r]+)/);
-      if (m && m[1]) return m[1].trim();
-      if (s.includes('در حال بررسی')) return 'در حال بررسی';
-      if (s.includes('غیر موفق') || s.includes('ناموفق') || s.includes('برگشت وجه')) return 'غیر موفق';
-      if (s.includes('موفق')) return 'موفق';
-      return '';
-    }
-
-    const parsedTextStatus = extractStatusFromDescText(rawDesc);
-    const provStatus = obj.provider_status ?? (parsedTextStatus || obj.raw_response?.status || obj.status || 'synced');
-    const outcomeStatus = parsedTextStatus || obj.outcome_status || 'نامشخص';
-    const reasonMsg = rawDesc || obj.reason_message || `${bundleName || serviceKind} (${operatorCode || ''})`;
-    const createdAt = obj.created_at || side?.created_at || new Date().toISOString();
-
+    const m = rawDesc.match(/وضعیت\s*[:：]\s*([^|\n\r]+)/);
+    const parsedSt = m && m[1] ? m[1].trim() : (rawDesc.includes('در حال بررسی') ? 'در حال بررسی' : (rawDesc.includes('غیر موفق') || rawDesc.includes('ناموفق') || rawDesc.includes('برگشت وجه') ? 'غیر موفق' : (rawDesc.includes('موفق') ? 'موفق' : '')));
     return {
-      created_at: createdAt,
+      created_at: obj.created_at || side?.created_at || new Date().toISOString(),
       account_id: accId,
       wallet_id: walletId,
       customer_name: custName,
-      customer_balance_iqd: custBalIqd !== null && custBalIqd !== undefined ? Number(custBalIqd) : null,
-      service_kind: serviceKind ? String(serviceKind) : null,
-      operator_code: operatorCode ? String(operatorCode) : null,
-      target_phone: targetPhone ? String(targetPhone) : null,
-      bundle_id: bundleId ? String(bundleId) : null,
-      bundle_name: bundleName ? String(bundleName) : null,
-      amount_afn: afnRaw !== null && afnRaw !== '' ? Number(afnRaw) : null,
-      amount_iqd: iqdRaw !== null && iqdRaw !== '' ? Number(iqdRaw) : null,
-      loan_amount: loanRaw !== null && loanRaw !== '' ? Number(loanRaw) : 0,
+      customer_balance_iqd: (obj.customer_balance_iqd ?? wallet?.balance_iqd) !== undefined ? Number(obj.customer_balance_iqd ?? wallet?.balance_iqd) : null,
+      service_kind: obj.service_kind ?? obj.type ?? 'recharge',
+      operator_code: obj.operator_code ?? obj.telco ?? side?.operator_code ?? null,
+      target_phone: obj.target_phone ?? obj.phone ?? side?.target_phone ?? null,
+      bundle_id: obj.bundle_id ?? side?.bundle_id ?? null,
+      bundle_name: obj.bundle_name ?? obj.b_name ?? obj.service_kind ?? 'recharge',
+      amount_afn: (obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn) !== undefined ? Number(obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn) : null,
+      amount_iqd: (obj.amount_iqd ?? side?.amount_iqd) !== undefined ? Number(obj.amount_iqd ?? side?.amount_iqd) : null,
+      loan_amount: Number(obj.loan_amount ?? obj.loan ?? 0),
       provider_tx_id: txCode,
-      provider_balance_before: provBefore !== null && provBefore !== '' ? Number(provBefore) : null,
-      provider_balance_after: provAfter !== null && provAfter !== '' ? Number(provAfter) : null,
-      provider_status: provStatus !== null && provStatus !== undefined ? String(provStatus) : null,
-      outcome_status: outcomeStatus ? String(outcomeStatus) : null,
-      reason_message: reasonMsg ? String(reasonMsg) : null,
+      provider_balance_before: obj.provider_balance_before !== undefined && obj.provider_balance_before !== null ? Number(obj.provider_balance_before) : null,
+      provider_balance_after: (obj.provider_balance_after ?? obj.balance) !== undefined ? Number(obj.provider_balance_after ?? obj.balance) : null,
+      provider_status: String(obj.provider_status ?? (parsedSt || obj.raw_response?.status || obj.status || 'synced')),
+      outcome_status: String(parsedSt || obj.outcome_status || 'نامشخص'),
+      reason_message: rawDesc || obj.reason_message || '',
       raw_response: obj.raw_response || obj
     };
   }
 
   window.p21OpenModal = function (idx) {
     const r = (window._p21Filtered || window._p21Rows || [])[idx];
-    const modal = document.getElementById('p21DetailModal');
+    const page = document.getElementById('p21DetailPage');
     const body = document.getElementById('p21DetailBody');
-    if (!r || !modal || !body) return;
+    if (!r || !page || !body) return;
     window._p21PendingPreview = null;
 
     const rawJson = esc(JSON.stringify(r.raw_response || r, null, 2));
     body.innerHTML = `
-      <div class="k-sheet-grid">
-        <div class="k-sheet-box"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
-        <div class="k-sheet-box"><span>خریدار / حساب</span><strong>${esc(r.customer_name || 'نامشخص')} (${esc(r.account_id || '—')})</strong></div>
-        <div class="k-sheet-box"><span>مبلغ دینار (IQD)</span><strong>${fmt(r.amount_iqd)}</strong></div>
-        <div class="k-sheet-box"><span>مبلغ افغانی (AFN)</span><strong>${fmt(r.amount_afn)}</strong></div>
-        <div class="k-sheet-box"><span>شماره / اپراتور</span><strong class="ltr">${esc(r.target_phone || '—')} / ${esc(r.operator_code || '—')}</strong></div>
-        <div class="k-sheet-box"><span>موجودی شرکت</span><strong class="ltr">${fmt(r.provider_balance_after)}</strong></div>
-        <div class="k-sheet-box"><span>نوع / بسته</span><strong>${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</strong></div>
-        <div class="k-sheet-box"><span>تاریخ و ساعت میلادی</span><strong>${esc(gregorianFullDateTime(r.created_at))}</strong></div>
-      </div>
-      <div class="k-sheet-box" style="margin-bottom:8px;">
-        <span>وضعیت و علت / پیام</span>
-        <strong>${esc(r.outcome_status || '—')} — ${esc(r.reason_message || '—')}</strong>
+      <div class="k-glass-card">
+        <div class="k-sheet-grid" style="margin:0;">
+          <div class="k-sheet-box"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
+          <div class="k-sheet-box"><span>خریدار / حساب</span><strong>${esc(r.customer_name || 'نامشخص')} (${esc(r.account_id || '—')})</strong></div>
+          <div class="k-sheet-box"><span>مبلغ دینار (IQD)</span><strong style="color:#047857;">${fmt(r.amount_iqd)}</strong></div>
+          <div class="k-sheet-box"><span>مبلغ افغانی (AFN)</span><strong>${fmt(r.amount_afn)}</strong></div>
+          <div class="k-sheet-box"><span>شماره / اپراتور</span><strong class="ltr">${esc(r.target_phone || '—')} / ${esc(r.operator_code || '—')}</strong></div>
+          <div class="k-sheet-box"><span>موجودی شرکت</span><strong class="ltr">${fmt(r.provider_balance_after)}</strong></div>
+          <div class="k-sheet-box"><span>نوع / بسته</span><strong>${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</strong></div>
+          <div class="k-sheet-box"><span>تاریخ و ساعت میلادی</span><strong>${esc(gregorianFullDateTime(r.created_at))}</strong></div>
+        </div>
+        <div class="k-sheet-box" style="margin-top:8px;">
+          <span>وضعیت و علت / پیام</span>
+          <strong>${esc(r.outcome_status || '—')} — ${esc(r.reason_message || '—')}</strong>
+        </div>
       </div>
 
-      <div class="k-reconcile-box">
-        <strong style="color:#0c4a6e;">تطبیق اختیاری با جدول شرکت (با پیش‌نمایش و تایید)</strong>
-        <label for="p21SearchMatchInput">جستجوی اختیاری با شماره یا کد پیگیری (اگر خالی باشد از همین ردیف استفاده می‌شود)</label>
-        <input type="text" id="p21SearchMatchInput" value="" placeholder="مثلاً شماره موبایل یا کد پیگیری..." dir="ltr">
-        <label for="p21AccInput">آی‌دی اکانت (AccountID)</label>
-        <input type="text" id="p21AccInput" value="${esc(r.account_id || '')}" dir="ltr">
-        <label for="p21WalletInput">آی‌دی کیف پول (WalletID)</label>
-        <input type="text" id="p21WalletInput" value="${esc(r.wallet_id || (r.account_id ? 'CW-' + r.account_id : ''))}" dir="ltr">
-        <label for="p21RefundInput">مبلغ برگشتی دینار (در صورت عدم تطابق در جدول شرکت)</label>
-        <input type="text" id="p21RefundInput" value="${esc(r.amount_iqd ?? '')}" dir="ltr">
-        <div class="k-reconcile-actions">
-          <button type="button" class="btn btn-soft k-btn-sm" style="width:100%;" onclick="p21PrepareMatchPreview(${idx})">🔎 جستجو و آماده‌سازی متن</button>
-          <button type="button" id="p21ConfirmMatchBtn" class="btn btn-primary k-btn-sm" style="width:100%;" disabled onclick="p21ConfirmMatchPreview()">✅ تایید و ثبت نهایی</button>
+      <div class="k-glass-card">
+        <strong style="color:#0c4a6e; font-size:0.84rem;">تطبیق اختیاری با جدول شرکت (با پیش‌نمایش و تایید)</strong>
+        <label class="k-form-label" for="p21SearchMatchInput">جستجوی اختیاری با شماره یا کد پیگیری</label>
+        <input type="text" id="p21SearchMatchInput" class="k-form-input" placeholder="مثلاً شماره موبایل یا کد پیگیری..." dir="ltr">
+        <label class="k-form-label" for="p21AccInput">آی‌دی اکانت (AccountID)</label>
+        <input type="text" id="p21AccInput" class="k-form-input" value="${esc(r.account_id || '')}" dir="ltr">
+        <label class="k-form-label" for="p21WalletInput">آی‌دی کیف پول (WalletID)</label>
+        <input type="text" id="p21WalletInput" class="k-form-input" value="${esc(r.wallet_id || (r.account_id ? 'CW-' + r.account_id : ''))}" dir="ltr">
+        <label class="k-form-label" for="p21RefundInput">مبلغ برگشتی دینار (در صورت عدم تطابق)</label>
+        <input type="text" id="p21RefundInput" class="k-form-input" value="${esc(r.amount_iqd ?? '')}" dir="ltr">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <button type="button" class="btn btn-soft k-btn-sm" style="width:100%; padding:10px;" onclick="p21PrepareMatchPreview(${idx})">🔎 جستجو و آماده‌سازی</button>
+          <button type="button" id="p21ConfirmMatchBtn" class="btn btn-primary k-btn-sm" style="width:100%; padding:10px;" disabled onclick="p21ConfirmMatchPreview()">✅ تایید و ثبت نهایی</button>
         </div>
         <div id="p21PreviewWrap" class="k-preview-wrap">
-          <label for="p21PreviewText" style="margin-top:0;">متن آماده برای ثبت (قبل از تایید قابل ویرایش است):</label>
-          <textarea id="p21PreviewText" rows="3"></textarea>
+          <label class="k-form-label" for="p21PreviewText" style="margin-top:0;">متن آماده برای ثبت (قابل ویرایش):</label>
+          <textarea id="p21PreviewText" class="k-form-input" rows="3"></textarea>
         </div>
         <div id="p21ReconcileNote" class="k-reconcile-note"></div>
       </div>
 
-      <pre class="k-sheet-json" style="margin-top:8px;">${rawJson}</pre>
+      <div class="k-glass-card">
+        <strong style="color:#0c4a6e; font-size:0.78rem; display:block; margin-bottom:6px;">پاسخ خام (Raw JSON)</strong>
+        <pre class="k-sheet-json">${rawJson}</pre>
+      </div>
     `;
-    modal.classList.add('open');
+    page.classList.add('open');
   };
 
   window.p21CloseModal = function () {
     window._p21PendingPreview = null;
-    document.getElementById('p21DetailModal')?.classList.remove('open');
+    document.getElementById('p21DetailPage')?.classList.remove('open');
   };
 
   window.p21Render = function (rows) {
     const wrap = document.getElementById('p21GroupedBody');
     if (!wrap) return;
-
     const ordered = sortNewestFirst(rows);
     const pendingTotal = ordered.filter(isPendingStatus).length;
     const pCntEl = document.getElementById('p21PendingBadgeCount');
     if (pCntEl) pCntEl.textContent = `در حال بررسی: ${pendingTotal}`;
-
-    const modeBase = window._p21FilterMode === 'pending'
-      ? ordered.filter(isPendingStatus)
-      : ordered;
-
+    const modeBase = window._p21FilterMode === 'pending' ? ordered.filter(isPendingStatus) : ordered;
     const q = String(document.getElementById('p21SearchInput')?.value || '').trim().toLowerCase();
     const list = !q ? modeBase : modeBase.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
     window._p21Filtered = list;
-
     if (!list.length) {
       wrap.innerHTML = '<div style="padding:14px; text-align:center; color:#64748b;">هیچ رکوردی یافت نشد.</div>';
       return;
     }
-
-    const totalCount = list.length;
     const dayMap = new Map();
     list.forEach((r, idx) => {
       const dk = gregorianDayKey(r.created_at);
       if (!dayMap.has(dk)) dayMap.set(dk, []);
-      dayMap.get(dk).push({ row: r, idx, globalNum: totalCount - idx });
+      dayMap.get(dk).push({ row: r, idx, globalNum: list.length - idx });
     });
-
     let html = '';
     dayMap.forEach((items, dk) => {
       let creditCount = 0, bundleCount = 0, sumAfn = 0, sumIqd = 0;
@@ -7619,7 +7703,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         if (Number.isFinite(Number(row.amount_afn))) sumAfn += Number(row.amount_afn);
         if (Number.isFinite(Number(row.amount_iqd))) sumIqd += Number(row.amount_iqd);
       });
-
       html += `
         <div class="k-day-block">
           <div class="k-day-top">
@@ -7636,24 +7719,15 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
             <table class="k-tbl-compact">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>ساعت</th>
-                  <th>کد پیگیری</th>
-                  <th>خریدار</th>
-                  <th>دینار</th>
-                  <th>افغانی</th>
-                  <th>شماره / اپراتور</th>
-                  <th>موجودی شرکت</th>
-                  <th>وضعیت</th>
+                  <th>#</th><th>ساعت</th><th>کد پیگیری</th><th>خریدار</th>
+                  <th>دینار</th><th>افغانی</th><th>شماره / اپراتور</th><th>موجودی شرکت</th><th>وضعیت</th>
                 </tr>
               </thead>
               <tbody>
                 ${items.map(({ row, idx, globalNum }) => {
                   const isWait = isPendingStatus(row);
                   const ok = !isWait && ['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase());
-                  const badge = isWait
-                    ? '<span class="k-badge-wait">در حال بررسی</span>'
-                    : (ok ? '<span class="badge badge-ok">موفق</span>' : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`);
+                  const badge = isWait ? '<span class="k-badge-wait">در حال بررسی</span>' : (ok ? '<span class="badge badge-ok">موفق</span>' : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`);
                   return `
                     <tr class="k-row-tap" onclick="p21OpenModal(${idx})">
                       <td><b>${globalNum}</b></td>
@@ -7674,7 +7748,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         </div>
       `;
     });
-
     wrap.innerHTML = html;
   };
 
@@ -7684,39 +7757,28 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       if (st) st.innerText = 'در حال بارگذاری کامل تراکنش‌ها (بدون سقف ۱۰۰۰)...';
       const client = await getClient();
       if (!client) { if (st) st.innerText = 'اتصال Supabase برقرار نیست.'; return; }
-
       const [maps, provData] = await Promise.all([
         loadSideMaps(client),
         fetchAllRows(client, 'provider_purchase_logs', '*', 'created_at', 1000, 50000)
       ]);
-
       const baseList = provData.map((d) => normalizeRow(d, maps));
       const existingIds = new Set(baseList.map((x) => String(x.provider_tx_id || '').trim()).filter(Boolean));
-      if (maps.refMap && maps.refMap.size) {
-        const seenTx = new Set();
-        maps.refMap.forEach((tRow) => {
-          const tid = String(tRow.tx_id || '').trim();
-          if (!tid || seenTx.has(tid)) return;
-          seenTx.add(tid);
-          const desc = String(tRow.description || '');
-          const isTopup = String(tRow.operation_type || '').includes('bundle') || String(tRow.operation_type || '').includes('topup') || Boolean(tRow.bundle_id);
-          if ((isTopup || desc.includes('در حال بررسی')) && !existingIds.has(tid) && !existingIds.has(String(tRow.external_ref || '').trim())) {
-            existingIds.add(tid);
-            baseList.push(normalizeRow({
-              provider_tx_id: tRow.tx_id,
-              account_id: tRow.account_id,
-              wallet_id: tRow.wallet_id,
-              amount_iqd: tRow.amount_iqd,
-              amount_afn: tRow.amount_afn,
-              target_phone: tRow.target_phone,
-              operator_code: tRow.operator_code,
-              bundle_id: tRow.bundle_id,
-              description: tRow.description,
-              created_at: tRow.created_at
-            }, maps));
-          }
-        });
-      }
+      const seenTx = new Set();
+      maps.refMap.forEach((tRow) => {
+        const tid = String(tRow.tx_id || '').trim();
+        if (!tid || seenTx.has(tid)) return;
+        seenTx.add(tid);
+        const desc = String(tRow.description || '');
+        const isTopup = String(tRow.operation_type || '').includes('bundle') || String(tRow.operation_type || '').includes('topup') || Boolean(tRow.bundle_id);
+        if ((isTopup || desc.includes('در حال بررسی')) && !existingIds.has(tid) && !existingIds.has(String(tRow.external_ref || '').trim())) {
+          existingIds.add(tid);
+          baseList.push(normalizeRow({
+            provider_tx_id: tRow.tx_id, account_id: tRow.account_id, wallet_id: tRow.wallet_id,
+            amount_iqd: tRow.amount_iqd, amount_afn: tRow.amount_afn, target_phone: tRow.target_phone,
+            operator_code: tRow.operator_code, bundle_id: tRow.bundle_id, description: tRow.description, created_at: tRow.created_at
+          }, maps));
+        }
+      });
       const rows = sortNewestFirst(baseList);
       window._p21Rows = rows;
       p21Render(rows);
@@ -7733,22 +7795,16 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       const proxy = (document.getElementById('proxyBaseInput')?.value || localStorage.getItem('karimi_local_proxy') || '').trim();
       const apiBase = (document.getElementById('apiBaseInput')?.value || localStorage.getItem('karimi_local_api_base') || '').trim();
       const token = (document.getElementById('jwtTokenInput')?.value || localStorage.getItem('karimi_local_jwt') || '').trim();
-
       const resp = await fetch('/api/iimobile-proxy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ action: 'balance', proxy_base: proxy || undefined, api_base: apiBase || undefined })
       });
-
       const data = await resp.json();
-      const rawTxList = Array.isArray(data?.transactions)
-        ? data.transactions
-        : (Array.isArray(data?.raw?.transactions) ? data.raw.transactions : []);
-
+      const rawTxList = Array.isArray(data?.transactions) ? data.transactions : (Array.isArray(data?.raw?.transactions) ? data.raw.transactions : []);
       const client = await getClient();
       const maps = await loadSideMaps(client);
       const mappedRows = sortNewestFirst(rawTxList.map((tx) => normalizeRow(tx, maps)));
-
       let syncNote = '';
       if (client && mappedRows.length) {
         const existingRows = await fetchAllRows(client, 'provider_purchase_logs', 'provider_tx_id', 'created_at', 1000, 50000);
@@ -7761,7 +7817,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           syncNote = ' | تراکنش جدیدی برای افزودن نبود';
         }
       }
-
       window._p21Rows = mappedRows;
       p21Render(mappedRows);
       if (st) st.innerText = `موجودی شرکت: ${fmt(data?.balance ?? data?.raw?.balance)} | کل: ${mappedRows.length}${syncNote}`;
