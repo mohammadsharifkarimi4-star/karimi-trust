@@ -6025,9 +6025,67 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       initDraggableSearchDock();
     });
   </script>
-<!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۶ کامل (احراز هویت مالک با ایمیل و رمز از owner_settings + حفظ نشست + خروج)) -->
+  <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۷ کامل (مرتب‌سازی همه والت‌ها از بیشترین به کمترین + واتساپ + مشاهده و ریست رمز PinHash)) -->
 <section id="provider-21col-log-section" style="margin: 14px 0 10px; display: none;">
   <style>
+    .k-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 3px 10px rgba(18, 140, 126, 0.22);
+      white-space: nowrap;
+    }
+    .k-wa-btn:hover { filter: brightness(1.05); }
+    .k-wa-btn.disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .k-pin-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-top: 6px;
+      font-size: 0.78rem;
+    }
+    .k-wallet-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .k-wallet-section-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #0c4a6e;
+      margin: 10px 0 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(224, 242, 254, 0.7);
+      border-right: 3px solid #0284c7;
+    }
+    .k-wallet-section-title.empty-sec {
+      color: #475569;
+      background: rgba(241, 245, 249, 0.9);
+      border-right-color: #94a3b8;
+    }
     .k-auth-card {
       background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(224, 242, 254, 0.96));
       border: 1.5px solid rgba(2, 132, 199, 0.35);
@@ -6608,7 +6666,31 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           <span>موجودی فعلی حساب اصلی</span>
           <strong id="wmDetMainBal" style="color:#0369a1; font-size:0.95rem;">در حال بررسی...</strong>
         </div>
+        <div class="k-sheet-box">
+          <span>شماره واتساپ صاحب حساب</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:2px;">
+            <strong id="wmDetPhone" class="ltr" style="margin:0;">—</strong>
+            <button type="button" id="wmDetWaBtn" class="k-wa-btn" onclick="wmOpenWhatsAppForSelected()">💬 واتساپ</button>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <div class="k-glass-card">
+      <strong style="font-size:0.86rem; color:#0c4a6e;">🔐 مدیریت رمز حساب (PIN)</strong>
+      <div class="k-pin-box">
+        <div>
+          <span style="font-size:0.7rem; color:#64748b; display:block;">رمز فعلی ثبت‌شده (PinHash)</span>
+          <strong id="wmCurrentPinText" class="ltr" style="color:#0f172a; font-size:0.84rem; word-break:break-all;">••••••</strong>
+        </div>
+        <button type="button" id="wmTogglePinBtn" class="btn btn-soft k-btn-sm" onclick="wmToggleShowPin()">👁 مشاهده</button>
+      </div>
+      <label class="k-form-label" for="wmNewPinInput">ریست / تغییر رمز جدید (PIN)</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="wmNewPinInput" class="k-form-input" placeholder="مثلاً 1234" dir="ltr" style="flex:1;">
+        <button type="button" class="btn btn-primary k-btn-sm" style="padding:10px 14px; white-space:nowrap;" onclick="wmResetAccountPin()">🔄 ریست رمز</button>
+      </div>
+      <div id="wmPinNote" class="k-reconcile-note"></div>
     </div>
 
     <div class="k-glass-card">
@@ -7149,22 +7231,102 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
 
     const [wallets, accounts] = await Promise.all([
       fetchAllRows(client, 'credit_wallets', 'wallet_id,account_id,balance_iqd,updated_at', 'updated_at', 1000, 20000),
-      fetchAllRows(client, 'accounts', 'AccountID,Name,Phone', 'registered_at', 1000, 20000)
+      fetchAllRows(client, 'accounts', 'AccountID,Name,Phone,PinHash', 'registered_at', 1000, 20000)
     ]);
 
     const nameMap = new Map();
+    const accMap = new Map();
     accounts.forEach((a) => {
       const id = String(a.AccountID || '').trim();
-      if (id) nameMap.set(id, String(a.Name || id).trim());
+      if (id) {
+        nameMap.set(id, String(a.Name || id).trim());
+        accMap.set(id, a);
+      }
     });
     window._wmNameMap = nameMap;
-    window._wmWallets = wallets.map((w) => ({
-      ...w,
-      customer_name: nameMap.get(String(w.account_id || '').trim()) || w.account_id || 'نامشخص'
-    }));
-    if (cntEl) cntEl.textContent = `تعداد کل کیف پول‌ها: ${window._wmWallets.length}`;
+    window._wmAccMap = accMap;
+
+    const mapped = wallets.map((w) => {
+      const accId = String(w.account_id || '').trim();
+      const acc = accMap.get(accId) || {};
+      return {
+        ...w,
+        balance_iqd: Number.isFinite(toNum(w.balance_iqd)) ? toNum(w.balance_iqd) : 0,
+        customer_name: nameMap.get(accId) || accId || 'نامشخص',
+        phone: String(acc.Phone || '').trim(),
+        pin_hash: acc.PinHash !== undefined && acc.PinHash !== null ? String(acc.PinHash) : ''
+      };
+    });
+
+    // مرتب‌سازی: ابتدا موجودی مثبت (از بیشترین به کمترین)، سپس خالی/صفر/منفی
+    mapped.sort((a, b) => {
+      const aPos = a.balance_iqd > 0 ? 1 : 0;
+      const bPos = b.balance_iqd > 0 ? 1 : 0;
+      if (aPos !== bPos) return bPos - aPos;
+      if (b.balance_iqd !== a.balance_iqd) return b.balance_iqd - a.balance_iqd;
+      return String(a.customer_name || '').localeCompare(String(b.customer_name || ''), 'fa');
+    });
+
+    window._wmWallets = mapped;
+    const posCount = mapped.filter((x) => x.balance_iqd > 0).length;
+    if (cntEl) cntEl.textContent = `کل کیف پول‌ها: ${mapped.length} | دارای موجودی مثبت: ${posCount} | خالی/صفر: ${mapped.length - posCount}`;
     wmRenderWalletList();
   };
+
+  function normalizeWhatsAppPhone(raw) {
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+    let s = String(raw || '').trim();
+    for (let i = 0; i < 10; i++) {
+      s = s.replaceAll(fa[i], String(i)).replaceAll(ar[i], String(i));
+    }
+    let d = s.replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.length === 11 && d.startsWith('07')) d = '964' + d.slice(1);
+    else if (d.length === 10 && d.startsWith('7')) d = '964' + d;
+    return d;
+  }
+
+  window.wmOpenWhatsApp = function (ev, walletId) {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    const w = (window._wmWallets || []).find((x) => x.wallet_id === walletId);
+    if (!w) return;
+    const waNum = normalizeWhatsAppPhone(w.phone);
+    if (!waNum) {
+      alert('برای این حساب شماره واتساپ ثبت نشده است.');
+      return;
+    }
+    const msg = `سلام ${w.customer_name || ''}،
+موجودی فعلی کیف پول کردیت شما (${w.wallet_id}): ${fmt(w.balance_iqd)} دینار`;
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  };
+
+  window.wmOpenWhatsAppForSelected = function () {
+    const w = window._wmSelected;
+    if (!w) return;
+    wmOpenWhatsApp(null, w.wallet_id);
+  };
+
+  function renderWalletCardHtml(w) {
+    const hasPhone = Boolean(normalizeWhatsAppPhone(w.phone));
+    const balColor = w.balance_iqd > 0 ? '#047857' : (w.balance_iqd < 0 ? '#b91c1c' : '#64748b');
+    return `
+      <div class="k-wallet-item" onclick="wmSelectWallet('${esc(w.wallet_id)}')">
+        <div style="min-width:0; flex:1;">
+          <strong>${esc(w.customer_name)}</strong>
+          <small class="ltr">${esc(w.wallet_id)} · ${esc(w.account_id)}</small>
+          ${w.phone ? `<small class="ltr" style="color:#0f766e;">📱 ${esc(w.phone)}</small>` : ''}
+        </div>
+        <div class="k-wallet-actions">
+          <span class="k-day-stat-chip" style="color:${balColor}; font-size:0.78rem;">${fmt(w.balance_iqd)} دینار</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="k-wa-btn ${hasPhone ? '' : 'disabled'}" ${hasPhone ? '' : 'disabled'} onclick="wmOpenWhatsApp(event, '${esc(w.wallet_id)}')" title="ارسال پیام در واتساپ">💬 واتساپ</button>
+            <small style="color:#0284c7; margin:0; white-space:nowrap;">باز کردن ›</small>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   window.wmRenderWalletList = function () {
     const listEl = document.getElementById('wmWalletList');
@@ -7172,24 +7334,26 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const q = String(document.getElementById('wmSearchInput')?.value || '').trim().toLowerCase();
     const items = (window._wmWallets || []).filter((w) => {
       if (!q) return true;
-      return `${w.wallet_id} ${w.account_id} ${w.customer_name}`.toLowerCase().includes(q);
+      return `${w.wallet_id} ${w.account_id} ${w.customer_name} ${w.phone || ''}`.toLowerCase().includes(q);
     });
     if (!items.length) {
       listEl.innerHTML = '<div style="padding:16px; color:#64748b; text-align:center; font-weight:700;">کیف پولی پیدا نشد.</div>';
       return;
     }
-    listEl.innerHTML = items.slice(0, 120).map((w) => `
-      <div class="k-wallet-item" onclick="wmSelectWallet('${esc(w.wallet_id)}')">
-        <div>
-          <strong>${esc(w.customer_name)}</strong>
-          <small class="ltr">${esc(w.wallet_id)} · ${esc(w.account_id)}</small>
-        </div>
-        <div style="text-align:left;">
-          <span class="k-day-stat-chip" style="color:#047857; font-size:0.78rem;">${fmt(w.balance_iqd)} دینار</span>
-          <small style="color:#0284c7; margin-top:3px;">باز کردن ›</small>
-        </div>
-      </div>
-    `).join('');
+
+    const positiveItems = items.filter((w) => w.balance_iqd > 0);
+    const emptyItems = items.filter((w) => w.balance_iqd <= 0);
+
+    let html = '';
+    if (positiveItems.length) {
+      html += `<div class="k-wallet-section-title">💰 کیف پول‌های دارای موجودی مثبت (${positiveItems.length}) — از بیشترین به کمترین</div>`;
+      html += positiveItems.map(renderWalletCardHtml).join('');
+    }
+    if (emptyItems.length) {
+      html += `<div class="k-wallet-section-title empty-sec">📭 کیف پول‌های خالی / صفر (${emptyItems.length})</div>`;
+      html += emptyItems.map(renderWalletCardHtml).join('');
+    }
+    listEl.innerHTML = html;
   };
 
   window.wmSelectWallet = async function (walletId) {
@@ -7203,6 +7367,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('wmAmountInput').value = '';
     document.getElementById('wmNoteInput').value = '';
     document.getElementById('wmOpNote').className = 'k-reconcile-note';
+    const newPinEl = document.getElementById('wmNewPinInput');
+    if (newPinEl) newPinEl.value = '';
+    const pinNoteEl = document.getElementById('wmPinNote');
+    if (pinNoteEl) pinNoteEl.className = 'k-reconcile-note';
+    window._wmPinVisible = false;
     wmUpdateHint();
     await wmRefreshSelectedWallet();
   };
@@ -7215,22 +7384,93 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('wmDetIds').textContent = `${w.wallet_id} · ${w.account_id}`;
     document.getElementById('wmDetWalletBal').textContent = `${fmt(w.balance_iqd)} دینار`;
     document.getElementById('wmDetMainBal').textContent = 'در حال بررسی...';
+    const phoneEl = document.getElementById('wmDetPhone');
+    const waBtn = document.getElementById('wmDetWaBtn');
+    const curPinEl = document.getElementById('wmCurrentPinText');
+    const togBtn = document.getElementById('wmTogglePinBtn');
+    if (phoneEl) phoneEl.textContent = w.phone || 'ثبت نشده';
+    if (waBtn) {
+      const okPhone = Boolean(normalizeWhatsAppPhone(w.phone));
+      waBtn.disabled = !okPhone;
+      waBtn.classList.toggle('disabled', !okPhone);
+    }
+    if (curPinEl) curPinEl.textContent = window._wmPinVisible ? (w.pin_hash || 'خالی / ثبت نشده') : '••••••';
+    if (togBtn) togBtn.textContent = window._wmPinVisible ? '🙈 مخفی' : '👁 مشاهده';
 
     const client = await getClient();
     if (!client) return;
 
-    const [freshWRes, mainBal] = await Promise.all([
+    const [freshWRes, mainBal, freshAccRes] = await Promise.all([
       client.from('credit_wallets').select('balance_iqd').eq('wallet_id', w.wallet_id).maybeSingle(),
-      fetchMainAccountBalance(client, w.account_id)
+      fetchMainAccountBalance(client, w.account_id),
+      client.from('accounts').select('Phone,PinHash').eq('AccountID', w.account_id).maybeSingle()
     ]);
 
     if (freshWRes?.data) {
       w.balance_iqd = Number(freshWRes.data.balance_iqd ?? w.balance_iqd);
       document.getElementById('wmDetWalletBal').textContent = `${fmt(w.balance_iqd)} دینار`;
     }
+    if (freshAccRes?.data) {
+      w.phone = String(freshAccRes.data.Phone || '').trim();
+      w.pin_hash = freshAccRes.data.PinHash !== undefined && freshAccRes.data.PinHash !== null ? String(freshAccRes.data.PinHash) : '';
+      if (phoneEl) phoneEl.textContent = w.phone || 'ثبت نشده';
+      if (waBtn) {
+        const okPhone = Boolean(normalizeWhatsAppPhone(w.phone));
+        waBtn.disabled = !okPhone;
+        waBtn.classList.toggle('disabled', !okPhone);
+      }
+      if (curPinEl) curPinEl.textContent = window._wmPinVisible ? (w.pin_hash || 'خالی / ثبت نشده') : '••••••';
+    }
     document.getElementById('wmDetMainBal').textContent = mainBal === null ? '— (ناموجود)' : `${fmt(mainBal)} دینار`;
     w._mainBal = mainBal;
     await wmLoadWalletTx(w.wallet_id);
+  };
+
+
+  window._wmPinVisible = false;
+  window.wmToggleShowPin = function () {
+    const w = window._wmSelected;
+    if (!w) return;
+    window._wmPinVisible = !window._wmPinVisible;
+    const curPinEl = document.getElementById('wmCurrentPinText');
+    const togBtn = document.getElementById('wmTogglePinBtn');
+    if (curPinEl) curPinEl.textContent = window._wmPinVisible ? (w.pin_hash || 'خالی / ثبت نشده') : '••••••';
+    if (togBtn) togBtn.textContent = window._wmPinVisible ? '🙈 مخفی' : '👁 مشاهده';
+  };
+
+  window.wmResetAccountPin = async function () {
+    const w = window._wmSelected;
+    const inputEl = document.getElementById('wmNewPinInput');
+    const noteEl = document.getElementById('wmPinNote');
+    if (!w) return;
+    const newPin = String(inputEl?.value || '').trim();
+    if (!newPin) {
+      if (noteEl) { noteEl.className = 'k-reconcile-note show err'; noteEl.textContent = 'لطفاً رمز (PIN) جدید را وارد کنید.'; }
+      return;
+    }
+    const client = await getClient();
+    if (!client) {
+      if (noteEl) { noteEl.className = 'k-reconcile-note show err'; noteEl.textContent = 'اتصال به دیتابیس برقرار نیست.'; }
+      return;
+    }
+    const { error } = await client
+      .from('accounts')
+      .update({ PinHash: newPin })
+      .eq('AccountID', w.account_id);
+    if (error) {
+      if (noteEl) { noteEl.className = 'k-reconcile-note show err'; noteEl.textContent = 'خطا در ریست رمز: ' + error.message; }
+      return;
+    }
+    w.pin_hash = newPin;
+    const listItem = (window._wmWallets || []).find((x) => x.wallet_id === w.wallet_id);
+    if (listItem) listItem.pin_hash = newPin;
+    window._wmPinVisible = true;
+    const curPinEl = document.getElementById('wmCurrentPinText');
+    const togBtn = document.getElementById('wmTogglePinBtn');
+    if (curPinEl) curPinEl.textContent = newPin;
+    if (togBtn) togBtn.textContent = '🙈 مخفی';
+    if (inputEl) inputEl.value = '';
+    if (noteEl) { noteEl.className = 'k-reconcile-note show ok'; noteEl.textContent = `رمز حساب ${w.customer_name} با موفقیت به «${newPin}» تغییر کرد.`; }
   };
 
   async function wmLoadWalletTx(walletId) {
