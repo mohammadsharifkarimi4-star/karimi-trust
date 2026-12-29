@@ -999,7 +999,7 @@
           <div class="quick-action-icon" style="color:#dc2626; border-color:rgba(239,68,68,0.35);">⬆️</div>
           <span class="quick-action-label">ثبت بدهکار</span>
         </div>
-        <div class="quick-action-item" onclick="switchView('viewRegisterAndLedger'); toggleLedgerTableVisibility(true);">
+        <div class="quick-action-item" onclick="switchView('viewOverview'); toggleHomeLedgerVisibility(true); document.getElementById('homeFullLedgerCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });">
           <div class="quick-action-icon" style="color:#0284c7; border-color:rgba(2,132,199,0.35);">📜</div>
           <span class="quick-action-label">دفتر کامل</span>
         </div>
@@ -1236,7 +1236,7 @@
         </div>
         </div>
       </div>
-</section>
+    </section>
 
     <!-- ========================================== -->
     <!-- صفحه ۳: منوی مدیریت و حساب کاربری (الهام گرفته از اسکرین‌شات دوم) -->
@@ -1342,7 +1342,7 @@
       <div class="glass-card">
         <div class="section-header-row" style="border-bottom:1.5px solid #f1f5f9; padding-bottom:10px;">
           <div class="section-title">🔍 جزئیات کامل تراکنش</div>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="switchView('viewOverview')">↩️ بازگشت به صفحه اصلی</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="switchView('viewRegisterAndLedger')">↩️ بازگشت به دفتر</button>
         </div>
         <div id="txDetailCard" style="margin-top: 10px;"></div>
         <div style="margin-top: 14px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -1797,9 +1797,12 @@
         window.location.href = "admin.html";
       }
 
+      let exitConfirmedByBack = false;
       window.history.replaceState({ view: 'viewOverview', guard: true }, '');
       window.history.pushState({ view: 'viewOverview', guard: false }, '');
       window.onpopstate = function(event) {
+        if (exitConfirmedByBack) return;
+
         if (isFormDirty) {
           if (!confirm("تراکنش در حال پر شدن است و ذخیره نشده است. آیا می‌خواهید خارج شوید؟")) {
             window.history.pushState({ view: 'viewRegisterAndLedger', guard: false }, '');
@@ -1827,9 +1830,14 @@
           return;
         }
 
-        // در صفحه اصلی هرگز از برنامه خارج نشو؛ یک لایه نگهبان در تاریخچه نگه دار
-        switchView('viewOverview', false);
-        window.history.pushState({ view: 'viewOverview', guard: false }, '');
+        // در صفحه اصلی: اجازه خروج فقط با تایید کاربر
+        if (confirm("آیا می‌خواهید از برنامه خارج شوید؟")) {
+          exitConfirmedByBack = true;
+          window.history.back();
+        } else {
+          switchView('viewOverview', false);
+          window.history.pushState({ view: 'viewOverview', guard: false }, '');
+        }
       };
     };
 
@@ -2007,7 +2015,7 @@
       if (viewId === 'viewOverview') {
         document.getElementById('navBtnHome').classList.add('active');
       } else if (viewId === 'viewRegisterAndLedger' || viewId === 'viewTransactionDetail') {
-        document.getElementById('navBtnRegister').classList.add('active');
+        document.getElementById('navBtnRegister')?.classList.add('active');
       } else if (viewId === 'viewAccountMenu') {
         document.getElementById('navBtnAccount').classList.add('active');
       }
@@ -2044,23 +2052,20 @@
       playBeep('click');
       const bodyEl = document.getElementById("ledgerCollapsibleBody");
       const btnEl = document.getElementById("toggleLedgerTableBtn");
+      if (!bodyEl) return;
+
       if (typeof forceOpen === 'boolean') {
         isLedgerTableOpen = forceOpen;
       } else {
         isLedgerTableOpen = !isLedgerTableOpen;
       }
-      if (bodyEl) {
-        if (isLedgerTableOpen) bodyEl.classList.add("is-open");
-        else bodyEl.classList.remove("is-open");
-      }
-      if (btnEl) {
-        btnEl.innerHTML = isLedgerTableOpen ? "🔼 بستن جدول تراکنش‌ها" : "📂 باز کردن جدول تراکنش‌ها";
-      }
+
       if (isLedgerTableOpen) {
-        switchView('viewOverview');
-        toggleHomeLedgerVisibility(true);
-        const homeCard = document.getElementById("homeFullLedgerCard");
-        if (homeCard) homeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        bodyEl.classList.add("is-open");
+        if (btnEl) btnEl.innerHTML = "🔼 بستن جدول تراکنش‌ها";
+      } else {
+        bodyEl.classList.remove("is-open");
+        if (btnEl) btnEl.innerHTML = "📂 باز کردن جدول تراکنش‌ها";
       }
     }
 
@@ -2091,7 +2096,7 @@
       const targetEl = document.getElementById(viewId);
       if (targetEl) targetEl.classList.add('active');
       if (viewId === 'viewRegisterAndLedger') {
-        if (!isLedgerTableOpen) {
+        if (true) {
           const bodyEl = document.getElementById("ledgerCollapsibleBody");
           const btnEl = document.getElementById("toggleLedgerTableBtn");
           if (bodyEl) bodyEl.classList.remove("is-open");
@@ -2111,13 +2116,14 @@
       }
     }
 
+    let returnViewAfterSave = 'viewOverview';
     function openAddTransactionWithPreset(directionPreset) {
+      returnViewAfterSave = (currentViewId && currentViewId !== 'viewRegisterAndLedger') ? currentViewId : 'viewOverview';
       resetTransactionFormClean(false);
+      setDirection(directionPreset);
       isFormDirty = false;
       isTxFormOpen = true;
       switchView('viewRegisterAndLedger');
-      setDirection(directionPreset);
-      isFormDirty = false;
       const bodyEl = document.getElementById("txFormCollapsibleBody");
       const btnEl = document.getElementById("toggleTxFormBtn");
       if (bodyEl) bodyEl.classList.add("is-open");
@@ -2285,7 +2291,7 @@
       document.getElementById("filterDateTo").value = "";
       if (document.getElementById("filterDateFromTx")) document.getElementById("filterDateFromTx").value = "";
       if (document.getElementById("filterDateToTx")) document.getElementById("filterDateToTx").value = "";
-      if (document.getElementById("txSearchInput")) document.getElementById("txSearchInput").value = ""; if (document.getElementById("homeTxSearchInput")) document.getElementById("homeTxSearchInput").value = "";
+      document.getElementById("txSearchInput").value = "";
       if (document.getElementById("filterTxDirection")) document.getElementById("filterTxDirection").value = "all";
       if (document.getElementById("filterTxCurrency")) document.getElementById("filterTxCurrency").value = "all";
       if (document.getElementById("filterTxOpType")) document.getElementById("filterTxOpType").value = "all";
@@ -2296,7 +2302,7 @@
     function getFilteredTxs() {
       let dateFrom = document.getElementById("filterDateFrom").value;
       let dateTo = document.getElementById("filterDateTo").value;
-      let txSearchEl = document.getElementById("txSearchInput"); let query = toEnglishDigits(((txSearchEl ? txSearchEl.value : document.getElementById("homeTxSearchInput")?.value) || "").trim().toLowerCase());
+      let query = toEnglishDigits((document.getElementById("txSearchInput").value || "").trim().toLowerCase());
       let dirFilter = document.getElementById("filterTxDirection") ? document.getElementById("filterTxDirection").value : "all";
       let currFilter = document.getElementById("filterTxCurrency") ? document.getElementById("filterTxCurrency").value : "all";
       let opFilter = document.getElementById("filterTxOpType") ? document.getElementById("filterTxOpType").value : "all";
@@ -2446,7 +2452,8 @@
 
     function renderBrokerTxList(filteredTxs) {
       const container = document.getElementById("brokerTxList");
-      const txBadgeEl = document.getElementById("txCountBadge"); if (txBadgeEl) txBadgeEl.innerText = `${toEnglishDigits(filteredTxs.length)} تراکنش`;
+      const txBadgeEl = document.getElementById("txCountBadge");
+      if (txBadgeEl) txBadgeEl.innerText = `${toEnglishDigits(filteredTxs.length)} تراکنش`;
       container.innerHTML = "";
 
       if (filteredTxs.length === 0) {
@@ -2856,15 +2863,13 @@ ${verticalReport}`;
       }
 
       resetTransactionFormClean(false);
-      isTxFormOpen = false;
-      const bodyEl = document.getElementById("txFormCollapsibleBody");
-      const btnEl = document.getElementById("toggleTxFormBtn");
-      if (bodyEl) bodyEl.classList.remove("is-open");
-      if (btnEl) btnEl.innerHTML = "➕ ایجاد تراکنش";
-      switchView('viewOverview');
+      toggleTransactionFormVisibility(false);
       playBeep('success');
       showSync(false);
-      alert("✅ معامله با موفقیت ثبت/ویرایش شد و در صفحه اصلی به‌روزرسانی گردید!");
+      alert("✅ معامله با موفقیت ثبت/ویرایش شد و در صفحه اصلی درج گردید!");
+      const destView = returnViewAfterSave || 'viewOverview';
+      returnViewAfterSave = 'viewOverview';
+      switchView(destView, true);
     }
 
     function selectBrokerTx(txId) {
@@ -2946,7 +2951,7 @@ ${verticalReport}`;
       }
 
       playBeep('success');
-      switchView('viewOverview');
+      switchView('viewRegisterAndLedger');
       showSync(false);
       alert("✅ معامله حذف شد.");
     }
