@@ -534,28 +534,36 @@
     .tx-table-wrapper {
       width: 100%;
       overflow-x: auto;
+      overflow-y: auto;
+      max-height: 68vh;
       border-radius: 0 0 12px 12px;
       border: 1.5px solid #cbd5e1;
       border-top: none;
       background: #ffffff;
       margin-bottom: 14px;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      -webkit-overflow-scrolling: touch;
     }
     .tx-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.81rem;
       text-align: right;
       min-width: 640px;
     }
     .tx-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
       background: #f1f5f9;
       color: #1e293b;
       font-weight: 900;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-bottom: 1.5px solid #cbd5e1;
       white-space: nowrap;
       font-size: 0.76rem;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
     }
     .tx-table tbody tr {
       border-bottom: 1px solid #e2e8f0;
@@ -573,19 +581,28 @@
       font-weight: 600;
     }
     .tx-desc-cell {
-      max-width: 220px;
+      max-width: 250px;
+      color: #334155;
+      line-height: 1.22;
+    }
+    .tx-desc-line {
+      display: block;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #334155;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #0f172a;
     }
     .tx-addr-sub {
       display: block;
-      font-size: 0.71rem;
+      font-size: 0.70rem;
       color: #0284c7;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 1px;
+      line-height: 1.15;
     }
     .tx-badge-dir {
       display: inline-block;
@@ -867,9 +884,13 @@
         text-overflow: ellipsis !important;
       }
       .tx-addr-sub {
-        display: inline !important;
-        margin-right: 6px;
-        font-size: 0.68rem !important;
+        display: block !important;
+        margin-right: 0;
+        font-size: 0.67rem !important;
+        line-height: 1.12 !important;
+      }
+      .tx-table-wrapper {
+        max-height: 64vh !important;
       }
       .day-group-header {
         padding: 5px 8px !important;
@@ -1854,20 +1875,39 @@
         window.location.href = "admin.html";
       }
 
-      window.history.replaceState({ view: 'viewOverview' }, '');
+      window.history.replaceState({ view: 'viewOverview', guard: true }, '');
+      window.history.pushState({ view: 'viewOverview', guard: false }, '');
       window.onpopstate = function(event) {
         if (isFormDirty) {
           if (!confirm("تراکنش در حال پر شدن است و ذخیره نشده است. آیا می‌خواهید خارج شوید؟")) {
-            window.history.pushState({ view: 'viewRegisterAndLedger' }, '');
+            window.history.pushState({ view: 'viewRegisterAndLedger', guard: false }, '');
             return;
           }
         }
         isFormDirty = false;
-        if (event.state && event.state.view) {
-          switchView(event.state.view, false);
-        } else {
-          switchView('viewOverview', false);
+
+        // اگر مدالی باز است، همان مدال را ببند و از برنامه خارج نشو
+        const openModal = Array.from(document.querySelectorAll('.modal-backdrop')).find(m => {
+          const d = window.getComputedStyle(m).display;
+          return d && d !== 'none';
+        });
+        if (openModal) {
+          openModal.style.display = 'none';
+          window.history.pushState({ view: currentViewId || 'viewOverview', guard: false }, '');
+          return;
         }
+
+        // اگر در صفحه فرعی هستیم، به صفحه قبل برگرد
+        if (currentViewId && currentViewId !== 'viewOverview') {
+          const targetView = (previousViewId && previousViewId !== currentViewId) ? previousViewId : 'viewOverview';
+          switchView(targetView, false);
+          window.history.pushState({ view: targetView, guard: false }, '');
+          return;
+        }
+
+        // در صفحه اصلی هرگز از برنامه خارج نشو؛ یک لایه نگهبان در تاریخچه نگه دار
+        switchView('viewOverview', false);
+        window.history.pushState({ view: 'viewOverview', guard: false }, '');
       };
     };
 
@@ -2534,8 +2574,8 @@
                 ${rateSub}
               </td>
               <td class="tx-desc-cell" title="${descTitle.replace(/"/g, '&quot;')}">
-                <span>${tx.description || '-'}</span>
-                ${tx.address_dashboard ? `<span class="tx-addr-sub">📍 ${tx.address_dashboard}</span>` : ''}
+                <span class="tx-desc-line">${tx.description || '-'}</span>
+                <span class="tx-addr-sub">📍 ${tx.address_dashboard || '-'}</span>
               </td>
             </tr>
           `;
