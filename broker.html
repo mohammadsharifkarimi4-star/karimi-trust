@@ -911,15 +911,6 @@
         </div>
       </div>
 
-      <!-- خلاصه آخرین تراکنش‌ها در صفحه اصلی -->
-      <div class="glass-card">
-        <div class="section-header-row">
-          <div class="section-title">🕒 آخرین تراکنش‌های ثبت‌شده</div>
-          <button type="button" class="btn btn-xs" onclick="openHomeFullLedger()">همه تراکنش‌ها در همین صفحه ↓</button>
-        </div>
-        <div id="recentOverviewTxList"></div>
-      </div>
-
       <!-- دفتر کامل تراکنش‌ها و فیلتر پیشرفته مستقیماً در صفحه اصلی -->
       <div class="glass-card" id="homeFullLedgerCard">
         <div class="section-header-row" style="margin-bottom:0;">
@@ -928,12 +919,12 @@
             <span id="homeTxCountBadge" style="font-size:0.74rem; color:#059669; font-weight:900; background:#d1fae5; padding:2px 9px; border-radius:20px;"></span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-xs ledger-toggle-trigger-btn" id="toggleHomeLedgerBtn" onclick="toggleHomeLedgerVisibility()">📂 باز کردن همه تراکنش‌ها</button>
+            <button type="button" class="btn btn-xs ledger-toggle-trigger-btn" id="toggleHomeLedgerBtn" onclick="toggleHomeLedgerVisibility()">🔼 بستن همه تراکنش‌ها</button>
             <button type="button" class="btn btn-info btn-xs" onclick="toggleHomeAdvFilters()">🎛️ فیلتر پیشرفته</button>
             <button type="button" class="btn btn-danger btn-xs" style="background:#e11d48;" onclick="handleBrokerPdfClick()">📄 PDF</button>
           </div>
         </div>
-        <div id="homeLedgerBody" class="ledger-collapsible-body">
+        <div id="homeLedgerBody" class="ledger-collapsible-body is-open">
           <div class="form-group" style="margin-bottom:8px; position:relative;">
             <input type="text" id="homeTxSearchInput" placeholder="🔍 جستجو در همه تراکنش‌ها (مبلغ، شرح، کد، آدرس، تاریخ)..." oninput="syncTxSearchFrom('home', this.value)">
           </div>
@@ -1510,7 +1501,7 @@
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
         <button type="button" class="btn btn-sm" style="flex:1;" onclick="openAccountTxFormModal(null)">➕ ثبت تراکنش جدید</button>
-        <button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="sendAccountSummaryWhatsApp()">💬 ارسال مانده در واتساپ</button>
+        <a href="https://wa.me/" target="_blank" rel="noopener" class="btn btn-info btn-sm" style="flex:1;">💬 ارسال پیام</a>
       </div>
 
       <div id="accTransactionsList" style="max-height:360px; overflow-y:auto;"></div>
@@ -1519,42 +1510,42 @@
 
   <!-- مدال ماشین‌حساب شبیه سامسونگ (راست‌به‌چپ) -->
   <div id="samsungCalcModal" class="modal-backdrop" style="z-index:9995;">
-    <div class="modal-box" style="max-width:360px; background:#f8fafc; border-radius:26px; padding:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-weight:900; font-size:0.95rem; color:#0f172a;">🧮 ماشین‌حساب</span>
+    <div class="modal-box" style="max-width:370px; background:#f8fafc; border-radius:28px; padding:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:900; font-size:0.96rem; color:#0f172a;">🧮 ماشین‌حساب</span>
         <button type="button" class="btn btn-danger btn-xs" onclick="closeSamsungCalcModal()">✕ بستن</button>
       </div>
-      <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:12px; margin-bottom:10px; text-align:left;" dir="ltr">
-        <div id="samsungCalcExpr" style="font-size:0.82rem; color:#64748b; min-height:20px; font-weight:700;"></div>
-        <div id="samsungCalcDisplay" style="font-size:1.75rem; font-weight:900; color:#0f172a; word-break:break-all;">0</div>
+      <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:18px; padding:14px; margin-bottom:14px; text-align:right;" dir="rtl">
+        <div id="samsungCalcExpr" style="font-size:0.86rem; color:#64748b; min-height:20px; font-weight:700;" dir="ltr">0</div>
+        <div id="samsungCalcDisplay" style="font-size:1.95rem; font-weight:900; color:#0f172a; word-break:break-all; border-right:3px solid #10b981; padding-right:8px; margin-top:4px;" dir="ltr">0</div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:7px; direction:rtl;">
-        <button type="button" class="btn-opt" style="background:#fee2e2; color:#dc2626;" onclick="calcPress('C')">C</button>
-        <button type="button" class="btn-opt" onclick="calcPress('(')">(</button>
-        <button type="button" class="btn-opt" onclick="calcPress(')')">)</button>
-        <button type="button" class="btn-opt" style="background:#e0f2fe; color:#0284c7;" onclick="calcPress('÷')">÷</button>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; direction:rtl;">
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#ef4444; font-size:1.2rem; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('C')">C</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#ef4444; font-size:1.15rem; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('⌫')">⌫</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.2rem; font-weight:800; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('%')">%</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#e2e8f0; color:#0f172a; font-size:1.35rem; font-weight:900;" onclick="calcPress('÷')">÷</button>
 
-        <button type="button" class="btn-opt" onclick="calcPress('7')">7</button>
-        <button type="button" class="btn-opt" onclick="calcPress('8')">8</button>
-        <button type="button" class="btn-opt" onclick="calcPress('9')">9</button>
-        <button type="button" class="btn-opt" style="background:#e0f2fe; color:#0284c7;" onclick="calcPress('×')">×</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('7')">7</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('8')">8</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('9')">9</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#e2e8f0; color:#0f172a; font-size:1.25rem; font-weight:900;" onclick="calcPress('×')">×</button>
 
-        <button type="button" class="btn-opt" onclick="calcPress('4')">4</button>
-        <button type="button" class="btn-opt" onclick="calcPress('5')">5</button>
-        <button type="button" class="btn-opt" onclick="calcPress('6')">6</button>
-        <button type="button" class="btn-opt" style="background:#e0f2fe; color:#0284c7;" onclick="calcPress('-')">-</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('4')">4</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('5')">5</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('6')">6</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#e2e8f0; color:#0f172a; font-size:1.35rem; font-weight:900;" onclick="calcPress('-')">-</button>
 
-        <button type="button" class="btn-opt" onclick="calcPress('1')">1</button>
-        <button type="button" class="btn-opt" onclick="calcPress('2')">2</button>
-        <button type="button" class="btn-opt" onclick="calcPress('3')">3</button>
-        <button type="button" class="btn-opt" style="background:#e0f2fe; color:#0284c7;" onclick="calcPress('+')">+</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('1')">1</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('2')">2</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('3')">3</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#e2e8f0; color:#0f172a; font-size:1.35rem; font-weight:900;" onclick="calcPress('+')">+</button>
 
-        <button type="button" class="btn-opt" onclick="calcPress('⌫')">⌫</button>
-        <button type="button" class="btn-opt" onclick="calcPress('0')">0</button>
-        <button type="button" class="btn-opt" onclick="calcPress('.')">.</button>
-        <button type="button" class="btn-opt active-creditor" onclick="calcPress('=')">=</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.15rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('()')">()</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('0')">0</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#0f172a; font-size:1.35rem; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('.')">,</button>
+        <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#10b981; border-color:#059669; color:#ffffff; font-size:1.45rem; font-weight:900; box-shadow:0 6px 16px rgba(16,185,129,0.35);" onclick="calcPress('=')">=</button>
       </div>
-      <button type="button" class="btn" style="margin-top:10px;" onclick="applySamsungCalcResult()">✅ انتقال مبلغ به فرم</button>
+      <button type="button" class="btn" style="margin-top:12px;" onclick="applySamsungCalcResult()">✅ انتقال مبلغ به فرم</button>
     </div>
   </div>
 
@@ -2455,11 +2446,6 @@
                 <span>${tx.description || '-'}</span>
                 ${tx.address_dashboard ? `<span class="tx-addr-sub">📍 ${tx.address_dashboard}</span>` : ''}
               </td>
-              <td style="white-space:nowrap; text-align:left;" onclick="event.stopPropagation()">
-                <button type="button" class="btn btn-info btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="copyBrokerTxDesc('${tx.broker_tx_id}')" title="کپی شرح و آدرس">📋</button>
-                <button type="button" class="btn btn-warning btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickEditBrokerTx('${tx.broker_tx_id}')" title="ویرایش">✏️</button>
-                <button type="button" class="btn btn-danger btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickDeleteBrokerTx('${tx.broker_tx_id}')" title="حذف">🗑️</button>
-              </td>
             </tr>
           `;
         });
@@ -2502,7 +2488,7 @@
                   <th>جهت</th>
                   <th>مبلغ نهایی</th>
                   <th>شرح و مقصد</th>
-                  <th style="text-align:left;">عملیات</th>
+                  
                 </tr>
               </thead>
               <tbody>
@@ -3830,7 +3816,7 @@ ${verticalReport}`;
 
 
     // === افزوده‌های هماهنگ با ویدیو و جدول‌های Supabase ===
-    let isHomeLedgerOpen = false;
+    let isHomeLedgerOpen = true;
     let calcTargetInputId = null;
     let calcExprStr = "";
 
@@ -3944,6 +3930,10 @@ ${verticalReport}`;
             if (isFinite(res)) calcExprStr = String(Number(res.toFixed(4)));
           } catch (e) {}
         }
+      } else if (ch === '()') {
+        const openCount = (calcExprStr.match(/\(/g) || []).length;
+        const closeCount = (calcExprStr.match(/\)/g) || []).length;
+        calcExprStr += (openCount > closeCount) ? ')' : '(';
       } else {
         calcExprStr += ch;
       }
