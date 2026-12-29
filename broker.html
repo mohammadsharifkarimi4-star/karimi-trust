@@ -1,1 +1,3953 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>مدیریت صرافی و کارگزاران - امانتداری کریمی</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #eef7f3;
+      --bg-gradient: linear-gradient(180deg, #e4f3ec 0%, #f3f8f6 45%, #f1f5f9 100%);
+      --surface-glass: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --primary-emerald: #10b981;
+      --primary-emerald-dark: #059669;
+      --primary-emerald-soft: #d1fae5;
+      --primary-emerald-tint: #ecfdf5;
+      --danger-red: #ef4444;
+      --danger-red-dark: #dc2626;
+      --danger-red-soft: #fee2e2;
+      --info-sky: #0284c7;
+      --info-sky-soft: #e0f2fe;
+      --warning-amber: #f59e0b;
+      --whatsapp-green: #25d366;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: rgba(203, 213, 225, 0.8);
+      --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-emboss: 0 12px 30px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', system-ui, sans-serif !important;
+      direction: rtl;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 10px 10px 108px 10px;
+      font-size: 14.5px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* نوار بالایی مینیمال (بدون دکمه‌های شلوغ افقی) */
+    .top-app-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 14px 4px;
+    }
+
+    .broker-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .broker-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35), inset 0 2px 3px rgba(255,255,255,0.45);
+      flex-shrink: 0;
+    }
+
+    .broker-title-wrap .welcome-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: block;
+    }
+
+    .broker-title-wrap h1 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-actions-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-action-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255,255,255,0.95);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .top-action-pill:active { transform: scale(0.92); }
+
+    /* کارت اصلی کیف پول / مانده حساب شیشه‌ای برجسته */
+    .wallet-hero-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(232, 249, 241, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-emboss);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .wallet-hero-card::before {
+      content: "💱";
+      position: absolute;
+      left: -12px;
+      bottom: -18px;
+      font-size: 6.5rem;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    .wallet-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wallet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--text-dark);
+    }
+
+    .wallet-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    /* کارت‌های مانده ارزها */
+    .currency-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+    }
+
+    .curr-balance-box {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid rgba(203, 213, 225, 0.75);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s;
+    }
+
+    .curr-balance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .curr-tag {
+      background: #0f172a;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .curr-status-pill {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+    .curr-status-cred { background: var(--primary-emerald-soft); color: var(--primary-emerald-dark); }
+    .curr-status-debt { background: var(--danger-red-soft); color: var(--danger-red-dark); }
+    .curr-status-zero { background: #e2e8f0; color: #475569; }
+
+    .curr-net-val {
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin: 4px 0 8px 0;
+      letter-spacing: -0.3px;
+    }
+
+    .curr-sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    /* دکمه‌های دسترسی سریع دایره‌ای/مربعی نرم شبیه اپ مالی */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .quick-action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .quick-action-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--surface-solid);
+      border: 1.5px solid rgba(16, 185, 129, 0.22);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06), inset 0 1px 0 #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: var(--primary-emerald-dark);
+      transition: all 0.16s ease;
+    }
+
+    .quick-action-item:active .quick-action-icon {
+      transform: scale(0.92);
+      background: var(--primary-emerald-tint);
+    }
+
+    .quick-action-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      text-align: center;
+    }
+
+    /* کارت‌های سفید شیشه‌ای استاندارد */
+    .glass-card {
+      background: var(--surface-solid);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1.5px solid var(--border-soft);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* منوی لیست عمودی صفحه حساب کاربری / تنظیمات */
+    .profile-hero-card {
+      background: var(--surface-solid);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      border: 1.5px solid rgba(16, 185, 129, 0.25);
+      box-shadow: var(--shadow-emboss);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .profile-hero-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+      flex-shrink: 0;
+    }
+
+    .menu-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-item-card {
+      background: var(--surface-solid);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .menu-item-card:active {
+      transform: scale(0.985);
+      background: #f8fafc;
+    }
+
+    .menu-item-right {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .menu-item-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-emerald-tint);
+      color: var(--primary-emerald-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .menu-item-icon-box.danger {
+      background: var(--danger-red-soft);
+      color: var(--danger-red-dark);
+    }
+
+    .menu-item-icon-box.info {
+      background: var(--info-sky-soft);
+      color: var(--info-sky);
+    }
+
+    .menu-item-texts h4 {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+
+    .menu-item-texts p {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .menu-chevron {
+      color: #94a3b8;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    /* فرم‌ها و ورودی‌ها */
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.83rem; font-weight: 800; margin-bottom: 5px; color: #1e293b; }
+    .field-hint { display: block; font-size: 0.73rem; color: #64748b; font-weight: 600; margin-top: 4px; line-height: 1.45; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      outline: none;
+      background: #fff;
+      color: var(--text-dark);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-emerald);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; }
+
+    @media (max-width: 540px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-3 > div:last-child { grid-column: span 2; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* دکمه‌ها */
+    .btn {
+      padding: 11px 16px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.92rem;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      box-shadow: 0 5px 14px rgba(16, 185, 129, 0.28);
+      transition: transform 0.14s, opacity 0.14s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-secondary { background: #475569; box-shadow: 0 4px 10px rgba(71, 85, 105, 0.2); }
+    .btn-warning { background: var(--warning-amber); color: #fff; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25); }
+    .btn-danger { background: var(--danger-red); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25); }
+    .btn-info { background: var(--info-sky); box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
+    .btn-xs { padding: 6px 10px; font-size: 0.78rem; width: auto; border-radius: 9px; }
+    .btn-sm { padding: 8px 13px; font-size: 0.84rem; width: auto; border-radius: 10px; }
+
+    /* انتخاب‌گر جهت و ارز */
+    .radio-container { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-opt {
+      flex: 1;
+      min-width: 72px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 0.86rem;
+      user-select: none;
+      color: #334155;
+      transition: all 0.15s;
+    }
+    .btn-opt.active-creditor {
+      background: #10b981 !important;
+      border-color: #047857 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+    }
+    .btn-opt.active-debtor {
+      background: #ef4444 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.32);
+    }
+    .btn-opt.active-currency {
+      background: #0284c7 !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+    .btn-opt-sm { padding: 9px 4px; font-size: 0.8rem; }
+
+    .highlight-amount {
+      color: #059669 !important;
+      font-size: 1.16rem !important;
+      font-weight: 900 !important;
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+    }
+
+    .customer-box {
+      background: #f0f9ff;
+      border: 2px dashed var(--info-sky);
+      padding: 14px;
+      border-radius: 16px;
+      margin-top: 12px;
+      display: none;
+      position: relative;
+    }
+
+    /* جدول و لیست تراکنش‌ها */
+    .tx-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 0 0 12px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-top: none;
+      background: #ffffff;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: right;
+      min-width: 640px;
+    }
+    .tx-table thead th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 900;
+      padding: 9px 10px;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+      font-size: 0.76rem;
+    }
+    .tx-table tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .tx-table tbody tr:last-child { border-bottom: none; }
+    .tx-table tbody tr:hover { background: #f0fdf4 !important; }
+    .tx-table tbody tr.row-creditor { background: #f9fffc; }
+    .tx-table tbody tr.row-debtor { background: #fffafa; }
+    .tx-table td {
+      padding: 8px 10px;
+      vertical-align: middle;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .tx-desc-cell {
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #334155;
+    }
+    .tx-addr-sub {
+      display: block;
+      font-size: 0.71rem;
+      color: #0284c7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-badge-dir {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .tx-badge-cred { background: #dcfce7; color: #059669; }
+    .tx-badge-debt { background: #fee2e2; color: #dc2626; }
+
+    .day-group-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 12px 12px 0 0;
+      margin: 14px 0 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-right: 4px solid #10b981;
+      width: 100%;
+    }
+    .day-group-header:first-child { margin-top: 2px; }
+    .day-group-badge { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; padding: 2px 9px; border-radius: 12px; font-size: 0.74rem; }
+
+    /* کارت‌های تراکنش اخیر در صفحه خانه */
+    .recent-tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+    .recent-tx-item:hover { background: #f0fdf4; }
+
+    .adv-filter-panel {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .adv-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .search-results {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      max-height: 210px;
+      overflow-y: auto;
+      border-radius: 12px;
+      margin-top: 4px;
+      position: absolute;
+      width: 100%;
+      z-index: 30;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.15);
+    }
+    .search-item { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-weight: 700; }
+    .search-item:hover { background: #ecfdf5; }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease-out; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .filter-collapsible {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* نوار ناوبری پایین صفحه (Bottom Navigation Bar) */
+    .bottom-nav-shell {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(203, 213, 225, 0.85);
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      z-index: 9000;
+    }
+
+    .bottom-nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 20px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .bottom-nav-btn .nav-ico {
+      font-size: 1.18rem;
+      line-height: 1.1;
+    }
+
+    .bottom-nav-btn.active {
+      background: var(--primary-emerald-tint);
+      color: var(--primary-emerald-dark);
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+
+    /* مدال‌ها */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 9800;
+      padding: 12px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    #syncIndicator {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #34d399;
+      border: 1.5px solid #10b981;
+      padding: 7px 18px;
+      border-radius: 24px;
+      font-size: 0.83rem;
+      font-weight: 900;
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    /* دکمه بسیار ریز بازگشت به صفحه قبل در پایین صفحه سمت راست */
+    .tiny-back-corner-btn {
+      position: fixed;
+      bottom: 2px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      color: #475569;
+      font-size: 0.68rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9400;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      opacity: 0.78;
+      transition: opacity 0.15s, transform 0.15s, background 0.15s;
+      line-height: 1;
+      padding: 0;
+    }
+    .tiny-back-corner-btn:hover { opacity: 1; background: #ffffff; color: #0f172a; }
+    .tiny-back-corner-btn:active { transform: scale(0.9); }
+
+    /* فیلدهای قابل بزرگ و کوچک شدن */
+    .resizable-field-textarea {
+      resize: vertical;
+      min-height: 54px;
+      max-height: 260px;
+      height: 56px;
+      line-height: 1.5;
+      overflow-y: auto;
+    }
+    .resizable-field-textarea.address-resizable {
+      min-height: 46px;
+      max-height: 200px;
+      height: 46px;
+    }
+
+    /* جمع‌شونده بودن جدول/دفتر تراکنش‌ها */
+    .ledger-collapsible-body {
+      display: none;
+      margin-top: 8px;
+    }
+    .ledger-collapsible-body.is-open {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .ledger-toggle-trigger-btn {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border: 1.5px solid #334155;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    /* استایل‌های اختصاصی بخش مدیریت اکانت‌ها و تراکنش‌های مشتریان */
+    .acc-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+    .acc-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .acc-card:hover {
+      border-color: var(--primary-emerald);
+      background: #f0fdf4;
+      transform: translateY(-1px);
+    }
+    .acc-card.selected {
+      border-color: var(--primary-emerald-dark);
+      background: #ecfdf5;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.16);
+    }
+    .acc-badge-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .acc-selected-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .status-pill-pending { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; }
+    .status-pill-done { background: #dcfce7; color: #059669; padding: 2px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <div id="syncIndicator">🔄 در حال همگام‌سازی...</div>
+
+  <div class="container" id="appContent">
+
+    <!-- هدر مینیمال بالای اپلیکیشن -->
+    <header class="top-app-bar">
+      <div class="broker-identity" onclick="openBrokersListModal()" title="تغییر یا مدیریت صرافی">
+        <div class="broker-avatar" id="headerBrokerAvatar">🏛️</div>
+        <div class="broker-title-wrap">
+          <span class="welcome-label">صرافی فعال سیستم</span>
+          <h1 id="mainHeaderTitle">در حال اتصال...</h1>
+          <span id="activeBrokerSubTitle" style="font-size:0.75rem; color:#64748b; font-weight:700;">لطفاً صبر کنید...</span>
+        </div>
+      </div>
+
+      <div class="top-actions-wrap">
+        <button type="button" class="top-action-pill" onclick="switchView('viewAccounts')" title="مدیریت حساب‌ها و اکانت‌ها">👥</button>
+        <button type="button" class="top-action-pill" onclick="handleBrokerPdfClick()" title="دانلود صورت‌حساب PDF">📄</button>
+        <button type="button" class="top-action-pill" onclick="switchView('viewAccountMenu')" title="منو و تنظیمات">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- صفحه ۱: داشبورد اصلی (آمار ارزها + دسترسی سریع + آخرین تراکنش‌ها) -->
+    <!-- ========================================== -->
+    <section id="viewOverview" class="view-section active">
+
+      <div class="wallet-hero-card">
+        <div class="wallet-card-top">
+          <div class="wallet-badge">
+            <div class="wallet-badge-icon">💰</div>
+            <span>وضعیت تراز و مانده ارزها</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-xs" style="background:#0f172a; box-shadow:none;" onclick="toggleFilterDrawer()">📅 فیلتر تاریخ</button>
+          </div>
+        </div>
+
+        <div class="filter-collapsible" id="filterDrawer">
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.75rem;">از تاریخ:</label>
+              <input type="date" id="filterDateFrom" onchange="syncDateFilters('from', this.value)" style="padding:7px; font-size:0.84rem;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;">تا تاریخ:</label>
+              <input type="date" id="filterDateTo" onchange="syncDateFilters('to', this.value)" style="padding:7px; font-size:0.84rem;">
+            </div>
+          </div>
+          <div style="text-align:left; margin-top:7px;">
+            <button type="button" class="btn btn-danger btn-xs" onclick="clearDateFilter()">🔄 پاک کردن بازه تاریخ</button>
+          </div>
+        </div>
+
+        <div class="currency-cards-grid" id="brokerStatsGrid"></div>
+      </div>
+
+      <div class="quick-actions-grid">
+        <div class="quick-action-item" onclick="openAddTransactionWithPreset('بستانکار')">
+          <div class="quick-action-icon" style="color:#059669; border-color:rgba(16,185,129,0.35);">⬇️</div>
+          <span class="quick-action-label">ثبت بستانکار</span>
+        </div>
+        <div class="quick-action-item" onclick="openAddTransactionWithPreset('بدهکار')">
+          <div class="quick-action-icon" style="color:#dc2626; border-color:rgba(239,68,68,0.35);">⬆️</div>
+          <span class="quick-action-label">ثبت بدهکار</span>
+        </div>
+        <div class="quick-action-item" onclick="switchView('viewAccounts')">
+          <div class="quick-action-icon" style="color:#0f766e; border-color:rgba(15,118,110,0.35);">👥</div>
+          <span class="quick-action-label">اکانت‌ها</span>
+        </div>
+        <div class="quick-action-item" onclick="switchView('viewRegisterAndLedger'); toggleLedgerTableVisibility(true);">
+          <div class="quick-action-icon" style="color:#0284c7; border-color:rgba(2,132,199,0.35);">📜</div>
+          <span class="quick-action-label">دفتر کامل</span>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-header-row">
+          <div class="section-title">🕒 آخرین تراکنش‌های ثبت‌شده</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-info btn-xs" onclick="handleBrokerPdfClick()">📄 PDF</button>
+            <button type="button" class="btn btn-xs" onclick="switchView('viewRegisterAndLedger')">مشاهده همه و ثبت ←</button>
+          </div>
+        </div>
+        <div id="recentOverviewTxList"></div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- صفحه ۲: ثبت معامله در بالا + دفتر تراکنش‌ها بلافاصله در پایین -->
+    <!-- ========================================== -->
+    <section id="viewRegisterAndLedger" class="view-section">
+
+      <div class="glass-card" id="txFormCard">
+        <div class="section-header-row" style="border-bottom:1.5px solid #f1f5f9; padding-bottom:10px; margin-bottom:0;">
+          <div class="section-title" id="formTitle">📝 ثبت معامله جدید صرافی</div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs" id="toggleTxFormBtn" onclick="toggleTransactionFormVisibility()">
+              ➕ ایجاد تراکنش
+            </button>
+            <button type="button" class="btn btn-info btn-xs" onclick="switchView('viewAccounts')">👥 مدیریت اکانت‌ها</button>
+          </div>
+        </div>
+
+        <div id="txFormCollapsibleBody" class="ledger-collapsible-body" style="margin-top:12px;">
+        <input type="hidden" id="editBrokerTxId">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>تاریخ معامله:</label>
+            <input type="date" id="txDate" onchange="markFormDirty()">
+          </div>
+          <div class="form-group">
+            <label>نوع عملیات:</label>
+            <div style="display:flex; gap:5px;">
+              <select id="txOpType" style="flex:1;" onchange="markFormDirty()"></select>
+              <button type="button" class="btn btn-info btn-xs" onclick="openOpTypeManagerModal()" title="مدیریت انواع عملیات">⚙️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>جهت معامله:</label>
+            <div class="radio-container">
+              <div class="btn-opt active-creditor" id="btnDirCreditor" onclick="setDirection('بستانکار')">بستانکار (+)</div>
+              <div class="btn-opt" id="btnDirDebtor" onclick="setDirection('بدهکار')">بدهکار (-)</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ارز معامله:</label>
+            <div class="radio-container" id="currencyGroup">
+              <div class="btn-opt btn-opt-sm btn-curr active-currency" onclick="setCurrency('USD')">USD</div>
+              <div class="btn-opt btn-opt-sm btn-curr" onclick="setCurrency('AFN')">AFN</div>
+              <div class="btn-opt btn-opt-sm btn-curr" onclick="setCurrency('تومان')">تومان</div>
+              <div class="btn-opt btn-opt-sm btn-curr" onclick="setCurrency('IQD')">IQD</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; padding:11px; border-radius:14px; margin-bottom:11px;">
+          <div class="grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>مبلغ اولیه:</label>
+              <input type="number" step="any" id="amtInitial" placeholder="0" oninput="calculateFinal(); markFormDirty();">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label style="margin-bottom:0;">نرخ تبدیل:</label>
+                <div style="display:flex; gap:3px;">
+                  <button type="button" class="btn btn-xs" id="btnModeMultiply" style="padding:2px 7px; background:#64748b; box-shadow:none;" onclick="setCalcMode('multiply')">×</button>
+                  <button type="button" class="btn btn-xs" id="btnModeDivide" style="padding:2px 7px; background:#f59e0b; box-shadow:none;" onclick="setCalcMode('divide')">÷</button>
+                </div>
+              </div>
+              <input type="number" step="any" id="exchangeRate" placeholder="نرخ..." oninput="calculateFinal(); markFormDirty();">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="color:#059669; font-weight:900;">مبلغ نهایی:</label>
+              <input type="number" step="any" id="amtFinal" placeholder="0" class="highlight-amount" oninput="markFormDirty()">
+            </div>
+          </div>
+        </div>
+
+        <div class="full-width-stack-fields" style="display:flex; flex-direction:column; gap:14px; margin-top:10px; margin-bottom:16px;">
+          <div class="form-group" style="width:100%; margin-bottom:4px;">
+            <label>شرح / توضیحات (تمام‌عرض - قابل کشیدن و بزرگ‌شدن):</label>
+            <textarea id="txDesc" class="resizable-field-textarea" style="width:100%; min-height:68px;" placeholder="توضیحات معامله... (گوشه پایین را بکشید)" oninput="markFormDirty()"></textarea>
+          </div>
+          <div class="form-group" style="width:100%; margin-bottom:4px;">
+            <label>آدرس مقصد (تمام‌عرض - قابل کشیدن و بزرگ‌شدن):</label>
+            <div style="display:flex; gap:6px; align-items:flex-start; width:100%;">
+              <textarea id="txAddress" class="resizable-field-textarea address-resizable" style="flex:1; width:100%; min-height:62px;" placeholder="انتخاب یا تایپ آدرس... (قابل کشیدن)" oninput="markFormDirty()"></textarea>
+              <button type="button" class="btn btn-secondary btn-xs" style="height:62px; padding:0 12px;" onclick="openAddressDashboardModal()">📂</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin: 8px 0;">
+          <button type="button" class="btn btn-warning btn-sm" style="width:100%;" onclick="toggleCustomerSection()">
+            🔗 اتصال / ثبت هم‌زمان برای مشتری (اختیاری)
+          </button>
+        </div>
+
+        <div class="customer-box" id="customerBox">
+          <button type="button" class="btn btn-danger btn-xs" style="position:absolute; top:10px; left:10px;" onclick="toggleCustomerSection()">✕ بستن</button>
+          <h4 style="margin-bottom: 8px; color: var(--info-sky); font-size:0.94rem; font-weight:900;">👤 ثبت هم‌زمان در حساب مشتری</h4>
+
+          <div class="form-group" style="position:relative;">
+            <label>جستجو یا ساخت مشتری:</label>
+            <input type="text" id="custSearchInput" placeholder="نام، شماره تماس یا کد حساب..." oninput="searchCustomers(); markFormDirty();">
+            <div class="search-results" id="custSearchResults" style="display:none;"></div>
+          </div>
+
+          <input type="hidden" id="selectedCustId">
+          <input type="hidden" id="editCustomerTxId">
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="form-group">
+              <label>نام مشتری:</label>
+              <input type="text" id="custNameInput" placeholder="نام و فامیلی" oninput="markFormDirty()">
+            </div>
+            <div class="form-group">
+              <label>شماره تماس:</label>
+              <input type="text" id="custPhoneInput" placeholder="07..." oninput="markFormDirty()">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:6px;">
+            <div class="form-group">
+              <label>جهت مشتری <span style="color:#ef4444;">*</span>:</label>
+              <div class="radio-container">
+                <div class="btn-opt" id="btnCustCreditor" onclick="setCustDirection('بستانکار')">بستانکار (+)</div>
+                <div class="btn-opt" id="btnCustDebtor" onclick="setCustDirection('بدهکار')">بدهکار (-)</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ارز مشتری:</label>
+              <select id="custCurrency" onchange="markFormDirty()">
+                <option value="USD">USD</option>
+                <option value="AFN">AFN</option>
+                <option value="تومان">تومان</option>
+                <option value="IQD">IQD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:6px;">
+            <div class="form-group">
+              <label>مبلغ مشتری:</label>
+              <input type="number" step="any" id="custAmount" placeholder="مبلغ" class="highlight-amount" oninput="markFormDirty()">
+            </div>
+            <div class="form-group">
+              <label>نوع کیف پول (اختیاری):</label>
+              <input type="text" id="custWalletType" placeholder="مثلاً نقد / حساب / حواله" oninput="markFormDirty()">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; display:flex; gap:8px;">
+          <button type="button" class="btn" style="padding: 12px; font-size: 0.96rem; flex:2;" onclick="saveBrokerTransaction()">
+            💾 ذخیره کامل معامله
+          </button>
+          <button type="button" class="btn btn-secondary btn-xs" style="padding: 12px; flex:1;" onclick="resetTransactionFormClean(false); toggleTransactionFormVisibility(false);">
+            انصراف و بستن
+          </button>
+        </div>
+        </div>
+      </div>
+
+      <div class="glass-card" id="ledgerListCard">
+        <div class="section-header-row" style="margin-bottom:0;">
+          <div class="section-title">
+            📜 دفتر روزانه تراکنش‌ها
+            <span id="txCountBadge" style="font-size:0.76rem; color:#059669; font-weight:900; background:#d1fae5; padding:3px 10px; border-radius:20px;"></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs ledger-toggle-trigger-btn" id="toggleLedgerTableBtn" onclick="toggleLedgerTableVisibility()">
+              📂 باز کردن جدول تراکنش‌ها
+            </button>
+            <button type="button" class="btn btn-danger btn-xs" style="background:#e11d48;" onclick="handleBrokerPdfClick()">📄 PDF</button>
+          </div>
+        </div>
+
+        <div id="ledgerCollapsibleBody" class="ledger-collapsible-body">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" class="btn btn-info btn-xs" onclick="toggleAdvTxFilters()">🎛️ فیلتر پیشرفته</button>
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px; position:relative;">
+            <input type="text" id="txSearchInput" placeholder="🔍 جستجو در تراکنش‌ها (مبلغ، شرح، کد، آدرس، تاریخ)..." oninput="renderBrokerStatsAndTxs()" style="padding-left:36px;">
+            <button type="button" id="clearTxSearchBtn" onclick="clearAllTxFilters()" title="پاک کردن جستجو" style="display:none; position:absolute; left:9px; top:50%; transform:translateY(-50%); background:#ef4444; color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:0.75rem; cursor:pointer; font-weight:bold;">✕</button>
+          </div>
+
+          <div id="advTxFilterPanel" class="adv-filter-panel" style="display:none;">
+            <div class="adv-filter-grid">
+              <div>
+                <label style="font-size:0.74rem;">از تاریخ:</label>
+                <input type="date" id="filterDateFromTx" onchange="syncDateFilters('from', this.value)" style="padding:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="font-size:0.74rem;">تا تاریخ:</label>
+                <input type="date" id="filterDateToTx" onchange="syncDateFilters('to', this.value)" style="padding:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="font-size:0.74rem;">جهت معامله:</label>
+                <select id="filterTxDirection" onchange="renderBrokerStatsAndTxs()" style="padding:6px; font-size:0.82rem;">
+                  <option value="all">همه جهت‌ها</option>
+                  <option value="بستانکار">🟢 بستانکار (+)</option>
+                  <option value="بدهکار">🔴 بدهکار (-)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.74rem;">واحد ارز:</label>
+                <select id="filterTxCurrency" onchange="renderBrokerStatsAndTxs()" style="padding:6px; font-size:0.82rem;">
+                  <option value="all">همه ارزها</option>
+                  <option value="USD">USD</option>
+                  <option value="AFN">AFN</option>
+                  <option value="تومان">تومان</option>
+                  <option value="IQD">IQD</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.74rem;">نوع عملیات:</label>
+                <select id="filterTxOpType" onchange="renderBrokerStatsAndTxs()" style="padding:6px; font-size:0.82rem;">
+                  <option value="all">همه عملیات‌ها</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.74rem;">مرتب‌سازی:</label>
+                <select id="filterTxSortOrder" onchange="renderBrokerStatsAndTxs()" style="padding:6px; font-size:0.82rem;">
+                  <option value="newest">جدیدترین به قدیمی‌ترین</option>
+                  <option value="oldest">قدیمی‌ترین به جدیدترین</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1;">
+              <span style="font-size:0.74rem; color:#64748b; font-weight:700;">دسته‌بندی خودکار بر اساس روز</span>
+              <button type="button" class="btn btn-danger btn-xs" onclick="clearAllTxFilters()">🔄 بازنشانی فیلترها</button>
+            </div>
+          </div>
+
+          <div id="brokerTxList" style="width:100%;"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- صفحه ۳: مدیریت کامل حساب‌ها (اکانت‌ها) و تراکنش‌های مشتریان مستقیم در همین فایل -->
+    <!-- ========================================== -->
+    <section id="viewAccounts" class="view-section">
+
+      <!-- کارت جستجو و ساخت اکانت -->
+      <div class="glass-card">
+        <div class="section-header-row">
+          <div class="section-title">
+            👥 مدیریت حساب‌ها و اکانت‌ها
+            <span id="accountsCountBadge" style="font-size:0.76rem; color:#059669; font-weight:900; background:#d1fae5; padding:3px 10px; border-radius:20px;">0 حساب</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs" onclick="openAccountModal(false)">➕ حساب جدید</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="reloadAccountsAndTransactions()">🔄 بروزرسانی</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0; position:relative;">
+            <input type="text" id="accountSearchInput" placeholder="🔍 جستجوی حساب (نام، تلفن، کد AccountID، ایمیل)..." oninput="renderAccountsList()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <select id="accountPushFilter" onchange="renderAccountsList()">
+              <option value="all">همه حساب‌ها</option>
+              <option value="push_on">🔔 اعلان فعال</option>
+              <option value="chat_set">✈️ دارای ChatID</option>
+              <option value="selected">✅ حساب انتخاب‌شده</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="accountsListContainer" class="acc-list-grid"></div>
+      </div>
+
+      <!-- کارت حساب انتخاب‌شده + فرم ثبت/ویرایش تراکنش مشتری -->
+      <div class="glass-card" id="selectedAccountWorkspace">
+        <div class="section-header-row">
+          <div class="section-title">💼 دفتر و تراکنش‌های حساب انتخاب‌شده</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-warning btn-xs" id="btnEditSelectedAccount" onclick="editSelectedAccount()" disabled>✏️ ویرایش حساب</button>
+            <button type="button" class="btn btn-danger btn-xs" id="btnDeleteSelectedAccount" onclick="deleteSelectedAccount()" disabled>🗑️ حذف حساب</button>
+            <button type="button" class="btn btn-info btn-xs" id="btnToggleAccountTxForm" onclick="toggleAccountTxForm()" disabled>➕ ثبت تراکنش حساب</button>
+          </div>
+        </div>
+
+        <div id="selectedAccountBanner" class="acc-selected-banner">
+          <div style="font-weight:900; color:#0f172a;">هیچ حسابی انتخاب نشده است</div>
+          <div style="font-size:0.8rem; color:#64748b; margin-top:3px;">یک حساب را از لیست بالا انتخاب کنید تا مانده ارزی، فرم ثبت تراکنش و دفتر کامل آن نمایش داده شود.</div>
+        </div>
+
+        <div class="currency-cards-grid" id="accountBalancesGrid" style="margin-bottom:12px;"></div>
+
+        <!-- فرم ثبت / ویرایش تراکنش مشتری -->
+        <div id="accountTxFormWrap" style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:16px; padding:14px; margin-bottom:14px;">
+          <div class="section-header-row" style="margin-bottom:8px;">
+            <div class="section-title" id="accTxFormTitle">📝 ثبت تراکنش جدید برای حساب</div>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="resetAccountTxForm(true)">✕ بستن</button>
+          </div>
+          <input type="hidden" id="editAccountTxId">
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>تاریخ تراکنش:</label>
+              <input type="date" id="accTxDate">
+            </div>
+            <div class="form-group">
+              <label>نوع عملیات:</label>
+              <select id="accTxOpType"></select>
+            </div>
+            <div class="form-group">
+              <label>وضعیت:</label>
+              <select id="accTxStatus">
+                <option value="تکمیل‌شده">تکمیل‌شده</option>
+                <option value="در انتظار">در انتظار</option>
+                <option value="لغو شده">لغو شده</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>جهت تراکنش:</label>
+              <div class="radio-container">
+                <div class="btn-opt active-creditor" id="btnAccDirCred" onclick="setAccountTxDirection('بستانکار')">بستانکار (+)</div>
+                <div class="btn-opt" id="btnAccDirDebt" onclick="setAccountTxDirection('بدهکار')">بدهکار (-)</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>واحد ارز:</label>
+              <select id="accTxCurrency">
+                <option value="USD">USD</option>
+                <option value="AFN">AFN</option>
+                <option value="تومان">تومان</option>
+                <option value="IQD">IQD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>مبلغ:</label>
+              <input type="number" step="any" id="accTxAmount" class="highlight-amount" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label>نوع کیف پول:</label>
+              <input type="text" id="accTxWalletType" placeholder="مثلاً نقد / حساب">
+            </div>
+            <div class="form-group">
+              <label>لینک رسید (اختیاری):</label>
+              <input type="text" id="accTxReceiptUrl" dir="ltr" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>حساب طرف مقابل:</label>
+              <input type="text" id="accTxCounterpartyAcc" placeholder="AccountID مقصد">
+            </div>
+            <div class="form-group">
+              <label>کیف پول طرف مقابل:</label>
+              <input type="text" id="accTxCounterpartyWallet" placeholder="WalletID مقصد">
+            </div>
+            <div class="form-group">
+              <label>کد تراکنش مرتبط:</label>
+              <input type="text" id="accTxLinkedId" placeholder="linked_trans_id">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>شرح و توضیحات:</label>
+            <textarea id="accTxDesc" class="resizable-field-textarea" placeholder="توضیحات تراکنش مشتری..."></textarea>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" style="flex:2;" onclick="saveAccountTransaction()">💾 ذخیره تراکنش حساب</button>
+            <button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="syncAccountTxToActiveBroker()">🏛️ انتقال/ثبت در بروکر فعال</button>
+          </div>
+        </div>
+
+        <!-- فیلتر و جستجوی تراکنش‌های حساب -->
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="text" id="accTxSearchInput" placeholder="🔍 جستجو در تراکنش‌های حساب..." oninput="renderSelectedAccountTransactions()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <select id="accTxDirFilter" onchange="renderSelectedAccountTransactions()">
+              <option value="all">همه جهت‌ها</option>
+              <option value="بستانکار">🟢 بستانکار (+)</option>
+              <option value="بدهکار">🔴 بدهکار (-)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <select id="accTxCurrFilter" onchange="renderSelectedAccountTransactions()">
+              <option value="all">همه ارزها</option>
+              <option value="USD">USD</option>
+              <option value="AFN">AFN</option>
+              <option value="تومان">تومان</option>
+              <option value="IQD">IQD</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="accountTransactionsContainer"></div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- صفحه ۴: منوی مدیریت و حساب کاربری -->
+    <!-- ========================================== -->
+    <section id="viewAccountMenu" class="view-section">
+
+      <div class="profile-hero-card">
+        <div class="profile-hero-avatar">🏛️</div>
+        <div>
+          <h3 id="menuBrokerTitle" style="font-size:1.08rem; font-weight:900; color:#0f172a;">صرافی فعال</h3>
+          <p id="menuBrokerMeta" style="font-size:0.8rem; color:#64748b; font-weight:700; margin-top:2px;">مدیریت حساب و کارگزاران</p>
+          <span id="menuAdminBadge" style="display:inline-block; margin-top:5px; background:#ecfdf5; color:#059669; padding:2px 9px; border-radius:20px; font-size:0.73rem; font-weight:800;">اتصال آنلاین برقرار است</span>
+        </div>
+      </div>
+
+      <div class="menu-list-stack">
+
+        <div class="menu-item-card" onclick="switchView('viewAccounts')">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box">👥</div>
+            <div class="menu-item-texts">
+              <h4>مدیریت حساب‌ها و اکانت‌ها</h4>
+              <p>جستجو، ایجاد، ویرایش، مانده ارزی و دفتر تراکنش‌های مشتریان</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+        <div class="menu-item-card" onclick="openBrokersListModal()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box">🏛️</div>
+            <div class="menu-item-texts">
+              <h4>مدیریت و انتخاب صرافی‌ها</h4>
+              <p>تغییر صرافی فعال، افزودن صرافی جدید یا ویرایش مشخصات</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+        <div class="menu-item-card" onclick="openTelegramTargetsModal()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box info">✈️</div>
+            <div class="menu-item-texts">
+              <h4>تنظیم چت‌آیدی تلگرام</h4>
+              <p>مدیریت مقصد ارسال خودکار رسیدها و گزارش‌های تراز</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+        <div class="menu-item-card" onclick="openOpTypeManagerModal()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box">⚙️</div>
+            <div class="menu-item-texts">
+              <h4>مدیریت انواع عملیات</h4>
+              <p>افزودن یا حذف دسته‌بندی معاملات (حواله، تسویه، معامله و...)</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+        <div class="menu-item-card" onclick="openAddressDashboardModal()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box">📍</div>
+            <div class="menu-item-texts">
+              <h4>مدیریت آدرس‌ها و مقاصد</h4>
+              <p>لیست آدرس‌های پرتکرار ثبت‌شده برای صرافی فعال</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+        <div class="menu-item-card" onclick="handleLogout()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box danger">🚪</div>
+            <div class="menu-item-texts">
+              <h4 style="color:#dc2626;">خروج از حساب کاربری</h4>
+              <p>خروج ایمن از نشست فعلی در این دستگاه</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- صفحه ۵: جزئیات کامل یک تراکنش بروکر -->
+    <!-- ========================================== -->
+    <section id="viewTransactionDetail" class="view-section">
+      <div class="glass-card">
+        <div class="section-header-row" style="border-bottom:1.5px solid #f1f5f9; padding-bottom:10px;">
+          <div class="section-title">🔍 جزئیات کامل تراکنش</div>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="switchView('viewRegisterAndLedger')">↩️ بازگشت به دفتر</button>
+        </div>
+        <div id="txDetailCard" style="margin-top: 10px;"></div>
+        <div style="margin-top: 14px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-warning" style="flex:1;" onclick="openEditBrokerTx()">✏️ ویرایش تراکنش</button>
+          <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteBrokerTx()">🗑️ حذف تراکنش</button>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn" style="background:var(--whatsapp-green);" onclick="sendBrokerReceiptWhatsApp()">💬 ارسال رسید در واتساپ</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- دکمه بسیار ریز بازگشت به صفحه قبل در پایین صفحه سمت راست -->
+  <button type="button" class="tiny-back-corner-btn" id="tinyBackCornerBtn" onclick="goBackPreviousView()" title="بازگشت به صفحه قبل">↩</button>
+
+  <!-- نوار ناوبری پایین صفحه (Bottom Navigation Bar) -->
+  <nav class="bottom-nav-shell" id="bottomNavBar">
+    <button type="button" class="bottom-nav-btn active" id="navBtnHome" onclick="switchView('viewOverview')">
+      <span class="nav-ico">🏠</span>
+      <span>صفحه اصلی</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" id="navBtnRegister" onclick="switchView('viewRegisterAndLedger')">
+      <span class="nav-ico">📝</span>
+      <span>ثبت و دفتر</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" id="navBtnCustomers" onclick="switchView('viewAccounts')">
+      <span class="nav-ico">👥</span>
+      <span>حساب‌ها</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" id="navBtnAccount" onclick="switchView('viewAccountMenu')">
+      <span class="nav-ico">👤</span>
+      <span>مدیریت و منو</span>
+    </button>
+  </nav>
+
+  <!-- مدال ایجاد / ویرایش حساب (اکانت) -->
+  <div id="accountModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="accountModalTitle" style="color:#0f172a; font-size:1.02rem; font-weight:900;">➕ ایجاد حساب جدید</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountModal()">✕</button>
+      </div>
+      <input type="hidden" id="editAccountId">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>نام حساب / مشتری *:</label>
+          <input type="text" id="accNameInput" placeholder="نام کامل">
+        </div>
+        <div class="form-group">
+          <label>شماره تماس:</label>
+          <input type="text" id="accPhoneInput" dir="ltr" placeholder="07...">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ChatID تلگرام:</label>
+          <input type="text" id="accChatIdInput" dir="ltr" placeholder="مثلاً 802655440">
+        </div>
+        <div class="form-group">
+          <label>ایمیل کاربر مسئول:</label>
+          <input type="email" id="accAssignedEmailInput" dir="ltr" placeholder="user@example.com">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>لینک عکس پروفایل (Photo):</label>
+          <input type="text" id="accPhotoInput" dir="ltr" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>پلتفرم اعلان (push_platform):</label>
+          <select id="accPushPlatformInput">
+            <option value="">بدون پلتفرم</option>
+            <option value="android">Android</option>
+            <option value="ios">iOS</option>
+            <option value="web">Web</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>تصاویر حساب (Accounts_Images):</label>
+        <input type="text" id="accImagesInput" dir="ltr" placeholder="لینک یا JSON تصاویر">
+      </div>
+      <div class="form-group">
+        <label>PinHash (اختیاری):</label>
+        <input type="text" id="accPinHashInput" dir="ltr" placeholder="هش رمز ورود حساب">
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="accPushEnabledInput" style="width:auto;">
+        <label for="accPushEnabledInput" style="margin-bottom:0;">فعال بودن اعلان پوش (push_enabled)</label>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeAccountModal()">انصراف</button>
+        <button type="button" class="btn btn-sm" style="flex:2;" onclick="saveAccountRecord()">💾 ذخیره حساب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال جزئیات تراکنش حساب -->
+  <div id="accountTxDetailModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#0f172a; font-size:1.02rem; font-weight:900;">🔍 جزئیات تراکنش حساب</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountTxDetailModal()">✕</button>
+      </div>
+      <div id="accountTxDetailBody"></div>
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-warning btn-sm" style="flex:1;" id="btnModalEditAccTx">✏️ ویرایش</button>
+        <button type="button" class="btn btn-danger btn-sm" style="flex:1;" id="btnModalDeleteAccTx">🗑️ حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال تنظیم چت‌آیدی تلگرام -->
+  <div id="telegramTargetsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#0f172a; font-size:1.04rem; font-weight:900;" id="telegramTargetsModalTitle">⚙️ تنظیم چت‌آیدی تلگرام</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeTelegramTargetsModal()">✕</button>
+      </div>
+
+      <div style="background:#f0f9ff; border:1px solid #7dd3fc; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:0.78rem; color:#0f172a; font-weight:700; line-height:1.6;">
+        هر صرافی می‌تواند چت‌آیدی مستقل خود را در بخش «مدیریت صرافی‌ها» داشته باشد. این فیلد برای چت شخصی ادمین/صرافی در صورت نبود چت‌آیدی اختصاصی در صرافی استفاده می‌شود.
+      </div>
+
+      <div class="form-group">
+        <label>چت‌آیدی تلگرام (اختیاری):</label>
+        <input type="text" id="personalChatIdInput" dir="ltr" placeholder="مثلاً 802655440">
+        <span class="field-hint">در صورت ثبت چت‌آیدی مستقل در خود صرافی، همان چت‌آیدی صرافی در اولویت قرار می‌گیرد.</span>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeTelegramTargetsModal()">انصراف</button>
+        <button type="button" class="btn btn-sm" style="flex:2;" onclick="saveTelegramTargetsSettings()">💾 ذخیره چت‌آیدی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال مدیریت صرافی‌ها -->
+  <div id="brokersListModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#0f172a; font-size:1.02rem; font-weight:900;">🏛️ مدیریت و انتخاب صرافی‌ها</h3>
+        <button type="button" class="btn btn-sm" onclick="openBrokerModal(false)">➕ صرافی جدید</button>
+      </div>
+
+      <div class="form-group" style="background:#ecfdf5; padding:10px; border-radius:12px; border:1px solid #a7f3d0;">
+        <label>صرافی فعال فعلی:</label>
+        <select id="modalBrokerSelect" onchange="changeActiveBrokerFromModal()" style="font-weight:900; color:#059669;"></select>
+      </div>
+
+      <div id="brokersListContainer" style="margin-top:10px;"></div>
+      <div style="text-align:left; margin-top:12px;"><button type="button" class="btn btn-secondary btn-sm" onclick="closeBrokersListModal()">بستن</button></div>
+    </div>
+  </div>
+
+  <!-- مدال ویرایش/افزودن صرافی -->
+  <div id="brokerModal" class="modal-backdrop" style="z-index:9900;">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 id="brokerModalTitle" style="color:#0f172a; font-size:1.02rem; font-weight:900;">افزودن صرافی جدید</h3>
+      <input type="hidden" id="editBrokerModalId">
+      <div class="form-group" style="margin-top:10px;"><label>نام صرافی:</label><input type="text" id="brokerName"></div>
+      <div class="form-group"><label>تلفن تماس / واتساپ:</label><input type="text" id="brokerPhone" dir="ltr"></div>
+      <div class="form-group"><label>شهر:</label><input type="text" id="brokerCity"></div>
+      <div class="form-group">
+        <label>چت‌آیدی مستقل این صرافی:</label>
+        <input type="text" id="brokerChatId" dir="ltr" placeholder="چت‌آیدی اختصاصی همین صرافی">
+        <span class="field-hint">هر صرافی چت‌آیدی مستقل خود را دارد.</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeBrokerModal()">انصراف</button>
+        <button type="button" class="btn btn-sm" style="flex:2;" onclick="saveBrokerInfo()">ذخیره اطلاعات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال مدیریت عملیات -->
+  <div id="opTypeManagerModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:390px;">
+      <h3 style="color:#0f172a; font-size:1.02rem; font-weight:900;">⚙️ مدیریت انواع عملیات</h3>
+      <div class="form-group" style="margin-top:10px;">
+        <label>عنوان عملیات جدید:</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="newOpTypeInput" placeholder="مثلاً حواله بانکی...">
+          <button type="button" class="btn btn-sm" onclick="addNewOperationType()">+ افزودن</button>
+        </div>
+      </div>
+      <div id="opTypesListContainer" style="max-height:170px; overflow-y:auto; margin:8px 0;"></div>
+      <div style="text-align:left;"><button type="button" class="btn btn-secondary btn-sm" onclick="closeOpTypeManagerModal()">بستن</button></div>
+    </div>
+  </div>
+
+  <!-- مدال مدیریت آدرس‌ها -->
+  <div id="addressDashboardModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 style="color:#0f172a; font-size:1.02rem; font-weight:900;">📍 لیست آدرس‌های صرافی فعال</h3>
+      <div class="form-group" style="margin-top:10px;">
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="newAddressInput" placeholder="آدرس جدید...">
+          <button type="button" class="btn btn-sm" onclick="saveNewAddress()">+ ذخیره</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <input type="text" id="searchAddressInput" placeholder="🔍 جستجو در آدرس‌ها..." oninput="renderSavedAddresses()">
+      </div>
+      <div id="savedAddressesList" style="max-height:210px; overflow-y:auto; margin-top:8px;"></div>
+      <div style="text-align:left; margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" onclick="closeAddressDashboardModal()">بستن</button></div>
+    </div>
+  </div>
+
+  <script>
+    // تنظیمات Supabase فقط از متغیرهای محیطی Vercel (/api/env) خوانده می‌شود
+    let SUPABASE_URL = "";
+    let SUPABASE_KEY = "";
+    let _supabase = null;
+    let runtimeConfigPromise = null;
+
+    const MASTER_ADMIN_EMAIL = "mohammadsharifkarimi4@gmail.com";
+    const MASTER_ADMIN_ID = "master_owner";
+
+    let allBrokers = [];
+    let allAccounts = [];
+    let allAccountTxs = [];
+    let allAdmins = [];
+    let brokerTxs = [];
+    let customOpTypes = ["معامله", "حواله", "دریافت", "پرداخت", "تسویه"];
+    let savedAddresses = [];
+
+    let selectedDirection = "بستانکار";
+    let selectedCurrency = "USD";
+    let currentCalcMode = 'divide';
+    let selectedCustomerDirection = null;
+    let selectedBrokerTxId = null;
+    let activeBrokerId = null;
+    let selectedAccountId = null;
+    let selectedAccountTxDirection = "بستانکار";
+    let selectedAccountTxId = null;
+    let currentLoggedInAdmin = null;
+    let isFormDirty = false;
+    let isLedgerTableOpen = false;
+    let isTxFormOpen = false;
+    let previousViewId = null;
+    let currentViewId = 'viewOverview';
+
+    function toEnglishDigits(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[۰-۹٠-٩]/g, function (d) {
+        return d.charCodeAt(0) >= 1776 ? d.charCodeAt(0) - 1776 : d.charCodeAt(0) - 1632;
+      });
+    }
+
+    function normalizeChatId(rawChatId) {
+      if (rawChatId === null || rawChatId === undefined) return '';
+      let cleaned = toEnglishDigits(String(rawChatId)).trim();
+      cleaned = cleaned.replace(/[‎‏\s]/g, '');
+      return cleaned;
+    }
+
+    function formatChatTargetLabel(chatId) {
+      let norm = normalizeChatId(chatId);
+      if (!norm || norm === '-') return '-';
+      let isGroup = norm.startsWith('-100') || (norm.startsWith('-') && norm.length > 10);
+      return `${norm} (${isGroup ? 'گروه' : 'شخصی'})`;
+    }
+
+    function getAccountId(acc) {
+      return acc.AccountID || acc.accountid || acc.id || '';
+    }
+
+    function getAccountName(acc) {
+      return acc.Name || acc.name || 'بدون نام';
+    }
+
+    function getAccountPhone(acc) {
+      return acc.Phone || acc.phone || '';
+    }
+
+    function getAccountChatId(acc) {
+      return acc.ChatID || acc.chatid || '';
+    }
+
+    function getAccountCreator(acc) {
+      return String(acc.CreatedBy || acc.createdby || acc.AdminID || acc.adminid || '').trim();
+    }
+
+    async function ensureSupabaseClient() {
+      if (_supabase) return _supabase;
+      if (!runtimeConfigPromise) {
+        runtimeConfigPromise = (async () => {
+          try {
+            const resp = await fetch("/api/env", { cache: "no-store" });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const cfg = await resp.json();
+            SUPABASE_URL = String(cfg.supabaseUrl || "").trim();
+            SUPABASE_KEY = String(cfg.supabaseKey || "").trim();
+          } catch (e) {
+            console.error("خطا در دریافت تنظیمات Supabase از Vercel (/api/env):", e);
+            runtimeConfigPromise = null;
+            return null;
+          }
+          if (!SUPABASE_URL || !SUPABASE_KEY) {
+            runtimeConfigPromise = null;
+            return null;
+          }
+          if (window.supabase) {
+            _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          }
+          return _supabase;
+        })();
+      }
+      return await runtimeConfigPromise;
+    }
+
+    function playBeep(type = 'click') {
+      try {
+        if ("vibrate" in navigator) {
+          navigator.vibrate(type === 'success' ? [50, 50, 50] : 35);
+        }
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = type === 'success' ? 880 : 580;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    window.onload = async function() {
+      let savedSession = localStorage.getItem("adminAuthSessionData");
+      if (!savedSession) {
+        window.location.href = "admin.html";
+        return;
+      }
+      try {
+        currentLoggedInAdmin = JSON.parse(savedSession);
+        document.getElementById("txDate").value = new Date().toISOString().split('T')[0];
+        document.getElementById("accTxDate").value = new Date().toISOString().split('T')[0];
+
+        const client = await ensureSupabaseClient();
+        if (!client) {
+          document.getElementById("activeBrokerSubTitle").innerText = "⚠️ خطا در دریافت تنظیمات از سرور Vercel";
+          alert("⚠️ اتصال به دیتابیس برقرار نشد. لطفاً متغیرهای SUPABASE_URL و SUPABASE_KEY را بررسی کنید.");
+          return;
+        }
+
+        await fetchLatestAdminInfo();
+        await syncTelegramTargetsFromDatabase();
+        await loadInitialData();
+      } catch(e) {
+        console.error(e);
+        localStorage.removeItem("adminAuthSessionData");
+        window.location.href = "admin.html";
+      }
+
+      window.history.replaceState({ view: 'viewOverview' }, '');
+      window.onpopstate = function(event) {
+        if (isFormDirty) {
+          if (!confirm("تراکنش در حال پر شدن است و ذخیره نشده است. آیا می‌خواهید خارج شوید؟")) {
+            window.history.pushState({ view: 'viewRegisterAndLedger' }, '');
+            return;
+          }
+        }
+        isFormDirty = false;
+        if (event.state && event.state.view) {
+          switchView(event.state.view, false);
+        } else {
+          switchView('viewOverview', false);
+        }
+      };
+    };
+
+    function handleLogout() {
+      if (isFormDirty) {
+        if (!confirm("فرم تراکنش ذخیره نشده است. آیا مایل به خروج هستید؟")) return;
+      }
+      playBeep('click');
+      localStorage.removeItem("adminAuthSessionData");
+      window.location.href = "admin.html";
+    }
+
+    async function fetchLatestAdminInfo() {
+      const client = await ensureSupabaseClient();
+      if (!client || !currentLoggedInAdmin) return;
+      let isMaster = currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+      if (isMaster) return;
+
+      try {
+        const { data: admins } = await client.from('admins').select('*');
+        if (admins) {
+          let found = admins.find(a => String(a.AdminID || a.adminid || a.id) === String(currentLoggedInAdmin.id));
+          if (found) currentLoggedInAdmin = found;
+        }
+      } catch(e) {}
+    }
+
+    function getAdminStorageKeys() {
+      let adminKey = "master_owner";
+      if (currentLoggedInAdmin) {
+        let isMaster = currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+        adminKey = isMaster ? "master_owner" : String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id);
+      }
+      return { personalChatKey: `broker_personal_chatid_${adminKey}` };
+    }
+
+    async function syncTelegramTargetsFromDatabase() {
+      if (!currentLoggedInAdmin) return;
+      let keys = getAdminStorageKeys();
+      let isMaster = currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+
+      if (!localStorage.getItem(keys.personalChatKey)) {
+        let dbChat = normalizeChatId(currentLoggedInAdmin.ChatID || currentLoggedInAdmin.chatid || "");
+        if (dbChat) {
+          localStorage.setItem(keys.personalChatKey, dbChat);
+        } else if (isMaster) {
+          const client = await ensureSupabaseClient();
+          if (client) {
+            try {
+              const { data } = await client.from('owner_settings').select('chat_id').eq('id', MASTER_ADMIN_ID).maybeSingle();
+              if (data && data.chat_id) {
+                localStorage.setItem(keys.personalChatKey, normalizeChatId(data.chat_id));
+              }
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    function getTelegramDispatchTargets(currentBroker) {
+      let brokerChat = currentBroker ? normalizeChatId(currentBroker.chatid || "") : "";
+      if (brokerChat) return [brokerChat];
+      let keys = getAdminStorageKeys();
+      let fallbackPersonalChat = normalizeChatId(localStorage.getItem(keys.personalChatKey) || "");
+      return fallbackPersonalChat ? [fallbackPersonalChat] : [];
+    }
+
+    function openTelegramTargetsModal() {
+      playBeep('click');
+      let keys = getAdminStorageKeys();
+      let isMaster = currentLoggedInAdmin && currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+      let adminLabel = currentLoggedInAdmin ? (currentLoggedInAdmin.Name || currentLoggedInAdmin.name || 'همکار') : '';
+      document.getElementById("telegramTargetsModalTitle").innerText = isMaster
+        ? "⚙️ چت‌آیدی تلگرام مالک"
+        : `⚙️ چت‌آیدی تلگرام ادمین (${adminLabel})`;
+
+      document.getElementById("personalChatIdInput").value = normalizeChatId(localStorage.getItem(keys.personalChatKey) || "");
+      document.getElementById("telegramTargetsModal").style.display = "flex";
+    }
+
+    function closeTelegramTargetsModal() {
+      document.getElementById("telegramTargetsModal").style.display = "none";
+    }
+
+    async function saveTelegramTargetsSettings() {
+      let personalId = normalizeChatId(document.getElementById("personalChatIdInput").value);
+      let keys = getAdminStorageKeys();
+      localStorage.setItem(keys.personalChatKey, personalId);
+      playBeep('success');
+      alert("✅ تنظیمات چت‌آیدی ذخیره شد!");
+      closeTelegramTargetsModal();
+    }
+
+    async function loadInitialData() {
+      const client = await ensureSupabaseClient();
+      if (!client || !currentLoggedInAdmin) return;
+      showSync(true);
+      try {
+        const [bRes, aRes, tRes, opRes, admRes] = await Promise.all([
+          client.from('brokers').select('*'),
+          client.from('accounts').select('*'),
+          client.from('transactions').select('*'),
+          client.from('operation_types').select('*'),
+          client.from('admins').select('*')
+        ]);
+
+        let rawBrokers = bRes.data || [];
+        let rawAccounts = aRes.data || [];
+        allAccountTxs = tRes.data || [];
+        if (admRes.data) allAdmins = admRes.data;
+
+        let isMaster = currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+        let currentAdminId = String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id);
+
+        if (isMaster) {
+          allAccounts = rawAccounts.filter(acc => {
+            let creator = getAccountCreator(acc);
+            return creator === MASTER_ADMIN_ID || creator === "" || creator === "master_owner";
+          });
+          allBrokers = rawBrokers.filter(b => {
+            let creator = String(b.CreatedBy || b.createdby || b.AdminID || b.adminid || '').trim();
+            return creator === MASTER_ADMIN_ID || creator === "" || creator === "master_owner" || creator === "null";
+          });
+        } else {
+          allAccounts = rawAccounts.filter(acc => getAccountCreator(acc) === currentAdminId);
+          allBrokers = rawBrokers.filter(b => {
+            let creator = String(b.CreatedBy || b.createdby || b.AdminID || b.adminid || '').trim();
+            return creator === currentAdminId;
+          });
+        }
+
+        if (opRes.data && opRes.data.length > 0) {
+          customOpTypes = opRes.data.map(o => o.name || o.title).filter(Boolean);
+        }
+
+        let savedBroker = localStorage.getItem("lastActiveBrokerId");
+        if (savedBroker && allBrokers.some(b => String(b.broker_id) === String(savedBroker))) {
+          activeBrokerId = savedBroker;
+        } else if (allBrokers.length > 0) {
+          activeBrokerId = allBrokers[0].broker_id;
+        } else {
+          activeBrokerId = null;
+        }
+
+        if (!selectedAccountId && allAccounts.length > 0) {
+          selectedAccountId = getAccountId(allAccounts[0]);
+        } else if (selectedAccountId && !allAccounts.some(a => String(getAccountId(a)) === String(selectedAccountId))) {
+          selectedAccountId = allAccounts.length > 0 ? getAccountId(allAccounts[0]) : null;
+        }
+
+        populateOpTypeSelect();
+        resetTransactionFormClean(false);
+        renderAccountsWorkspace();
+
+        if (activeBrokerId) {
+          await loadBrokerTransactions();
+        } else {
+          document.getElementById("mainHeaderTitle").innerText = `صرافی فعال`;
+          document.getElementById("activeBrokerSubTitle").innerText = `هیچ صرافی‌ای ثبت نشده است`;
+          document.getElementById("menuBrokerTitle").innerText = `بدون صرافی فعال`;
+          document.getElementById("menuBrokerMeta").innerText = `از گزینه زیر صرافی جدید اضافه کنید`;
+          brokerTxs = [];
+          renderBrokerStatsAndTxs();
+        }
+      } catch (e) { console.error(e); }
+      finally { showSync(false); }
+    }
+
+    async function reloadAccountsAndTransactions() {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      showSync(true);
+      try {
+        const [aRes, tRes] = await Promise.all([
+          client.from('accounts').select('*'),
+          client.from('transactions').select('*')
+        ]);
+        let rawAccounts = aRes.data || [];
+        allAccountTxs = tRes.data || [];
+
+        let isMaster = currentLoggedInAdmin.email && currentLoggedInAdmin.email.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+        let currentAdminId = String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id);
+
+        if (isMaster) {
+          allAccounts = rawAccounts.filter(acc => {
+            let creator = getAccountCreator(acc);
+            return creator === MASTER_ADMIN_ID || creator === "" || creator === "master_owner";
+          });
+        } else {
+          allAccounts = rawAccounts.filter(acc => getAccountCreator(acc) === currentAdminId);
+        }
+
+        renderAccountsWorkspace();
+        playBeep('success');
+      } finally { showSync(false); }
+    }
+
+    function updateActiveBottomNav(viewId) {
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+      if (viewId === 'viewOverview') {
+        document.getElementById('navBtnHome').classList.add('active');
+      } else if (viewId === 'viewRegisterAndLedger' || viewId === 'viewTransactionDetail') {
+        document.getElementById('navBtnRegister').classList.add('active');
+      } else if (viewId === 'viewAccounts') {
+        document.getElementById('navBtnCustomers').classList.add('active');
+      } else if (viewId === 'viewAccountMenu') {
+        document.getElementById('navBtnAccount').classList.add('active');
+      }
+    }
+
+    function toggleTransactionFormVisibility(forceOpen = null) {
+      playBeep('click');
+      const bodyEl = document.getElementById("txFormCollapsibleBody");
+      const btnEl = document.getElementById("toggleTxFormBtn");
+      if (!bodyEl) return;
+
+      isTxFormOpen = (typeof forceOpen === 'boolean') ? forceOpen : !isTxFormOpen;
+      if (isTxFormOpen) {
+        bodyEl.classList.add("is-open");
+        if (btnEl) btnEl.innerHTML = "🔼 بستن فرم تراکنش";
+      } else {
+        bodyEl.classList.remove("is-open");
+        if (btnEl) btnEl.innerHTML = "➕ ایجاد تراکنش";
+      }
+    }
+
+    function toggleLedgerTableVisibility(forceOpen = null) {
+      playBeep('click');
+      const bodyEl = document.getElementById("ledgerCollapsibleBody");
+      const btnEl = document.getElementById("toggleLedgerTableBtn");
+      if (!bodyEl) return;
+
+      isLedgerTableOpen = (typeof forceOpen === 'boolean') ? forceOpen : !isLedgerTableOpen;
+      if (isLedgerTableOpen) {
+        bodyEl.classList.add("is-open");
+        if (btnEl) btnEl.innerHTML = "🔼 بستن جدول تراکنش‌ها";
+      } else {
+        bodyEl.classList.remove("is-open");
+        if (btnEl) btnEl.innerHTML = "📂 باز کردن جدول تراکنش‌ها";
+      }
+    }
+
+    function goBackPreviousView() {
+      playBeep('click');
+      if (isFormDirty) {
+        if (!confirm("تراکنش در حال پر شدن است و ذخیره نشده است. آیا می‌خواهید خارج شوید؟")) {
+          return;
+        }
+        isFormDirty = false;
+      }
+      if (previousViewId && previousViewId !== currentViewId) {
+        switchView(previousViewId, true);
+      } else if (currentViewId !== 'viewOverview') {
+        switchView('viewOverview', true);
+      } else if (window.history.length > 1) {
+        window.history.back();
+      }
+    }
+
+    function switchView(viewId, pushHistory = true) {
+      playBeep('click');
+      if (currentViewId && currentViewId !== viewId) {
+        previousViewId = currentViewId;
+      }
+      currentViewId = viewId;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const targetEl = document.getElementById(viewId);
+      if (targetEl) targetEl.classList.add('active');
+
+      if (viewId === 'viewRegisterAndLedger') {
+        if (!isLedgerTableOpen) {
+          const bodyEl = document.getElementById("ledgerCollapsibleBody");
+          const btnEl = document.getElementById("toggleLedgerTableBtn");
+          if (bodyEl) bodyEl.classList.remove("is-open");
+          if (btnEl) btnEl.innerHTML = "📂 باز کردن جدول تراکنش‌ها";
+        }
+        if (!isTxFormOpen) {
+          const formBodyEl = document.getElementById("txFormCollapsibleBody");
+          const formBtnEl = document.getElementById("toggleTxFormBtn");
+          if (formBodyEl) formBodyEl.classList.remove("is-open");
+          if (formBtnEl) formBtnEl.innerHTML = "➕ ایجاد تراکنش";
+        }
+      } else if (viewId === 'viewAccounts') {
+        renderAccountsWorkspace();
+      }
+
+      updateActiveBottomNav(viewId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pushHistory) {
+        window.history.pushState({ view: viewId }, '');
+      }
+    }
+
+    function openAddTransactionWithPreset(directionPreset) {
+      resetTransactionFormClean(false);
+      setDirection(directionPreset);
+      isFormDirty = false;
+      isTxFormOpen = true;
+      switchView('viewRegisterAndLedger');
+      const bodyEl = document.getElementById("txFormCollapsibleBody");
+      const btnEl = document.getElementById("toggleTxFormBtn");
+      if (bodyEl) bodyEl.classList.add("is-open");
+      if (btnEl) btnEl.innerHTML = "🔼 بستن فرم تراکنش";
+      setTimeout(() => {
+        const amtInput = document.getElementById("amtInitial");
+        if (amtInput) amtInput.focus();
+      }, 150);
+    }
+
+    function resetTransactionFormClean(withConfirm = true) {
+      if (withConfirm && isFormDirty) {
+        if (!confirm("⚠️ اطلاعات فرم ذخیره نشده است. آیا می‌خواهید فرم را پاک کنید؟")) return;
+      }
+      isFormDirty = false;
+      document.getElementById("editBrokerTxId").value = "";
+      document.getElementById("editCustomerTxId").value = "";
+      document.getElementById("formTitle").innerText = "📝 ثبت معامله جدید صرافی";
+      document.getElementById("txDate").value = new Date().toISOString().split('T')[0];
+      document.getElementById("amtInitial").value = "";
+
+      let lastRate = "";
+      if (brokerTxs.length > 0) {
+        let lastTxWithRate = brokerTxs.slice().reverse().find(t => t.exchange_rate);
+        if (lastTxWithRate && lastTxWithRate.exchange_rate) {
+          lastRate = lastTxWithRate.exchange_rate;
+        }
+      }
+      document.getElementById("exchangeRate").value = lastRate;
+
+      document.getElementById("amtFinal").value = "";
+      document.getElementById("txDesc").value = "";
+      document.getElementById("txAddress").value = "";
+      document.getElementById("custSearchInput").value = "";
+      document.getElementById("custNameInput").value = "";
+      document.getElementById("custPhoneInput").value = "";
+      document.getElementById("selectedCustId").value = "";
+      document.getElementById("custAmount").value = "";
+      document.getElementById("custWalletType").value = "";
+      document.getElementById("customerBox").style.display = "none";
+
+      setDirection('بستانکار');
+      setCurrency('USD');
+      setCalcMode('divide');
+
+      selectedCustomerDirection = null;
+      document.getElementById("btnCustCreditor").className = "btn-opt";
+      document.getElementById("btnCustDebtor").className = "btn-opt";
+      isFormDirty = false;
+    }
+
+    function markFormDirty() { isFormDirty = true; }
+    function toggleFilterDrawer() {
+      playBeep('click');
+      const el = document.getElementById("filterDrawer");
+      el.style.display = (el.style.display === "none" || !el.style.display) ? "block" : "none";
+    }
+
+    function syncDateFilters(which, val) {
+      if (which === 'from') {
+        document.getElementById("filterDateFrom").value = val;
+        if (document.getElementById("filterDateFromTx")) document.getElementById("filterDateFromTx").value = val;
+      } else {
+        document.getElementById("filterDateTo").value = val;
+        if (document.getElementById("filterDateToTx")) document.getElementById("filterDateToTx").value = val;
+      }
+      renderBrokerStatsAndTxs();
+    }
+
+    function extractDateOnly(rawDate) {
+      if (!rawDate) return 'بدون تاریخ';
+      let s = toEnglishDigits(String(rawDate)).trim();
+      if (s.includes('T')) return s.split('T')[0];
+      if (s.includes(' ')) return s.split(' ')[0];
+      return s.slice(0, 10);
+    }
+
+    function extractTimeOnly(rawDate) {
+      if (!rawDate) return '';
+      let s = String(rawDate).trim();
+      if (!s.includes('T') && !s.includes(' ')) return '';
+      let d = new Date(s);
+      if (isNaN(d.getTime())) return '';
+      let hh = String(d.getHours()).padStart(2, '0');
+      let mm = String(d.getMinutes()).padStart(2, '0');
+      let ss = String(d.getSeconds()).padStart(2, '0');
+      if (hh === '00' && mm === '00' && ss === '00') return '';
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function getTxTimestamp(tx) {
+      let raw = tx.date || tx.Date || tx.created_at || '';
+      if (!raw) return 0;
+      let s = toEnglishDigits(String(raw)).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        let t = new Date(s + 'T00:00:00').getTime();
+        return isNaN(t) ? 0 : t;
+      }
+      let t = new Date(s).getTime();
+      return isNaN(t) ? 0 : t;
+    }
+
+    function sortBrokerTxsChronologically(list, ascending = true) {
+      return list.slice().sort((a, b) => {
+        let ta = getTxTimestamp(a);
+        let tb = getTxTimestamp(b);
+        if (ta !== tb) return ascending ? (ta - tb) : (tb - ta);
+        let ca = a.created_at ? new Date(a.created_at).getTime() : 0;
+        let cb = b.created_at ? new Date(b.created_at).getTime() : 0;
+        if (!isNaN(ca) && !isNaN(cb) && ca !== cb) return ascending ? (ca - cb) : (cb - ca);
+        return ascending
+          ? String(a.broker_tx_id || a.TransID || '').localeCompare(String(b.broker_tx_id || b.TransID || ''))
+          : String(b.broker_tx_id || b.TransID || '').localeCompare(String(a.broker_tx_id || a.TransID || ''));
+      });
+    }
+
+    async function loadBrokerTransactions() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeBrokerId) return;
+
+      localStorage.setItem("lastActiveBrokerId", activeBrokerId);
+      const currentBroker = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
+
+      let bName = currentBroker ? currentBroker.name : 'انتخاب صرافی';
+      let bMeta = currentBroker ? `${currentBroker.city || 'بدون شهر'} | تلفن: ${currentBroker.phone || '-'}` : '';
+      let firstChar = bName ? bName.trim().charAt(0) : '🏛️';
+
+      document.getElementById("headerBrokerAvatar").innerText = firstChar;
+      document.getElementById("mainHeaderTitle").innerText = bName;
+      document.getElementById("activeBrokerSubTitle").innerText = bMeta;
+      document.getElementById("menuBrokerTitle").innerText = bName;
+      document.getElementById("menuBrokerMeta").innerText = bMeta;
+
+      loadBrokerAddressesFromDatabase(currentBroker);
+
+      const { data } = await client.from('broker_transactions').select('*').eq('broker_id', activeBrokerId);
+      brokerTxs = sortBrokerTxsChronologically(data || [], true);
+
+      if (!document.getElementById("editBrokerTxId").value) {
+        let lastTxWithRate = brokerTxs.slice().reverse().find(t => t.exchange_rate);
+        if (lastTxWithRate && lastTxWithRate.exchange_rate && !document.getElementById("exchangeRate").value) {
+          document.getElementById("exchangeRate").value = lastTxWithRate.exchange_rate;
+        }
+      }
+
+      renderBrokerStatsAndTxs();
+    }
+
+    function toggleAdvTxFilters() {
+      playBeep('click');
+      const panel = document.getElementById("advTxFilterPanel");
+      panel.style.display = (panel.style.display === "none" || !panel.style.display) ? "block" : "none";
+    }
+
+    function clearDateFilter() {
+      playBeep('click');
+      document.getElementById("filterDateFrom").value = "";
+      document.getElementById("filterDateTo").value = "";
+      if (document.getElementById("filterDateFromTx")) document.getElementById("filterDateFromTx").value = "";
+      if (document.getElementById("filterDateToTx")) document.getElementById("filterDateToTx").value = "";
+      renderBrokerStatsAndTxs();
+    }
+
+    function clearAllTxFilters() {
+      playBeep('click');
+      document.getElementById("filterDateFrom").value = "";
+      document.getElementById("filterDateTo").value = "";
+      if (document.getElementById("filterDateFromTx")) document.getElementById("filterDateFromTx").value = "";
+      if (document.getElementById("filterDateToTx")) document.getElementById("filterDateToTx").value = "";
+      document.getElementById("txSearchInput").value = "";
+      if (document.getElementById("filterTxDirection")) document.getElementById("filterTxDirection").value = "all";
+      if (document.getElementById("filterTxCurrency")) document.getElementById("filterTxCurrency").value = "all";
+      if (document.getElementById("filterTxOpType")) document.getElementById("filterTxOpType").value = "all";
+      if (document.getElementById("filterTxSortOrder")) document.getElementById("filterTxSortOrder").value = "newest";
+      renderBrokerStatsAndTxs();
+    }
+
+    function getFilteredTxs() {
+      let dateFrom = document.getElementById("filterDateFrom").value;
+      let dateTo = document.getElementById("filterDateTo").value;
+      let query = toEnglishDigits((document.getElementById("txSearchInput").value || "").trim().toLowerCase());
+      let dirFilter = document.getElementById("filterTxDirection") ? document.getElementById("filterTxDirection").value : "all";
+      let currFilter = document.getElementById("filterTxCurrency") ? document.getElementById("filterTxCurrency").value : "all";
+      let opFilter = document.getElementById("filterTxOpType") ? document.getElementById("filterTxOpType").value : "all";
+
+      let hasActiveFilter = Boolean(dateFrom || dateTo || query || dirFilter !== "all" || currFilter !== "all" || opFilter !== "all");
+      let clearBtn = document.getElementById("clearTxSearchBtn");
+      if (clearBtn) clearBtn.style.display = hasActiveFilter ? "block" : "none";
+
+      let chronologicalAll = sortBrokerTxsChronologically(brokerTxs, true);
+      let rowNumMap = {};
+      chronologicalAll.forEach((t, i) => {
+        rowNumMap[String(t.broker_tx_id)] = i + 1;
+      });
+
+      let filtered = chronologicalAll.filter(tx => {
+        let txDateOnly = extractDateOnly(tx.date);
+        if (dateFrom && txDateOnly < dateFrom) return false;
+        if (dateTo && txDateOnly > dateTo) return false;
+        if (dirFilter !== "all" && tx.direction !== dirFilter) return false;
+        if (currFilter !== "all" && String(tx.currency || "").toUpperCase() !== currFilter.toUpperCase()) return false;
+        if (opFilter !== "all" && tx.operation_type !== opFilter) return false;
+
+        if (query) {
+          let rowNumStr = String(rowNumMap[String(tx.broker_tx_id)] || "");
+          let matchRow = rowNumStr === query || `#${rowNumStr}` === query;
+          let matchId = String(tx.broker_tx_id || "").toLowerCase().includes(query);
+          let matchDesc = String(tx.description || "").toLowerCase().includes(query);
+          let matchOp = String(tx.operation_type || "").toLowerCase().includes(query);
+          let matchAmt = toEnglishDigits(String(tx.amount_final || tx.amount_initial || "")).includes(query);
+          let matchAddr = String(tx.address_dashboard || "").toLowerCase().includes(query);
+          let matchDate = txDateOnly.includes(query);
+          if (!matchRow && !matchId && !matchDesc && !matchOp && !matchAmt && !matchAddr && !matchDate) return false;
+        }
+        return true;
+      });
+
+      filtered.forEach(t => { t._permanentRowNum = rowNumMap[String(t.broker_tx_id)]; });
+      let sortOrder = document.getElementById("filterTxSortOrder") ? document.getElementById("filterTxSortOrder").value : "newest";
+      return sortBrokerTxsChronologically(filtered, sortOrder === "oldest");
+    }
+
+    function renderBrokerStatsAndTxs() {
+      let filtered = getFilteredTxs();
+      renderBrokerStats(filtered);
+      renderRecentOverviewTxs(filtered);
+      renderBrokerTxList(filtered);
+    }
+
+    function renderBrokerStats(filteredTxs) {
+      let currencyTotals = {};
+      filteredTxs.forEach(tx => {
+        let curr = (tx.currency || 'USD').toUpperCase();
+        let dir = tx.direction || '';
+        let amt = parseFloat(tx.amount_final || tx.amount_initial) || 0;
+
+        if (!currencyTotals[curr]) currencyTotals[curr] = { creditor: 0, debtor: 0 };
+        if (dir === 'بستانکار') currencyTotals[curr].creditor += amt;
+        if (dir === 'بدهکار') currencyTotals[curr].debtor += amt;
+      });
+
+      const grid = document.getElementById("brokerStatsGrid");
+      grid.innerHTML = "";
+
+      if (Object.keys(currencyTotals).length === 0) {
+        grid.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.86rem; font-weight:700; padding:18px; background:rgba(255,255,255,0.7); border-radius:14px;">هنوز تراکنشی برای نمایش موجودی ثبت نشده است</div>`;
+        return;
+      }
+
+      for (let curr in currencyTotals) {
+        let cred = currencyTotals[curr].creditor;
+        let debt = currencyTotals[curr].debtor;
+        let net = cred - debt;
+        let netColor = net > 0 ? '#059669' : (net < 0 ? '#dc2626' : '#475569');
+        let statusText = net > 0 ? 'بستانکار +' : (net < 0 ? 'بدهکار -' : 'تسویه');
+        let pillClass = net > 0 ? 'curr-status-cred' : (net < 0 ? 'curr-status-debt' : 'curr-status-zero');
+
+        grid.innerHTML += `
+          <div class="curr-balance-box">
+            <div class="curr-balance-header">
+              <span class="curr-tag">${curr}</span>
+              <span class="curr-status-pill ${pillClass}">${statusText}</span>
+            </div>
+            <div class="curr-net-val" style="color:${netColor};" dir="ltr">
+              ${toEnglishDigits(Math.abs(net).toLocaleString())} <span style="font-size:0.82rem;">${curr}</span>
+            </div>
+            <div class="curr-sub-row">
+              <span style="color:#059669;">بستانکار: ${toEnglishDigits(cred.toLocaleString())}</span>
+              <span style="color:#dc2626;">بدهکار: ${toEnglishDigits(debt.toLocaleString())}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderRecentOverviewTxs(filteredTxs) {
+      const container = document.getElementById("recentOverviewTxList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      let newestFirst = sortBrokerTxsChronologically(filteredTxs, false).slice(0, 5);
+      if (newestFirst.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:20px 10px; color:#64748b;">
+            <div style="font-size:2rem; margin-bottom:6px;">🕒</div>
+            <div style="font-weight:900; color:#0f172a; margin-bottom:4px;">هنوز تراکنشی ندارید</div>
+            <div style="font-size:0.78rem;">پس از ثبت اولین معامله، آخرین سوابق اینجا نمایش داده می‌شود</div>
+          </div>
+        `;
+        return;
+      }
+
+      newestFirst.forEach(tx => {
+        let isCred = tx.direction === 'بستانکار';
+        let amtStr = toEnglishDigits((tx.amount_final || tx.amount_initial || 0).toLocaleString());
+        let dateStr = toEnglishDigits(extractDateOnly(tx.date));
+
+        container.innerHTML += `
+          <div class="recent-tx-item" onclick="selectBrokerTx('${tx.broker_tx_id}')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:38px; height:38px; border-radius:12px; background:${isCred ? '#dcfce7' : '#fee2e2'}; color:${isCred ? '#059669' : '#dc2626'}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1rem;">
+                ${isCred ? '↙️' : '↗️'}
+              </div>
+              <div>
+                <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">${tx.operation_type} <span style="font-size:0.74rem; color:#64748b; font-weight:700;">(${dateStr})</span></div>
+                <div style="font-size:0.76rem; color:#64748b; max-width:190px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tx.description || tx.address_dashboard || 'بدون شرح'}</div>
+              </div>
+            </div>
+            <div style="text-align:left;" dir="ltr">
+              <div style="font-weight:900; font-size:0.92rem; color:${isCred ? '#059669' : '#dc2626'};">
+                ${isCred ? '+' : '-'}${amtStr} ${tx.currency}
+              </div>
+              <div style="font-size:0.7rem; color:#64748b; font-weight:700;">#${toEnglishDigits(tx._permanentRowNum || '')}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function getPersianDayName(dateStr) {
+      try {
+        let d = new Date(dateStr + 'T12:00:00');
+        if (isNaN(d.getTime())) return '';
+        const days = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+        return days[d.getDay()];
+      } catch (e) { return ''; }
+    }
+
+    function renderBrokerTxList(filteredTxs) {
+      const container = document.getElementById("brokerTxList");
+      document.getElementById("txCountBadge").innerText = `${toEnglishDigits(filteredTxs.length)} تراکنش`;
+      container.innerHTML = "";
+
+      if (filteredTxs.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px; font-weight:bold; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1; width:100%;">هیچ تراکنشی با این مشخصات یافت نشد</div>`;
+        return;
+      }
+
+      let groups = [];
+      let groupMap = {};
+
+      filteredTxs.forEach(tx => {
+        let dayKey = extractDateOnly(tx.date);
+        if (!groupMap[dayKey]) {
+          groupMap[dayKey] = { date: dayKey, items: [] };
+          groups.push(groupMap[dayKey]);
+        }
+        groupMap[dayKey].items.push(tx);
+      });
+
+      groups.forEach(group => {
+        let dayName = getPersianDayName(group.date);
+        let dayTitle = dayName ? `${dayName} — ${toEnglishDigits(group.date)}` : toEnglishDigits(group.date);
+
+        let rowsHtml = "";
+        group.items.forEach((tx, idx) => {
+          let txNum = tx._permanentRowNum || (idx + 1);
+          let isCred = tx.direction === 'بستانکار';
+          let rowClass = isCred ? 'row-creditor' : 'row-debtor';
+          let badgeClass = isCred ? 'tx-badge-cred' : 'tx-badge-debt';
+          let timeStr = extractTimeOnly(tx.date);
+          let amtDisplay = toEnglishDigits((tx.amount_final || tx.amount_initial || 0).toLocaleString());
+          let rateSub = tx.exchange_rate ? `<div style="font-size:0.68rem; color:#64748b;">اولیه: ${toEnglishDigits((tx.amount_initial || 0).toLocaleString())} | نرخ: ${toEnglishDigits(tx.exchange_rate)}</div>` : '';
+          let descTitle = [tx.description, tx.address_dashboard ? `مقصد: ${tx.address_dashboard}` : ''].filter(Boolean).join(' | ');
+
+          rowsHtml += `
+            <tr class="${rowClass}" onclick="selectBrokerTx('${tx.broker_tx_id}')">
+              <td style="white-space:nowrap;">
+                <span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">#${toEnglishDigits(txNum)}</span>
+                <div style="font-size:0.68rem; color:#64748b; margin-top:2px;" dir="ltr">${tx.broker_tx_id}</div>
+              </td>
+              <td style="white-space:nowrap;">
+                <span style="font-weight:800;">${tx.operation_type}</span>
+                ${timeStr ? `<div style="font-size:0.7rem; color:#64748b;" dir="ltr">🕒 ${timeStr}</div>` : ''}
+              </td>
+              <td style="white-space:nowrap;">
+                <span class="tx-badge-dir ${badgeClass}">${tx.direction}</span>
+              </td>
+              <td style="white-space:nowrap;">
+                <b style="color:${isCred ? '#059669' : '#dc2626'}; font-size:0.88rem; font-weight:900;">${amtDisplay}</b>
+                <span style="font-size:0.74rem; font-weight:800; color:#334155;">${tx.currency}</span>
+                ${rateSub}
+              </td>
+              <td class="tx-desc-cell" title="${descTitle.replace(/"/g, '&quot;')}">
+                <span>${tx.description || '-'}</span>
+                ${tx.address_dashboard ? `<span class="tx-addr-sub">📍 ${tx.address_dashboard}</span>` : ''}
+              </td>
+              <td style="white-space:nowrap; text-align:left;" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-warning btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickEditBrokerTx('${tx.broker_tx_id}')" title="ویرایش">✏️</button>
+                <button type="button" class="btn btn-danger btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickDeleteBrokerTx('${tx.broker_tx_id}')" title="حذف">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        let dayTotals = {};
+        group.items.forEach(tx => {
+          let c = (tx.currency || 'USD').toUpperCase();
+          let d = tx.direction || '';
+          let a = parseFloat(tx.amount_final || tx.amount_initial) || 0;
+          if (!dayTotals[c]) dayTotals[c] = { creditor: 0, debtor: 0 };
+          if (d === 'بستانکار') dayTotals[c].creditor += a;
+          if (d === 'بدهکار') dayTotals[c].debtor += a;
+        });
+
+        let summaryParts = [];
+        for (let c in dayTotals) {
+          let cred = dayTotals[c].creditor;
+          let debt = dayTotals[c].debtor;
+          if (cred > 0) summaryParts.push(`<span style="color:#34d399;">بستانکار: ${toEnglishDigits(cred.toLocaleString())} ${c}</span>`);
+          if (debt > 0) summaryParts.push(`<span style="color:#fca5a5;">بدهکار: ${toEnglishDigits(debt.toLocaleString())} ${c}</span>`);
+        }
+        let daySummaryStr = summaryParts.length > 0 ? summaryParts.join(' | ') : 'بدون مبلغ';
+
+        container.innerHTML += `
+          <div class="day-group-header" style="flex-wrap:wrap; gap:4px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span>📅 ${dayTitle}</span>
+              <span class="day-group-badge">${toEnglishDigits(group.items.length)} تراکنش</span>
+            </div>
+            <div style="font-size:0.75rem; font-weight:800; background:rgba(15,23,42,0.65); padding:3px 9px; border-radius:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              ${daySummaryStr}
+            </div>
+          </div>
+          <div class="tx-table-wrapper">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>ردیف / کد</th>
+                  <th>عملیات / ساعت</th>
+                  <th>جهت</th>
+                  <th>مبلغ نهایی</th>
+                  <th>شرح و مقصد</th>
+                  <th style="text-align:left;">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      });
+    }
+
+    // =========================================================================
+    // بخش مدیریت اکانت‌ها (accounts) و تراکنش‌های مشتریان (transactions)
+    // =========================================================================
+    function getAccountBalances(accountId) {
+      let totals = {};
+      allAccountTxs
+        .filter(t => String(t.AccountID || t.accountid || '') === String(accountId))
+        .forEach(t => {
+          let curr = String(t.Currency || t.currency || 'USD').toUpperCase();
+          let dir = t.Direction || t.direction || '';
+          let amt = parseFloat(t.Amount ?? t.amount ?? 0) || 0;
+          if (!totals[curr]) totals[curr] = { creditor: 0, debtor: 0 };
+          if (dir === 'بستانکار') totals[curr].creditor += amt;
+          if (dir === 'بدهکار') totals[curr].debtor += amt;
+        });
+      return totals;
+    }
+
+    function renderAccountsWorkspace() {
+      renderAccountsList();
+      renderSelectedAccountWorkspace();
+    }
+
+    function renderAccountsList() {
+      const container = document.getElementById("accountsListContainer");
+      const badge = document.getElementById("accountsCountBadge");
+      if (!container) return;
+
+      const q = toEnglishDigits((document.getElementById("accountSearchInput")?.value || "").trim().toLowerCase());
+      const filterMode = document.getElementById("accountPushFilter")?.value || "all";
+
+      const filtered = allAccounts.filter(acc => {
+        const id = String(getAccountId(acc));
+        const name = String(getAccountName(acc)).toLowerCase();
+        const phone = toEnglishDigits(String(getAccountPhone(acc))).toLowerCase();
+        const chat = toEnglishDigits(String(getAccountChatId(acc))).toLowerCase();
+        const email = String(acc.AssignedUserEmail || acc.assigneduseremail || '').toLowerCase();
+
+        if (filterMode === "push_on" && !acc.push_enabled) return false;
+        if (filterMode === "chat_set" && !normalizeChatId(chat)) return false;
+        if (filterMode === "selected" && id !== String(selectedAccountId)) return false;
+
+        if (q) {
+          return id.toLowerCase().includes(q) || name.includes(q) || phone.includes(q) || chat.includes(q) || email.includes(q);
+        }
+        return true;
+      });
+
+      if (badge) badge.innerText = `${toEnglishDigits(filtered.length)} حساب`;
+      container.innerHTML = "";
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; background:#f8fafc; border-radius:14px; border:1px dashed #cbd5e1; grid-column:1/-1; font-weight:800;">هیچ حسابی با این فیلتر یافت نشد.</div>`;
+        return;
+      }
+
+      filtered.forEach(acc => {
+        const accId = getAccountId(acc);
+        const isSel = String(accId) === String(selectedAccountId);
+        const txCount = allAccountTxs.filter(t => String(t.AccountID || t.accountid || '') === String(accId)).length;
+        const bals = getAccountBalances(accId);
+        const balChips = Object.entries(bals).map(([curr, v]) => {
+          const net = v.creditor - v.debtor;
+          const color = net > 0 ? '#059669' : (net < 0 ? '#dc2626' : '#475569');
+          return `<span style="font-size:0.72rem; font-weight:800; color:${color}; background:#fff; border:1px solid #e2e8f0; padding:2px 7px; border-radius:8px;" dir="ltr">${net >= 0 ? '+' : '-'}${toEnglishDigits(Math.abs(net).toLocaleString())} ${curr}</span>`;
+        }).join(' ');
+
+        container.innerHTML += `
+          <div class="acc-card ${isSel ? 'selected' : ''}" onclick="selectAccount('${accId}')">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-weight:900; font-size:0.95rem; color:#0f172a;">${escapeHtml(getAccountName(acc))}</div>
+                <div style="font-size:0.74rem; color:#64748b; font-weight:700;" dir="ltr">${escapeHtml(accId)} ${getAccountPhone(acc) ? '• ' + escapeHtml(getAccountPhone(acc)) : ''}</div>
+              </div>
+              <span class="acc-badge-pill">${toEnglishDigits(txCount)} تراکنش</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">
+              ${balChips || '<span style="font-size:0.72rem; color:#94a3b8;">بدون مانده</span>'}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:0.72rem; color:#0284c7; font-weight:700;">
+              <span>${normalizeChatId(getAccountChatId(acc)) ? '✈️ ' + formatChatTargetLabel(getAccountChatId(acc)) : 'بدون ChatID'}</span>
+              <span>${acc.push_enabled ? '🔔 فعال' : ''}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function selectAccount(accountId) {
+      playBeep('click');
+      selectedAccountId = accountId;
+      selectedAccountTxId = null;
+      resetAccountTxForm(false);
+      renderAccountsWorkspace();
+    }
+
+    function renderSelectedAccountWorkspace() {
+      const banner = document.getElementById("selectedAccountBanner");
+      const grid = document.getElementById("accountBalancesGrid");
+      const btnEdit = document.getElementById("btnEditSelectedAccount");
+      const btnDel = document.getElementById("btnDeleteSelectedAccount");
+      const btnAddTx = document.getElementById("btnToggleAccountTxForm");
+
+      const acc = allAccounts.find(a => String(getAccountId(a)) === String(selectedAccountId));
+      if (!acc) {
+        if (btnEdit) btnEdit.disabled = true;
+        if (btnDel) btnDel.disabled = true;
+        if (btnAddTx) btnAddTx.disabled = true;
+        if (banner) {
+          banner.innerHTML = `<div style="font-weight:900; color:#0f172a;">هیچ حسابی انتخاب نشده است</div><div style="font-size:0.8rem; color:#64748b; margin-top:3px;">یک حساب را انتخاب کنید یا با دکمه «➕ حساب جدید» یک حساب بسازید.</div>`;
+        }
+        if (grid) grid.innerHTML = "";
+        const txContainer = document.getElementById("accountTransactionsContainer");
+        if (txContainer) txContainer.innerHTML = "";
+        return;
+      }
+
+      if (btnEdit) btnEdit.disabled = false;
+      if (btnDel) btnDel.disabled = false;
+      if (btnAddTx) btnAddTx.disabled = false;
+
+      const accId = getAccountId(acc);
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:1.05rem; font-weight:900; color:#0f172a;">👤 ${escapeHtml(getAccountName(acc))}</div>
+            <div style="font-size:0.78rem; color:#475569; font-weight:700; margin-top:2px;">
+              کد: <span dir="ltr">${escapeHtml(accId)}</span> | تلفن: <span dir="ltr">${escapeHtml(getAccountPhone(acc) || '-')}</span> | تلگرام: <span dir="ltr">${escapeHtml(formatChatTargetLabel(getAccountChatId(acc)))}</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-xs" onclick="useSelectedAccountInBrokerForm()">🔗 استفاده در فرم بروکر</button>
+        </div>
+      `;
+
+      const bals = getAccountBalances(accId);
+      grid.innerHTML = "";
+      if (Object.keys(bals).length === 0) {
+        grid.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.84rem; font-weight:700; padding:12px; background:#f8fafc; border-radius:12px;">برای این حساب هنوز تراکنشی ثبت نشده است.</div>`;
+      } else {
+        for (const [curr, v] of Object.entries(bals)) {
+          const net = v.creditor - v.debtor;
+          const netColor = net > 0 ? '#059669' : (net < 0 ? '#dc2626' : '#475569');
+          const statusText = net > 0 ? 'بستانکار +' : (net < 0 ? 'بدهکار -' : 'تسویه');
+          const pillClass = net > 0 ? 'curr-status-cred' : (net < 0 ? 'curr-status-debt' : 'curr-status-zero');
+          grid.innerHTML += `
+            <div class="curr-balance-box">
+              <div class="curr-balance-header">
+                <span class="curr-tag">${curr}</span>
+                <span class="curr-status-pill ${pillClass}">${statusText}</span>
+              </div>
+              <div class="curr-net-val" style="color:${netColor};" dir="ltr">${toEnglishDigits(Math.abs(net).toLocaleString())} ${curr}</div>
+              <div class="curr-sub-row">
+                <span style="color:#059669;">بستانکار: ${toEnglishDigits(v.creditor.toLocaleString())}</span>
+                <span style="color:#dc2626;">بدهکار: ${toEnglishDigits(v.debtor.toLocaleString())}</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      renderSelectedAccountTransactions();
+    }
+
+    function useSelectedAccountInBrokerForm() {
+      const acc = allAccounts.find(a => String(getAccountId(a)) === String(selectedAccountId));
+      if (!acc) return;
+      openAddTransactionWithPreset('بستانکار');
+      document.getElementById("customerBox").style.display = "block";
+      selectCustomer(getAccountId(acc), getAccountName(acc), getAccountPhone(acc));
+    }
+
+    function openAccountModal(isEdit = false) {
+      playBeep('click');
+      if (isEdit) {
+        const acc = allAccounts.find(a => String(getAccountId(a)) === String(selectedAccountId));
+        if (!acc) return;
+        document.getElementById("accountModalTitle").innerText = "✏️ ویرایش حساب";
+        document.getElementById("editAccountId").value = getAccountId(acc);
+        document.getElementById("accNameInput").value = getAccountName(acc);
+        document.getElementById("accPhoneInput").value = toEnglishDigits(getAccountPhone(acc));
+        document.getElementById("accChatIdInput").value = normalizeChatId(getAccountChatId(acc));
+        document.getElementById("accAssignedEmailInput").value = acc.AssignedUserEmail || acc.assigneduseremail || '';
+        document.getElementById("accPhotoInput").value = acc.Photo || acc.photo || '';
+        document.getElementById("accPushPlatformInput").value = acc.push_platform || '';
+        document.getElementById("accImagesInput").value = acc.Accounts_Images || acc.accounts_images || '';
+        document.getElementById("accPinHashInput").value = acc.PinHash || acc.pinhash || '';
+        document.getElementById("accPushEnabledInput").checked = Boolean(acc.push_enabled);
+      } else {
+        document.getElementById("accountModalTitle").innerText = "➕ ایجاد حساب جدید";
+        document.getElementById("editAccountId").value = "";
+        document.getElementById("accNameInput").value = "";
+        document.getElementById("accPhoneInput").value = "";
+        document.getElementById("accChatIdInput").value = "";
+        document.getElementById("accAssignedEmailInput").value = currentLoggedInAdmin?.email || '';
+        document.getElementById("accPhotoInput").value = "";
+        document.getElementById("accPushPlatformInput").value = "";
+        document.getElementById("accImagesInput").value = "";
+        document.getElementById("accPinHashInput").value = "";
+        document.getElementById("accPushEnabledInput").checked = false;
+      }
+      document.getElementById("accountModal").style.display = "flex";
+    }
+
+    function closeAccountModal() {
+      document.getElementById("accountModal").style.display = "none";
+    }
+
+    function editSelectedAccount() {
+      openAccountModal(true);
+    }
+
+    async function saveAccountRecord() {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      const name = document.getElementById("accNameInput").value.trim();
+      if (!name) { alert("نام حساب الزامی است."); return; }
+
+      const editId = document.getElementById("editAccountId").value.trim();
+      const currentAdminId = currentLoggedInAdmin ? String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id) : MASTER_ADMIN_ID;
+
+      const payload = {
+        Name: name,
+        Phone: toEnglishDigits(document.getElementById("accPhoneInput").value.trim()),
+        ChatID: normalizeChatId(document.getElementById("accChatIdInput").value),
+        AssignedUserEmail: document.getElementById("accAssignedEmailInput").value.trim(),
+        Photo: document.getElementById("accPhotoInput").value.trim(),
+        push_platform: document.getElementById("accPushPlatformInput").value || null,
+        Accounts_Images: document.getElementById("accImagesInput").value.trim(),
+        PinHash: document.getElementById("accPinHashInput").value.trim(),
+        push_enabled: document.getElementById("accPushEnabledInput").checked,
+        CreatedBy: currentAdminId
+      };
+
+      showSync(true);
+      try {
+        let res;
+        if (editId) {
+          res = await client.from('accounts').update(payload).eq('AccountID', editId);
+          if (res.error) {
+            alert("خطا در ویرایش حساب: " + res.error.message);
+            return;
+          }
+          selectedAccountId = editId;
+        } else {
+          payload.AccountID = "ACC-" + Math.floor(100000 + Math.random() * 900000);
+          payload.registered_at = new Date().toISOString();
+          res = await client.from('accounts').insert([payload]);
+          if (res.error) {
+            alert("خطا در ایجاد حساب: " + res.error.message);
+            return;
+          }
+          selectedAccountId = payload.AccountID;
+        }
+
+        closeAccountModal();
+        await reloadAccountsAndTransactions();
+        alert("✅ اطلاعات حساب با موفقیت ذخیره شد.");
+      } finally { showSync(false); }
+    }
+
+    async function deleteSelectedAccount() {
+      const client = await ensureSupabaseClient();
+      if (!client || !selectedAccountId) return;
+      const acc = allAccounts.find(a => String(getAccountId(a)) === String(selectedAccountId));
+      if (!confirm(`آیا از حذف حساب «${acc ? getAccountName(acc) : selectedAccountId}» اطمینان دارید؟`)) return;
+
+      showSync(true);
+      try {
+        const res = await client.from('accounts').delete().eq('AccountID', selectedAccountId);
+        if (res.error) {
+          alert("خطا در حذف حساب: " + res.error.message);
+          return;
+        }
+        selectedAccountId = null;
+        await reloadAccountsAndTransactions();
+        alert("✅ حساب حذف شد.");
+      } finally { showSync(false); }
+    }
+
+    function toggleAccountTxForm(forceOpen = null) {
+      if (!selectedAccountId) return;
+      const wrap = document.getElementById("accountTxFormWrap");
+      const open = typeof forceOpen === 'boolean' ? forceOpen : (wrap.style.display === 'none' || !wrap.style.display);
+      wrap.style.display = open ? 'block' : 'none';
+      if (open && !document.getElementById("accTxDate").value) {
+        document.getElementById("accTxDate").value = new Date().toISOString().split('T')[0];
+      }
+    }
+
+    function setAccountTxDirection(dir) {
+      playBeep('click');
+      selectedAccountTxDirection = dir;
+      document.getElementById("btnAccDirCred").className = "btn-opt" + (dir === 'بستانکار' ? " active-creditor" : "");
+      document.getElementById("btnAccDirDebt").className = "btn-opt" + (dir === 'بدهکار' ? " active-debtor" : "");
+    }
+
+    function resetAccountTxForm(hideForm = false) {
+      document.getElementById("editAccountTxId").value = "";
+      document.getElementById("accTxFormTitle").innerText = "📝 ثبت تراکنش جدید برای حساب";
+      document.getElementById("accTxDate").value = new Date().toISOString().split('T')[0];
+      document.getElementById("accTxStatus").value = "تکمیل‌شده";
+      document.getElementById("accTxCurrency").value = "USD";
+      document.getElementById("accTxAmount").value = "";
+      document.getElementById("accTxWalletType").value = "";
+      document.getElementById("accTxReceiptUrl").value = "";
+      document.getElementById("accTxCounterpartyAcc").value = "";
+      document.getElementById("accTxCounterpartyWallet").value = "";
+      document.getElementById("accTxLinkedId").value = "";
+      document.getElementById("accTxDesc").value = "";
+      setAccountTxDirection("بستانکار");
+      if (hideForm) toggleAccountTxForm(false);
+    }
+
+    async function saveAccountTransaction() {
+      const client = await ensureSupabaseClient();
+      if (!client || !selectedAccountId) return;
+      const amt = parseFloat(document.getElementById("accTxAmount").value);
+      if (isNaN(amt) || amt <= 0) { alert("مبلغ معتبر وارد کنید."); return; }
+
+      const editTxId = document.getElementById("editAccountTxId").value.trim();
+      const dateVal = document.getElementById("accTxDate").value || new Date().toISOString().split('T')[0];
+      const nowTime = new Date().toISOString().split('T')[1];
+      const isoDate = new Date(`${dateVal}T${nowTime}`).toISOString();
+
+      const payload = {
+        AccountID: selectedAccountId,
+        Date: isoDate,
+        OperationType: document.getElementById("accTxOpType").value || 'معامله',
+        Direction: selectedAccountTxDirection,
+        Currency: document.getElementById("accTxCurrency").value,
+        Amount: amt,
+        Status: document.getElementById("accTxStatus").value,
+        Description: document.getElementById("accTxDesc").value.trim(),
+        wallet_type: document.getElementById("accTxWalletType").value.trim() || null,
+        receipt_url: document.getElementById("accTxReceiptUrl").value.trim() || null,
+        counterparty_account_id: document.getElementById("accTxCounterpartyAcc").value.trim() || null,
+        counterparty_wallet_id: document.getElementById("accTxCounterpartyWallet").value.trim() || null,
+        linked_trans_id: document.getElementById("accTxLinkedId").value.trim() || null,
+        AssignedUserEmail: currentLoggedInAdmin?.email || null
+      };
+
+      showSync(true);
+      try {
+        let res;
+        if (editTxId) {
+          delete payload.AccountID;
+          res = await client.from('transactions').update(payload).eq('TransID', editTxId);
+        } else {
+          payload.TransID = "TX-" + Math.floor(10000000 + Math.random() * 90000000);
+          res = await client.from('transactions').insert([payload]);
+        }
+        if (res.error) {
+          alert("خطا در ذخیره تراکنش حساب: " + res.error.message);
+          return;
+        }
+        resetAccountTxForm(true);
+        await reloadAccountsAndTransactions();
+        alert("✅ تراکنش حساب با موفقیت ذخیره شد.");
+      } finally { showSync(false); }
+    }
+
+    async function syncAccountTxToActiveBroker() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeBrokerId || !selectedAccountId) {
+        alert("لطفاً ابتدا صرافی فعال و حساب مشتری را انتخاب کنید.");
+        return;
+      }
+      const amt = parseFloat(document.getElementById("accTxAmount").value);
+      if (isNaN(amt) || amt <= 0) { alert("مبلغ معتبر وارد کنید."); return; }
+      const acc = allAccounts.find(a => String(getAccountId(a)) === String(selectedAccountId));
+      const dateVal = document.getElementById("accTxDate").value || new Date().toISOString().split('T')[0];
+      const desc = document.getElementById("accTxDesc").value.trim() || `تراکنش مشتری: ${acc ? getAccountName(acc) : selectedAccountId}`;
+      const curr = document.getElementById("accTxCurrency").value;
+      const opType = document.getElementById("accTxOpType").value || 'معامله';
+
+      showSync(true);
+      try {
+        const brokerObj = {
+          broker_tx_id: "BTX-" + Math.floor(10000000 + Math.random() * 90000000),
+          broker_id: activeBrokerId,
+          date: new Date(`${dateVal}T${new Date().toISOString().split('T')[1]}`).toISOString(),
+          operation_type: opType,
+          direction: selectedAccountTxDirection,
+          currency: curr,
+          amount_initial: amt,
+          exchange_rate: null,
+          amount_final: amt,
+          description: desc,
+          address_dashboard: acc ? `حساب: ${getAccountName(acc)} (${getAccountId(acc)})` : ''
+        };
+        const res = await client.from('broker_transactions').insert([brokerObj]);
+        if (res.error) { alert("خطا در ثبت در بروکر: " + res.error.message); return; }
+        await loadBrokerTransactions();
+        playBeep('success');
+        alert("✅ هم‌زمان در دفتر بروکر فعال نیز ثبت شد.");
+      } finally { showSync(false); }
+    }
+
+    function renderSelectedAccountTransactions() {
+      const container = document.getElementById("accountTransactionsContainer");
+      if (!container || !selectedAccountId) return;
+
+      const q = toEnglishDigits((document.getElementById("accTxSearchInput")?.value || "").trim().toLowerCase());
+      const dirFilter = document.getElementById("accTxDirFilter")?.value || "all";
+      const currFilter = document.getElementById("accTxCurrFilter")?.value || "all";
+
+      const list = allAccountTxs
+        .filter(t => String(t.AccountID || t.accountid || '') === String(selectedAccountId))
+        .filter(t => {
+          const dir = t.Direction || t.direction || '';
+          const curr = String(t.Currency || t.currency || 'USD').toUpperCase();
+          if (dirFilter !== "all" && dir !== dirFilter) return false;
+          if (currFilter !== "all" && curr !== currFilter.toUpperCase()) return false;
+          if (q) {
+            const hay = `${t.TransID || ''} ${t.Description || ''} ${t.OperationType || ''} ${t.Amount || ''} ${extractDateOnly(t.Date)}`.toLowerCase();
+            if (!toEnglishDigits(hay).includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => getTxTimestamp(b) - getTxTimestamp(a));
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1; font-weight:800;">تراکنشی برای این حساب یافت نشد.</div>`;
+        return;
+      }
+
+      const rows = list.map((tx, i) => {
+        const txId = tx.TransID || tx.transid || '';
+        const dir = tx.Direction || tx.direction || 'بستانکار';
+        const isCred = dir === 'بستانکار';
+        const curr = String(tx.Currency || tx.currency || 'USD').toUpperCase();
+        const amt = parseFloat(tx.Amount ?? tx.amount ?? 0) || 0;
+        const status = tx.Status || tx.status || 'تکمیل‌شده';
+        const statusCls = status === 'در انتظار' ? 'status-pill-pending' : 'status-pill-done';
+
+        return `
+          <tr class="${isCred ? 'row-creditor' : 'row-debtor'}" onclick="openAccountTxDetail('${txId}')">
+            <td style="white-space:nowrap;">
+              <span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:6px; font-size:0.74rem;">#${toEnglishDigits(i + 1)}</span>
+              <div style="font-size:0.68rem; color:#64748b;" dir="ltr">${escapeHtml(txId)}</div>
+            </td>
+            <td style="white-space:nowrap;">
+              <div style="font-weight:800;">${escapeHtml(tx.OperationType || tx.operationtype || '-')}</div>
+              <div style="font-size:0.7rem; color:#64748b;" dir="ltr">${toEnglishDigits(extractDateOnly(tx.Date || tx.date))}</div>
+            </td>
+            <td style="white-space:nowrap;"><span class="tx-badge-dir ${isCred ? 'tx-badge-cred' : 'tx-badge-debt'}">${escapeHtml(dir)}</span></td>
+            <td style="white-space:nowrap;"><b style="color:${isCred ? '#059669' : '#dc2626'};">${toEnglishDigits(amt.toLocaleString())}</b> ${curr}</td>
+            <td class="tx-desc-cell">${escapeHtml(tx.Description || tx.description || '-')}</td>
+            <td style="white-space:nowrap;"><span class="${statusCls}">${escapeHtml(status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="tx-table-wrapper" style="border-top:1.5px solid #cbd5e1; border-radius:12px;">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>ردیف / کد</th>
+                <th>عملیات / تاریخ</th>
+                <th>جهت</th>
+                <th>مبلغ</th>
+                <th>شرح</th>
+                <th>وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAccountTxDetail(txId) {
+      const tx = allAccountTxs.find(t => String(t.TransID || t.transid || '') === String(txId));
+      if (!tx) return;
+      selectedAccountTxId = txId;
+
+      const dir = tx.Direction || tx.direction || 'بستانکار';
+      const curr = String(tx.Currency || tx.currency || 'USD').toUpperCase();
+      const amt = parseFloat(tx.Amount ?? tx.amount ?? 0) || 0;
+
+      document.getElementById("accountTxDetailBody").innerHTML = `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;"><span>کد تراکنش:</span><b dir="ltr">${escapeHtml(txId)}</b></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;"><span>تاریخ:</span><b dir="ltr">${toEnglishDigits(extractDateOnly(tx.Date || tx.date))}</b></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;"><span>عملیات / جهت:</span><b>${escapeHtml(tx.OperationType || '-')} (${escapeHtml(dir)})</b></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;"><span>مبلغ:</span><b style="color:${dir === 'بستانکار' ? '#059669' : '#dc2626'};">${toEnglishDigits(amt.toLocaleString())} ${curr}</b></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;"><span>وضعیت:</span><b>${escapeHtml(tx.Status || 'تکمیل‌شده')}</b></div>
+        <div style="margin-top:8px; background:#f8fafc; padding:10px; border-radius:10px;"><b>شرح:</b> ${escapeHtml(tx.Description || '-')}</div>
+      `;
+
+      document.getElementById("btnModalEditAccTx").onclick = () => {
+        closeAccountTxDetailModal();
+        editAccountTx(txId);
+      };
+      document.getElementById("btnModalDeleteAccTx").onclick = () => {
+        closeAccountTxDetailModal();
+        deleteAccountTx(txId);
+      };
+
+      document.getElementById("accountTxDetailModal").style.display = "flex";
+    }
+
+    function closeAccountTxDetailModal() {
+      document.getElementById("accountTxDetailModal").style.display = "none";
+    }
+
+    function editAccountTx(txId) {
+      const tx = allAccountTxs.find(t => String(t.TransID || t.transid || '') === String(txId));
+      if (!tx) return;
+      toggleAccountTxForm(true);
+      document.getElementById("editAccountTxId").value = txId;
+      document.getElementById("accTxFormTitle").innerText = `✏️ ویرایش تراکنش (${txId})`;
+      document.getElementById("accTxDate").value = extractDateOnly(tx.Date || tx.date);
+      document.getElementById("accTxOpType").value = tx.OperationType || tx.operationtype || 'معامله';
+      document.getElementById("accTxStatus").value = tx.Status || tx.status || 'تکمیل‌شده';
+      document.getElementById("accTxCurrency").value = String(tx.Currency || tx.currency || 'USD').toUpperCase();
+      document.getElementById("accTxAmount").value = tx.Amount ?? tx.amount ?? '';
+      document.getElementById("accTxWalletType").value = tx.wallet_type || '';
+      document.getElementById("accTxReceiptUrl").value = tx.receipt_url || '';
+      document.getElementById("accTxCounterpartyAcc").value = tx.counterparty_account_id || '';
+      document.getElementById("accTxCounterpartyWallet").value = tx.counterparty_wallet_id || '';
+      document.getElementById("accTxLinkedId").value = tx.linked_trans_id || '';
+      document.getElementById("accTxDesc").value = tx.Description || tx.description || '';
+      setAccountTxDirection(tx.Direction || tx.direction || 'بستانکار');
+    }
+
+    async function deleteAccountTx(txId) {
+      const client = await ensureSupabaseClient();
+      if (!client || !txId) return;
+      if (!confirm("آیا از حذف این تراکنش حساب اطمینان دارید؟")) return;
+      showSync(true);
+      try {
+        const res = await client.from('transactions').delete().eq('TransID', txId);
+        if (res.error) { alert("خطا در حذف تراکنش: " + res.error.message); return; }
+        await reloadAccountsAndTransactions();
+        alert("✅ تراکنش حساب حذف شد.");
+      } finally { showSync(false); }
+    }
+
+    // =========================================================================
+    // توابع فرم بروکر، مدال‌ها و تلگرام
+    // =========================================================================
+    function setDirection(dir) {
+      playBeep('click');
+      selectedDirection = dir;
+      document.getElementById("btnDirCreditor").className = "btn-opt" + (dir === 'بستانکار' ? " active-creditor" : "");
+      document.getElementById("btnDirDebtor").className = "btn-opt" + (dir === 'بدهکار' ? " active-debtor" : "");
+      markFormDirty();
+    }
+
+    function setCustDirection(dir) {
+      playBeep('click');
+      selectedCustomerDirection = dir;
+      document.getElementById("btnCustCreditor").className = "btn-opt" + (dir === 'بستانکار' ? " active-creditor" : "");
+      document.getElementById("btnCustDebtor").className = "btn-opt" + (dir === 'بدهکار' ? " active-debtor" : "");
+      markFormDirty();
+    }
+
+    function setCurrency(curr) {
+      playBeep('click');
+      selectedCurrency = curr;
+      document.querySelectorAll('.btn-curr').forEach(el => {
+        el.className = "btn-opt btn-opt-sm btn-curr" + (el.innerText === curr ? " active-currency" : "");
+      });
+      markFormDirty();
+    }
+
+    function setCalcMode(mode) {
+      playBeep('click');
+      currentCalcMode = mode;
+      document.getElementById("btnModeMultiply").style.background = (mode === 'multiply' ? "#f59e0b" : "#64748b");
+      document.getElementById("btnModeDivide").style.background = (mode === 'divide' ? "#f59e0b" : "#64748b");
+      calculateFinal();
+      markFormDirty();
+    }
+
+    function calculateFinal() {
+      let initInput = document.getElementById("amtInitial").value;
+      let rateInput = document.getElementById("exchangeRate").value;
+
+      if (!initInput) {
+        document.getElementById("amtFinal").value = "";
+        return;
+      }
+
+      let init = parseFloat(initInput) || 0;
+      let rate = parseFloat(rateInput);
+
+      if (isNaN(rate) || rate <= 0) {
+        document.getElementById("amtFinal").value = init > 0 ? init : "";
+      } else {
+        let finalVal = currentCalcMode === 'multiply' ? (init * rate) : (init / rate);
+        document.getElementById("amtFinal").value = finalVal.toFixed(2);
+      }
+
+      if (!document.getElementById("custAmount").value && init > 0) {
+        document.getElementById("custAmount").value = document.getElementById("amtFinal").value || init;
+      }
+    }
+
+    function toggleCustomerSection() {
+      playBeep('click');
+      const box = document.getElementById("customerBox");
+      box.style.display = box.style.display === "none" || !box.style.display ? "block" : "none";
+      markFormDirty();
+    }
+
+    function searchCustomers() {
+      const q = document.getElementById("custSearchInput").value.trim().toLowerCase();
+      const resContainer = document.getElementById("custSearchResults");
+      resContainer.innerHTML = "";
+      if (!q) { resContainer.style.display = "none"; return; }
+
+      const filtered = allAccounts.filter(a =>
+        getAccountName(a).toLowerCase().includes(q) ||
+        getAccountPhone(a).includes(q) ||
+        String(getAccountId(a)).toLowerCase().includes(q)
+      );
+      if (filtered.length === 0) { resContainer.style.display = "none"; return; }
+
+      resContainer.style.display = "block";
+      filtered.forEach(acc => {
+        const id = getAccountId(acc);
+        const name = getAccountName(acc);
+        const phone = getAccountPhone(acc);
+        resContainer.innerHTML += `<div class="search-item" onclick="selectCustomer('${id}', '${name.replace(/'/g, "\'")}', '${phone}')"><b>${escapeHtml(name)}</b> (${escapeHtml(phone || id)})</div>`;
+      });
+    }
+
+    function selectCustomer(id, name, phone) {
+      playBeep('click');
+      document.getElementById("selectedCustId").value = id;
+      document.getElementById("custNameInput").value = name;
+      document.getElementById("custPhoneInput").value = phone;
+      document.getElementById("custSearchInput").value = name;
+      document.getElementById("custSearchResults").style.display = "none";
+      markFormDirty();
+    }
+
+    function generateVerticalBalanceReport() {
+      let currencyTotals = {};
+      brokerTxs.forEach(tx => {
+        let curr = (tx.currency || 'USD').toUpperCase();
+        let dir = tx.direction || '';
+        let amt = parseFloat(tx.amount_final || tx.amount_initial) || 0;
+
+        if (!currencyTotals[curr]) currencyTotals[curr] = { creditor: 0, debtor: 0 };
+        if (dir === 'بستانکار') currencyTotals[curr].creditor += amt;
+        if (dir === 'بدهکار') currencyTotals[curr].debtor += amt;
+      });
+
+      let reportLines = ["
+📊 *گزارش عمودی مانده حساب‌ها:*"];
+      for (let curr in currencyTotals) {
+        let cred = currencyTotals[curr].creditor;
+        let debt = currencyTotals[curr].debtor;
+        let net = cred - debt;
+        let statusText = net >= 0 ? "بستانکار" : "بدهکار";
+
+        let cStr = toEnglishDigits(cred.toLocaleString());
+        let dStr = toEnglishDigits(debt.toLocaleString());
+        let nStr = toEnglishDigits(Math.abs(net).toLocaleString());
+
+        reportLines.push(`🔹 *ارز ${curr}:*`);
+        reportLines.push(`  • کل بستانکار: \`${cStr}\``);
+        reportLines.push(`  • کل بدهکار: \`${dStr}\``);
+        reportLines.push(`  • مانده نهایی: *${nStr} ${curr} (${statusText})*`);
+        reportLines.push(`-----------------------------------`);
+      }
+
+      return reportLines.join("
+");
+    }
+
+    async function notifyTelegramSmart(actionHeader, txObj, currentBroker, diffText = "") {
+      let targets = getTelegramDispatchTargets(currentBroker);
+      if (!targets || targets.length === 0) return;
+
+      let verticalReport = generateVerticalBalanceReport();
+      let brokerTitle = currentBroker ? currentBroker.name : 'صرافی';
+
+      let txIdEng = toEnglishDigits(txObj.broker_tx_id);
+      let amtFinEng = toEnglishDigits((txObj.amount_final || txObj.amount_initial || 0).toLocaleString());
+      let dateEng = toEnglishDigits(extractDateOnly(txObj.date)) + (extractTimeOnly(txObj.date) ? ' ' + extractTimeOnly(txObj.date) : '');
+      let rateEng = toEnglishDigits(txObj.exchange_rate || '-');
+      let amtInitEng = toEnglishDigits((txObj.amount_initial || 0).toLocaleString());
+
+      let msgText = `🔔 *${actionHeader}*
+🏛️ حساب با صرافی: *${brokerTitle}*
+🆔 شماره تراکنش: \`${txIdEng}\`
+${diffText ? `
+📝 *تغییرات انجام شده:*
+_${diffText}_
+` : ''}
+📌 *اطلاعات کامل تراکنش:*
+• نوع عملیات: *${txObj.operation_type} (${txObj.direction})*
+• مبلغ نهایی: *${amtFinEng} ${txObj.currency}*${txObj.exchange_rate ? `
+• مبلغ اولیه: ${amtInitEng} (نرخ: ${rateEng})` : ''}
+• تاریخ: \`${dateEng}\`
+• شرح: _${txObj.description || '-'}_
+• آدرس مقصد: _${txObj.address_dashboard || '-'}_
+${verticalReport}`;
+
+      for (let chatId of targets) {
+        await sendTelegramMessage("", chatId, msgText);
+      }
+    }
+
+    async function saveBrokerTransaction() {
+      const client = await ensureSupabaseClient();
+      if (!client) { alert("خطا در اتصال به دیتابیس"); return; }
+      if (!activeBrokerId) { alert("لطفاً صرافی را انتخاب کنید"); return; }
+      if (!selectedDirection) { alert("جهت معامله مشخص نشده است!"); return; }
+      if (!selectedCurrency) { alert("ارز معامله انتخاب نشده است!"); return; }
+
+      const amtInit = parseFloat(document.getElementById("amtInitial").value) || 0;
+      const amtFin = parseFloat(document.getElementById("amtFinal").value) || amtInit;
+      if (amtFin <= 0) { alert("مبلغ نهایی معتبر نیست"); return; }
+
+      const txDate = document.getElementById("txDate").value;
+      const opType = document.getElementById("txOpType").value;
+      const rateVal = document.getElementById("exchangeRate").value;
+      const rate = rateVal ? parseFloat(rateVal) : null;
+      const desc = document.getElementById("txDesc").value.trim();
+      const address = document.getElementById("txAddress").value.trim();
+      const editId = document.getElementById("editBrokerTxId").value;
+      const editCustTxId = document.getElementById("editCustomerTxId").value;
+
+      const custBoxVisible = document.getElementById("customerBox").style.display === "block";
+      const custName = document.getElementById("custNameInput").value.trim();
+
+      if (custBoxVisible && custName && !selectedCustomerDirection) {
+        alert("لطفاً جهت مشتری (بدهکار یا بستانکار) را انتخاب کنید!");
+        return;
+      }
+
+      showSync(true);
+
+      let oldTx = editId ? brokerTxs.find(t => String(t.broker_tx_id) === String(editId)) : null;
+
+      let nowObj = new Date();
+      let timePartISO = nowObj.toISOString().split('T')[1];
+      let finalTimestampISO = (editId && oldTx && oldTx.date && extractDateOnly(oldTx.date) === txDate)
+        ? oldTx.date
+        : new Date(`${txDate}T${timePartISO}`).toISOString();
+
+      const brokerTxObj = {
+        broker_tx_id: editId ? editId : ("BTX-" + Math.floor(10000000 + Math.random() * 90000000)),
+        broker_id: activeBrokerId,
+        date: finalTimestampISO,
+        operation_type: opType,
+        direction: selectedDirection,
+        currency: selectedCurrency,
+        amount_initial: amtInit,
+        exchange_rate: rate,
+        amount_final: amtFin,
+        description: desc,
+        address_dashboard: address
+      };
+
+      let qRes = editId
+        ? await client.from('broker_transactions').update(brokerTxObj).eq('broker_tx_id', editId)
+        : await client.from('broker_transactions').insert([brokerTxObj]);
+      if (qRes.error) { alert("خطا: " + qRes.error.message); showSync(false); return; }
+
+      let targetCustId = document.getElementById("selectedCustId").value;
+
+      if (custBoxVisible && custName) {
+        if (!targetCustId) {
+          targetCustId = "ACC-" + Math.floor(100000 + Math.random() * 900000);
+          let currentAdminId = currentLoggedInAdmin ? String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id) : MASTER_ADMIN_ID;
+          let newAccObj = {
+            AccountID: targetCustId,
+            Name: custName,
+            Phone: document.getElementById("custPhoneInput").value.trim(),
+            CreatedBy: currentAdminId,
+            registered_at: new Date().toISOString()
+          };
+          await client.from('accounts').insert([newAccObj]);
+        }
+
+        const custAmt = parseFloat(document.getElementById("custAmount").value) || amtFin;
+        const custCurr = document.getElementById("custCurrency").value;
+        const walletType = document.getElementById("custWalletType").value.trim() || null;
+
+        let combinedDesc = desc;
+        if (address) {
+          combinedDesc = combinedDesc ? `${combinedDesc} | آدرس: ${address}` : `آدرس: ${address}`;
+        }
+
+        const custTxObj = {
+          AccountID: targetCustId,
+          Direction: selectedCustomerDirection,
+          Amount: custAmt,
+          Currency: custCurr,
+          OperationType: opType,
+          Description: combinedDesc,
+          Date: finalTimestampISO,
+          Status: 'تکمیل‌شده',
+          wallet_type: walletType,
+          AssignedUserEmail: currentLoggedInAdmin?.email || null
+        };
+
+        if (editCustTxId) {
+          await client.from('transactions').update(custTxObj).eq('TransID', editCustTxId);
+        } else {
+          custTxObj.TransID = "TX-" + Math.floor(10000000 + Math.random() * 90000000);
+          await client.from('transactions').insert([custTxObj]);
+        }
+        await reloadAccountsAndTransactions();
+      }
+
+      await loadBrokerTransactions();
+
+      const currentBroker = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
+      if (editId && oldTx) {
+        let diffs = [];
+        if (oldTx.operation_type !== opType) diffs.push(`نوع عملیات به (${opType}) تغییر کرد`);
+        if (oldTx.direction !== selectedDirection) diffs.push(`جهت به (${selectedDirection}) تغییر کرد`);
+        if (parseFloat(oldTx.amount_final || oldTx.amount_initial) !== amtFin) diffs.push(`مبلغ به (${toEnglishDigits(amtFin.toLocaleString())}) تغییر کرد`);
+        if (oldTx.description !== desc) diffs.push(`توضیحات ویرایش شد`);
+        if (oldTx.address_dashboard !== address) diffs.push(`آدرس مقصد ویرایش شد`);
+        await notifyTelegramSmart("تراکنش ویرایش شد ✏️", brokerTxObj, currentBroker, diffs.join("، "));
+      } else {
+        await notifyTelegramSmart("تراکنش جدید اضافه شد 🏦", brokerTxObj, currentBroker);
+      }
+
+      resetTransactionFormClean(false);
+      toggleTransactionFormVisibility(false);
+      playBeep('success');
+      showSync(false);
+      alert("✅ معامله با موفقیت ثبت/ویرایش شد و در دفتر پایین درج گردید!");
+    }
+
+    function selectBrokerTx(txId) {
+      selectedBrokerTxId = txId;
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(txId));
+      if (!tx) return;
+
+      const currentBroker = allBrokers.find(b => String(b.broker_id) === String(tx.broker_id));
+      let dOnly = extractDateOnly(tx.date);
+      let tOnly = extractTimeOnly(tx.date);
+      let fullDateDisplay = tOnly ? `${dOnly} — ساعت ${tOnly}` : dOnly;
+
+      document.getElementById("txDetailCard").innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f1f5f9;"><span>کد تراکنش:</span><b>${tx.broker_tx_id}</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f1f5f9;"><span>تاریخ و زمان ثبت:</span><b dir="ltr">${fullDateDisplay}</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f1f5f9;"><span>صرافی:</span><b>${currentBroker ? currentBroker.name : ''}</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f1f5f9;"><span>عملیات:</span><b>${tx.operation_type} (${tx.direction})</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f1f5f9;"><span>مبلغ نهایی:</span><b style="color:${tx.direction === 'بستانکار' ? '#059669' : '#dc2626'}; font-size:1.12rem;">${toEnglishDigits((tx.amount_final || 0).toLocaleString())} ${tx.currency}</b></div>
+        <div style="margin-top:8px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;"><b>توضیحات:</b> ${tx.description || '-'}</div>
+        ${tx.address_dashboard ? `<div style="margin-top:8px; color:#0284c7; font-size:0.86rem; font-weight:800;"><b>آدرس مقصد:</b> ${tx.address_dashboard}</div>` : ''}
+      `;
+
+      switchView('viewTransactionDetail');
+    }
+
+    function quickEditBrokerTx(txId) { selectedBrokerTxId = txId; openEditBrokerTx(); }
+    async function quickDeleteBrokerTx(txId) { selectedBrokerTxId = txId; await deleteBrokerTx(); }
+
+    async function openEditBrokerTx() {
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(selectedBrokerTxId));
+      if (!tx) return;
+
+      isFormDirty = false;
+      document.getElementById("editBrokerTxId").value = tx.broker_tx_id;
+      document.getElementById("formTitle").innerText = `✏️ ویرایش معامله (${tx.broker_tx_id})`;
+      document.getElementById("txDate").value = extractDateOnly(tx.date);
+      document.getElementById("txOpType").value = tx.operation_type;
+      document.getElementById("amtInitial").value = tx.amount_initial || "";
+      document.getElementById("exchangeRate").value = tx.exchange_rate || "";
+      document.getElementById("amtFinal").value = tx.amount_final || "";
+      document.getElementById("txDesc").value = tx.description || "";
+      document.getElementById("txAddress").value = tx.address_dashboard || "";
+
+      setDirection(tx.direction);
+      setCurrency(tx.currency);
+      setCalcMode('divide');
+      document.getElementById("customerBox").style.display = "none";
+
+      isTxFormOpen = true;
+      switchView('viewRegisterAndLedger');
+      const bodyEl = document.getElementById("txFormCollapsibleBody");
+      const btnEl = document.getElementById("toggleTxFormBtn");
+      if (bodyEl) bodyEl.classList.add("is-open");
+      if (btnEl) btnEl.innerHTML = "🔼 بستن فرم تراکنش";
+      isFormDirty = false;
+    }
+
+    async function deleteBrokerTx() {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      if (!confirm("آیا از حذف این معامله اطمینان دارید؟")) return;
+      showSync(true);
+
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(selectedBrokerTxId));
+      await client.from('broker_transactions').delete().eq('broker_tx_id', selectedBrokerTxId);
+
+      await loadBrokerTransactions();
+
+      if (tx) {
+        const currentBroker = allBrokers.find(b => String(b.broker_id) === String(tx.broker_id));
+        await notifyTelegramSmart("تراکنش حذف شد 🗑️", tx, currentBroker, `تراکنش شماره ${toEnglishDigits(tx.broker_tx_id)} به مبلغ ${toEnglishDigits((tx.amount_final || tx.amount_initial || 0).toLocaleString())} ${tx.currency} حذف گردید.`);
+      }
+
+      playBeep('success');
+      switchView('viewRegisterAndLedger');
+      showSync(false);
+      alert("✅ معامله حذف شد.");
+    }
+
+    function sendBrokerReceiptWhatsApp() {
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(selectedBrokerTxId));
+      if (!tx) return;
+      let msgBody = `رسید انتقال
+${tx.description || '-'}
+آدرس: ${tx.address_dashboard || '-'}
+داشتن اسناد برای گرفتن پول الزامی است`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msgBody)}`, '_blank');
+    }
+
+    function openBrokersListModal() {
+      renderBrokersListModalContent();
+      document.getElementById("brokersListModal").style.display = "flex";
+    }
+    function closeBrokersListModal() { document.getElementById("brokersListModal").style.display = "none"; }
+
+    function renderBrokersListModalContent() {
+      const select = document.getElementById("modalBrokerSelect");
+      select.innerHTML = "";
+      allBrokers.forEach(b => {
+        let isSel = String(b.broker_id) === String(activeBrokerId) ? "selected" : "";
+        select.innerHTML += `<option value="${b.broker_id}" ${isSel}>${b.name} (${b.city || ''})</option>`;
+      });
+
+      const container = document.getElementById("brokersListContainer");
+      container.innerHTML = "";
+      if (allBrokers.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#64748b; padding:12px;">هیچ صرافی ثبت نشده است.</div>`;
+        return;
+      }
+      allBrokers.forEach(b => {
+        container.innerHTML += `
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; padding:10px 12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:900; font-size:0.92rem; color:#0f172a;">${b.name} (${b.city || 'بدون شهر'})</div>
+              <div style="font-size:0.76rem; color:#64748b; font-weight:700;">تلفن: ${b.phone || '-'} | چت‌آیدی: ${formatChatTargetLabel(b.chatid)}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-warning btn-xs" onclick="openBrokerModal(true, '${b.broker_id}')">✏️</button>
+              <button type="button" class="btn btn-danger btn-xs" onclick="deleteSpecificBroker('${b.broker_id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function changeActiveBrokerFromModal() {
+      activeBrokerId = document.getElementById("modalBrokerSelect").value;
+      await loadBrokerTransactions();
+    }
+
+    function openBrokerModal(isEdit = false, brokerId = null) {
+      if (isEdit && brokerId) {
+        const b = allBrokers.find(item => String(item.broker_id) === String(brokerId));
+        if (!b) return;
+        document.getElementById("brokerModalTitle").innerText = "✏️ ویرایش اطلاعات صرافی";
+        document.getElementById("editBrokerModalId").value = b.broker_id;
+        document.getElementById("brokerName").value = b.name || "";
+        document.getElementById("brokerPhone").value = toEnglishDigits(b.phone || "");
+        document.getElementById("brokerCity").value = b.city || "";
+        document.getElementById("brokerChatId").value = normalizeChatId(b.chatid || "");
+      } else {
+        document.getElementById("brokerModalTitle").innerText = "➕ افزودن صرافی جدید";
+        document.getElementById("editBrokerModalId").value = "";
+        document.getElementById("brokerName").value = "";
+        document.getElementById("brokerPhone").value = "";
+        document.getElementById("brokerCity").value = "";
+        document.getElementById("brokerChatId").value = "";
+      }
+      document.getElementById("brokerModal").style.display = "flex";
+    }
+    function closeBrokerModal() { document.getElementById("brokerModal").style.display = "none"; }
+
+    async function saveBrokerInfo() {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      const name = document.getElementById("brokerName").value.trim();
+      if (!name) { alert("نام صرافی الزامی است"); return; }
+
+      const editId = document.getElementById("editBrokerModalId").value;
+      const currentAdminId = currentLoggedInAdmin ? String(currentLoggedInAdmin.AdminID || currentLoggedInAdmin.adminid || currentLoggedInAdmin.id) : MASTER_ADMIN_ID;
+
+      const bObj = {
+        name: name,
+        phone: toEnglishDigits(document.getElementById("brokerPhone").value.trim()),
+        city: document.getElementById("brokerCity").value.trim(),
+        chatid: normalizeChatId(document.getElementById("brokerChatId").value),
+        CreatedBy: currentAdminId
+      };
+
+      showSync(true);
+      if (editId) {
+        await client.from('brokers').update(bObj).eq('broker_id', editId);
+      } else {
+        bObj.broker_id = "BRK-" + Math.floor(1000 + Math.random() * 9000);
+        await client.from('brokers').insert([bObj]);
+        activeBrokerId = bObj.broker_id;
+      }
+
+      closeBrokerModal();
+      await loadInitialData();
+      renderBrokersListModalContent();
+      showSync(false);
+      alert("✅ اطلاعات صرافی ذخیره شد.");
+    }
+
+    async function deleteSpecificBroker(brokerId) {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      if (!confirm("آیا از حذف این صرافی و تمامی اطلاعات آن اطمینان دارید؟")) return;
+      showSync(true);
+      await client.from('brokers').delete().eq('broker_id', brokerId);
+      if (activeBrokerId === brokerId) activeBrokerId = null;
+      await loadInitialData();
+      renderBrokersListModalContent();
+      showSync(false);
+      alert("✅ صرافی حذف شد.");
+    }
+
+    function populateOpTypeSelect() {
+      const selects = ["txOpType", "accTxOpType"];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = "";
+        customOpTypes.forEach(op => { el.innerHTML += `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`; });
+        if (prev && customOpTypes.includes(prev)) el.value = prev;
+      });
+
+      const filterSelect = document.getElementById("filterTxOpType");
+      if (filterSelect) {
+        let prev = filterSelect.value || "all";
+        filterSelect.innerHTML = `<option value="all">همه عملیات‌ها</option>`;
+        customOpTypes.forEach(op => { filterSelect.innerHTML += `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`; });
+        filterSelect.value = prev;
+      }
+    }
+    function openOpTypeManagerModal() { renderOpTypesList(); document.getElementById("opTypeManagerModal").style.display = "flex"; }
+    function closeOpTypeManagerModal() { document.getElementById("opTypeManagerModal").style.display = "none"; }
+    function renderOpTypesList() {
+      const container = document.getElementById("opTypesListContainer");
+      container.innerHTML = "";
+      customOpTypes.forEach(op => {
+        container.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 4px; border-bottom:1px solid #f1f5f9; font-weight:800;"><span>${escapeHtml(op)}</span><button type="button" class="btn btn-danger btn-xs" onclick="removeOpType('${escapeHtml(op)}')">حذف</button></div>`;
+      });
+    }
+    async function addNewOperationType() {
+      const client = await ensureSupabaseClient();
+      const val = document.getElementById("newOpTypeInput").value.trim();
+      if (!val || customOpTypes.includes(val)) return;
+      customOpTypes.push(val);
+      populateOpTypeSelect();
+      renderOpTypesList();
+      document.getElementById("newOpTypeInput").value = "";
+      if (client) await client.from('operation_types').insert([{ name: val }]);
+    }
+    async function removeOpType(op) {
+      const client = await ensureSupabaseClient();
+      customOpTypes = customOpTypes.filter(o => o !== op);
+      populateOpTypeSelect();
+      renderOpTypesList();
+      if (client) await client.from('operation_types').delete().eq('name', op);
+    }
+
+    function loadBrokerAddressesFromDatabase(currentBroker) {
+      if (!currentBroker || !currentBroker.addresses) {
+        savedAddresses = ["صرافی مرکزی", "کیف پول تتر"];
+      } else {
+        try {
+          savedAddresses = typeof currentBroker.addresses === 'string' ? JSON.parse(currentBroker.addresses) : currentBroker.addresses;
+        } catch(e) {
+          savedAddresses = currentBroker.addresses.split("
+").filter(a => a.trim() !== "");
+        }
+      }
+    }
+
+    async function syncBrokerAddressesToDatabase() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeBrokerId) return;
+      showSync(true);
+      let jsonAddr = JSON.stringify(savedAddresses);
+      await client.from('brokers').update({ addresses: jsonAddr }).eq('broker_id', activeBrokerId);
+      const bObj = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
+      if (bObj) bObj.addresses = jsonAddr;
+      showSync(false);
+    }
+
+    function openAddressDashboardModal() { renderSavedAddresses(); document.getElementById("addressDashboardModal").style.display = "flex"; }
+    function closeAddressDashboardModal() { document.getElementById("addressDashboardModal").style.display = "none"; }
+
+    function renderSavedAddresses() {
+      const q = document.getElementById("searchAddressInput").value.trim().toLowerCase();
+      const container = document.getElementById("savedAddressesList");
+      container.innerHTML = "";
+      let filtered = savedAddresses.filter(a => a.toLowerCase().includes(q));
+      if (filtered.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.85rem; font-weight:bold;">یافت نشد</div>`; return; }
+      filtered.forEach(addr => {
+        container.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; padding:7px 10px; border-radius:9px; margin-bottom:5px;"><span style="cursor:pointer; flex:1; font-weight:800;" onclick="selectAddress('${escapeHtml(addr)}')">${escapeHtml(addr)}</span><button type="button" class="btn btn-danger btn-xs" onclick="deleteAddress('${escapeHtml(addr)}')">حذف</button></div>`;
+      });
+    }
+
+    function selectAddress(addr) { document.getElementById("txAddress").value = addr; closeAddressDashboardModal(); markFormDirty(); }
+
+    async function saveNewAddress() {
+      const val = document.getElementById("newAddressInput").value.trim();
+      if (!val || savedAddresses.includes(val)) return;
+      savedAddresses.push(val);
+      await syncBrokerAddressesToDatabase();
+      document.getElementById("newAddressInput").value = "";
+      renderSavedAddresses();
+    }
+
+    async function deleteAddress(addr) {
+      savedAddresses = savedAddresses.filter(a => a !== addr);
+      await syncBrokerAddressesToDatabase();
+      renderSavedAddresses();
+    }
+
+    async function sendTelegramMessage(_botToken, chatId, messageText) {
+      const resolvedChatId = normalizeChatId(chatId);
+      if (!resolvedChatId || !messageText) return false;
+      try {
+        const resp = await fetch('/api/send-telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: resolvedChatId, text: messageText, parse_mode: 'Markdown' })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok !== false) return true;
+        if (resp.status === 400) {
+          const plainResp = await fetch('/api/send-telegram', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: resolvedChatId, text: messageText, parse_mode: '' })
+          });
+          const plainData = await plainResp.json().catch(() => ({}));
+          if (plainResp.ok && plainData.ok !== false) return true;
+        }
+        return false;
+      } catch (err) {
+        console.warn("خطای ارسال تلگرام:", err);
+        return false;
+      }
+    }
+
+    async function fetchFreshBrokerTransactionsForPdf() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeBrokerId) return [];
+      try {
+        const { data, error } = await client.from('broker_transactions').select('*').eq('broker_id', activeBrokerId);
+        if (!error && Array.isArray(data)) {
+          brokerTxs = sortBrokerTxsChronologically(data, true);
+          renderBrokerStatsAndTxs();
+        }
+      } catch (e) {}
+      return getFilteredTxs();
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildCurrencyChunkedPagesHtml(targetCurrency, currTxs, brokerMeta, isVeryFirstCurrency) {
+      let chronological = sortBrokerTxsChronologically(currTxs, true);
+      let totalCreditor = 0, totalDebtor = 0;
+      chronological.forEach(tx => {
+        let amt = parseFloat(tx.amount_final || tx.amount_initial) || 0;
+        if (tx.direction === 'بستانکار') totalCreditor += amt;
+        if (tx.direction === 'بدهکار') totalDebtor += amt;
+      });
+      let netBalance = totalCreditor - totalDebtor;
+      let netStatus = netBalance > 0 ? 'بستانکار (+)' : (netBalance < 0 ? 'بدهکار (-)' : 'تسویه (۰)');
+      let netColor = netBalance > 0 ? '#065f46' : (netBalance < 0 ? '#991b1b' : '#1e293b');
+      let netBg = netBalance > 0 ? '#ecfdf5' : (netBalance < 0 ? '#fef2f2' : '#f1f5f9');
+
+      let runningBalance = 0;
+      let enrichedRows = chronological.map((tx, idx) => {
+        let isCred = tx.direction === 'بستانکار';
+        let amt = parseFloat(tx.amount_final || tx.amount_initial) || 0;
+        if (isCred) runningBalance += amt; else runningBalance -= amt;
+        return { tx, rowNum: idx + 1, isCred, amt, runningBalAfter: runningBalance, dayKey: extractDateOnly(tx.date) };
+      });
+
+      let dayStatsMap = {};
+      enrichedRows.forEach(item => {
+        if (!dayStatsMap[item.dayKey]) dayStatsMap[item.dayKey] = { count: 0, cred: 0, debt: 0 };
+        dayStatsMap[item.dayKey].count++;
+        if (item.isCred) dayStatsMap[item.dayKey].cred += item.amt; else dayStatsMap[item.dayKey].debt += item.amt;
+      });
+
+      const ROWS_PER_PAGE = 22;
+      let chunks = [];
+      for (let i = 0; i < enrichedRows.length; i += ROWS_PER_PAGE) chunks.push(enrichedRows.slice(i, i + ROWS_PER_PAGE));
+      if (chunks.length === 0) chunks.push([]);
+
+      let pagesHtml = '';
+      chunks.forEach((chunkItems, chunkIdx) => {
+        const isFirstPageOfCurrency = chunkIdx === 0;
+        const needPageBreak = !(isVeryFirstCurrency && isFirstPageOfCurrency);
+        const pageBreakClass = needPageBreak ? 'pdf-page-break' : '';
+        let lastRenderedDay = null, tbodyHtml = '';
+
+        chunkItems.forEach(item => {
+          if (item.dayKey !== lastRenderedDay) {
+            lastRenderedDay = item.dayKey;
+            let dInfo = dayStatsMap[item.dayKey];
+            let dayName = getPersianDayName(item.dayKey);
+            let dayLabel = dayName ? `${dayName} — ${toEnglishDigits(item.dayKey)}` : toEnglishDigits(item.dayKey);
+            tbodyHtml += `
+              <tr>
+                <td colspan="8" style="background:#1e293b; color:#ffffff; padding:4px 8px; font-weight:800; font-size:8.8pt; border:1px solid #0f172a;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>📅 ${dayLabel} <span style="color:#7dd3fc;">(${toEnglishDigits(dInfo.count)} تراکنش)</span></span>
+                    <span style="font-size:8.2pt;">
+                      <span style="color:#6ee7b7; margin-left:12px;">بستانکار روز: ${toEnglishDigits(dInfo.cred.toLocaleString())} ${targetCurrency}</span>
+                      <span style="color:#fca5a5;">بدهکار روز: ${toEnglishDigits(dInfo.debt.toLocaleString())} ${targetCurrency}</span>
+                    </span>
+                  </div>
+                </td>
+              </tr>`;
+          }
+          let tx = item.tx;
+          let timeStr = extractTimeOnly(tx.date);
+          let rateInfo = tx.exchange_rate ? `اولیه: ${toEnglishDigits((tx.amount_initial || 0).toLocaleString())}<br>نرخ: ${toEnglishDigits(tx.exchange_rate)}` : '-';
+          let balColor = item.runningBalAfter >= 0 ? '#065f46' : '#991b1b';
+          let balSign = item.runningBalAfter > 0 ? '+' : (item.runningBalAfter < 0 ? '-' : '');
+          let rowBg = item.isCred ? '#ffffff' : '#fffafb';
+
+          tbodyHtml += `
+            <tr style="background:${rowBg};">
+              <td style="padding:4px 3px; text-align:center; font-weight:800; border:1px solid #cbd5e1;">${toEnglishDigits(item.rowNum)}</td>
+              <td style="padding:4px 3px; text-align:center; font-size:7.8pt; border:1px solid #cbd5e1;" dir="ltr">
+                <div style="font-weight:800;">${escapeHtml(tx.broker_tx_id)}</div>
+                ${timeStr ? `<div style="color:#64748b; font-size:7.2pt;">${timeStr}</div>` : ''}
+              </td>
+              <td style="padding:4px 3px; text-align:center; font-weight:700; border:1px solid #cbd5e1;">${escapeHtml(tx.operation_type || '-')}</td>
+              <td style="padding:4px 3px; text-align:center; font-weight:900; color:${item.isCred ? '#059669' : '#dc2626'}; border:1px solid #cbd5e1;">${escapeHtml(tx.direction)}</td>
+              <td style="padding:4px 5px; text-align:left; font-weight:900; color:${item.isCred ? '#059669' : '#dc2626'}; border:1px solid #cbd5e1; white-space:nowrap; font-size:8.4pt;" dir="ltr">${toEnglishDigits(item.amt.toLocaleString())}</td>
+              <td style="padding:4px 3px; text-align:center; font-size:7.6pt; color:#475569; border:1px solid #cbd5e1;">${rateInfo}</td>
+              <td style="padding:4px 5px; text-align:right; font-size:8.2pt; border:1px solid #cbd5e1; word-break:break-word; line-height:1.35;">
+                <span>${escapeHtml(tx.description || '-')}</span>
+                ${tx.address_dashboard ? `<span style="color:#0284c7; font-size:7.6pt; display:block;">مقصد: ${escapeHtml(tx.address_dashboard)}</span>` : ''}
+              </td>
+              <td style="padding:4px 5px; text-align:left; font-weight:900; color:${balColor}; border:1px solid #cbd5e1; white-space:nowrap; font-size:8.4pt;" dir="ltr">${toEnglishDigits(Math.abs(item.runningBalAfter).toLocaleString())} ${balSign}</td>
+            </tr>`;
+        });
+
+        let topHeaderHtml = isFirstPageOfCurrency ? `
+          <table style="width:100%; border-collapse:collapse; border:2px solid #0f172a; background:#f8fafc; margin-bottom:7px;">
+            <tr>
+              <td style="padding:7px 10px; text-align:right; border:none;">
+                <div style="font-size:12.5pt; font-weight:900; color:#0f172a;">🏛️ صورت‌حساب تفکیکی صرافی: ${escapeHtml(brokerMeta.brokerName)} — ارز ${targetCurrency}</div>
+                <div style="font-size:8.4pt; color:#475569; font-weight:700; margin-top:2px;">
+                  ${brokerMeta.brokerCity ? `شهر: ${escapeHtml(brokerMeta.brokerCity)} | ` : ''}${brokerMeta.brokerPhone ? `تلفن: ${escapeHtml(brokerMeta.brokerPhone)} | ` : ''}${brokerMeta.periodLabel}
+                </div>
+              </td>
+              <td style="padding:7px 10px; text-align:left; border:none; vertical-align:middle;">
+                <div style="font-size:8.8pt; font-weight:900; color:#0f172a;">تاریخ صدور: ${brokerMeta.todayStr}</div>
+                <div style="font-size:8pt; font-weight:700; color:#334155; margin-top:2px;">صفحه ${toEnglishDigits(chunkIdx + 1)} از ${toEnglishDigits(chunks.length)} (ارز ${targetCurrency})</div>
+              </td>
+            </tr>
+          </table>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:7px; border:1.5px solid #0f172a;">
+            <tr>
+              <td style="width:32%; padding:6px 8px; text-align:center; background:#ecfdf5; color:#065f46; font-weight:900; font-size:9pt; border-left:1px solid #cbd5e1;">جمع بستانکار: ${toEnglishDigits(totalCreditor.toLocaleString())} ${targetCurrency}</td>
+              <td style="width:32%; padding:6px 8px; text-align:center; background:#fef2f2; color:#991b1b; font-weight:900; font-size:9pt; border-left:1px solid #cbd5e1;">جمع بدهکار: ${toEnglishDigits(totalDebtor.toLocaleString())} ${targetCurrency}</td>
+              <td style="width:36%; padding:6px 8px; text-align:center; background:${netBg}; color:${netColor}; font-weight:900; font-size:9.2pt;">مانده نهایی: ${toEnglishDigits(Math.abs(netBalance).toLocaleString())} ${targetCurrency} (${netStatus})</td>
+            </tr>
+          </table>` : `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; color:#fff; padding:5px 10px; border-radius:6px; margin-bottom:6px; font-size:8.8pt; font-weight:800;">
+            <span>ادامه صورت‌حساب ${escapeHtml(brokerMeta.brokerName)} — ارز ${targetCurrency}</span>
+            <span>صفحه ${toEnglishDigits(chunkIdx + 1)} از ${toEnglishDigits(chunks.length)}</span>
+          </div>`;
+
+        pagesHtml += `
+          <div class="pdf-sheet-page ${pageBreakClass}" style="width:1040px; padding:6px 8px; background:#ffffff;">
+            ${topHeaderHtml}
+            <table style="width:100%; border-collapse:collapse; font-size:8.4pt; direction:rtl; table-layout:fixed;">
+              <thead>
+                <tr style="background:#e2e8f0; color:#0f172a;">
+                  <th style="width:4%; padding:5px 2px; text-align:center; border:1px solid #94a3b8;">#</th>
+                  <th style="width:12%; padding:5px 3px; text-align:center; border:1px solid #94a3b8;">کد / ساعت</th>
+                  <th style="width:8%; padding:5px 3px; text-align:center; border:1px solid #94a3b8;">عملیات</th>
+                  <th style="width:7%; padding:5px 3px; text-align:center; border:1px solid #94a3b8;">جهت</th>
+                  <th style="width:15%; padding:5px 4px; text-align:left; border:1px solid #94a3b8;">مبلغ (${targetCurrency})</th>
+                  <th style="width:11%; padding:5px 3px; text-align:center; border:1px solid #94a3b8;">نرخ / اولیه</th>
+                  <th style="width:27%; padding:5px 4px; text-align:right; border:1px solid #94a3b8;">شرح و آدرس مقصد</th>
+                  <th style="width:16%; padding:5px 4px; text-align:left; border:1px solid #94a3b8;">مانده (${targetCurrency})</th>
+                </tr>
+              </thead>
+              <tbody>${tbodyHtml}</tbody>
+            </table>
+          </div>`;
+      });
+      return pagesHtml;
+    }
+
+    async function handleBrokerPdfClick() {
+      playBeep('click');
+      if (!activeBrokerId) { alert("لطفاً ابتدا یک صرافی انتخاب کنید."); return; }
+      if (typeof html2pdf === 'undefined') { alert("کتابخانه تولید PDF بارگذاری نشده است."); return; }
+      showSync(true);
+      let hostContainer = null;
+      try {
+        let txs = await fetchFreshBrokerTransactionsForPdf();
+        if (!txs || txs.length === 0) { alert("هیچ تراکنشی برای صدور پی‌دی‌اف وجود ندارد."); return; }
+
+        let currenciesSet = new Set();
+        txs.forEach(tx => currenciesSet.add(String(tx.currency || 'USD').trim().toUpperCase()));
+        let currencies = Array.from(currenciesSet);
+
+        const currentBroker = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
+        const brokerName = currentBroker ? currentBroker.name : 'صرافی';
+        const brokerCity = currentBroker ? (currentBroker.city || '') : '';
+        const brokerPhone = currentBroker ? (currentBroker.phone || '') : '';
+        const todayStr = toEnglishDigits(new Date().toISOString().split('T')[0]);
+        let dateFrom = document.getElementById("filterDateFrom").value;
+        let dateTo = document.getElementById("filterDateTo").value;
+        let periodLabel = (dateFrom || dateTo) ? `بازه گزارش: ${dateFrom ? toEnglishDigits(dateFrom) : 'ابتدا'} تا ${dateTo ? toEnglishDigits(dateTo) : 'امروز'}` : 'بازه گزارش: کل دوره';
+        const brokerMeta = { brokerName, brokerCity, brokerPhone, todayStr, periodLabel };
+
+        let allPagesHtml = '';
+        currencies.forEach((curr, idx) => {
+          let currTxs = txs.filter(tx => String(tx.currency || 'USD').trim().toUpperCase() === curr);
+          allPagesHtml += buildCurrencyChunkedPagesHtml(curr, currTxs, brokerMeta, idx === 0);
+        });
+
+        hostContainer = document.createElement('div');
+        hostContainer.style.cssText = 'position:fixed;left:-12000px;top:0;width:1040px;background:#ffffff;z-index:-1;';
+        hostContainer.innerHTML = `<style>.pdf-root * { box-sizing:border-box; font-family:'Vazirmatn',Tahoma,sans-serif !important; } .pdf-page-break { page-break-before:always; break-before:page; } .pdf-sheet-page { page-break-inside:avoid; break-inside:avoid; }</style><div class="pdf-root" id="pdfRenderTarget" style="width:1040px;background:#ffffff;color:#0f172a;direction:rtl;">${allPagesHtml}</div>`;
+        document.body.appendChild(hostContainer);
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+        const targetEl = hostContainer.querySelector('#pdfRenderTarget');
+        await html2pdf().set({
+          margin: [6, 6, 6, 6],
+          filename: `Statement_${brokerName.replace(/\s+/g, '_')}_${todayStr}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 1040, scrollY: 0 },
+          pagebreak: { mode: ['css'], before: '.pdf-page-break' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        }).from(targetEl).save();
+        playBeep('success');
+      } catch (err) {
+        console.error("خطا در تولید PDF:", err);
+        alert("خطا در تولید فایل PDF رخ داد.");
+      } finally {
+        if (hostContainer && hostContainer.parentNode) hostContainer.parentNode.removeChild(hostContainer);
+        showSync(false);
+      }
+    }
+
+    function showSync(show) { document.getElementById("syncIndicator").style.display = show ? "block" : "none"; }
+  </script>
+</body>
+</html>
 
