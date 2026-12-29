@@ -1875,39 +1875,50 @@
         window.location.href = "admin.html";
       }
 
-      window.history.replaceState({ view: 'viewOverview', guard: true }, '');
-      window.history.pushState({ view: 'viewOverview', guard: false }, '');
+      let navStack = ['viewOverview'];
+      window.__navStack = navStack;
+      window.history.replaceState({ view: 'viewOverview', stackIdx: 0 }, '');
+      window.history.pushState({ view: 'viewOverview', stackIdx: 0, guard: true }, '');
+
       window.onpopstate = function(event) {
         if (isFormDirty) {
           if (!confirm("تراکنش در حال پر شدن است و ذخیره نشده است. آیا می‌خواهید خارج شوید؟")) {
-            window.history.pushState({ view: 'viewRegisterAndLedger', guard: false }, '');
+            window.history.pushState({ view: currentViewId || 'viewOverview', guard: true }, '');
             return;
           }
         }
         isFormDirty = false;
 
-        // اگر مدالی باز است، همان مدال را ببند و از برنامه خارج نشو
+        // اگر مدالی باز است، همان مدال را ببند و در همان صفحه بمان
         const openModal = Array.from(document.querySelectorAll('.modal-backdrop')).find(m => {
           const d = window.getComputedStyle(m).display;
           return d && d !== 'none';
         });
         if (openModal) {
           openModal.style.display = 'none';
-          window.history.pushState({ view: currentViewId || 'viewOverview', guard: false }, '');
+          document.body.classList.remove('modal-open');
+          window.history.pushState({ view: currentViewId || 'viewOverview', guard: true }, '');
           return;
         }
 
-        // اگر در صفحه فرعی هستیم، به صفحه قبل برگرد
-        if (currentViewId && currentViewId !== 'viewOverview') {
-          const targetView = (previousViewId && previousViewId !== currentViewId) ? previousViewId : 'viewOverview';
+        // مرحله به مرحله به عقب برگرد
+        if (navStack.length > 1) {
+          navStack.pop();
+          const targetView = navStack[navStack.length - 1] || 'viewOverview';
+          previousViewId = navStack.length > 1 ? navStack[navStack.length - 2] : 'viewOverview';
           switchView(targetView, false);
-          window.history.pushState({ view: targetView, guard: false }, '');
           return;
         }
 
-        // در صفحه اصلی هرگز از برنامه خارج نشو؛ یک لایه نگهبان در تاریخچه نگه دار
+        if (currentViewId && currentViewId !== 'viewOverview') {
+          switchView('viewOverview', false);
+          window.history.pushState({ view: 'viewOverview', guard: true }, '');
+          return;
+        }
+
+        // در صفحه اصلی، یک لایه نگهبان نگه دار تا ناگهان خارج نشود
         switchView('viewOverview', false);
-        window.history.pushState({ view: 'viewOverview', guard: false }, '');
+        window.history.pushState({ view: 'viewOverview', guard: true }, '');
       };
     };
 
@@ -2085,7 +2096,9 @@
       if (viewId === 'viewOverview') {
         document.getElementById('navBtnHome').classList.add('active');
       } else if (viewId === 'viewRegisterAndLedger' || viewId === 'viewTransactionDetail') {
-        document.getElementById('navBtnRegister').classList.add('active');
+        const regBtn = document.getElementById('navBtnRegister');
+        if (regBtn) regBtn.classList.add('active');
+        else document.getElementById('navBtnHome').classList.add('active');
       } else if (viewId === 'viewAccountMenu') {
         document.getElementById('navBtnAccount').classList.add('active');
       }
@@ -2147,12 +2160,23 @@
         }
         isFormDirty = false;
       }
-      if (previousViewId && previousViewId !== currentViewId) {
-        switchView(previousViewId, true);
+      const openModal = Array.from(document.querySelectorAll('.modal-backdrop')).find(m => {
+        const d = window.getComputedStyle(m).display;
+        return d && d !== 'none';
+      });
+      if (openModal) {
+        openModal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+        return;
+      }
+      const stack = window.__navStack || [];
+      if (stack.length > 1) {
+        stack.pop();
+        const targetView = stack[stack.length - 1] || 'viewOverview';
+        previousViewId = stack.length > 1 ? stack[stack.length - 2] : 'viewOverview';
+        switchView(targetView, false);
       } else if (currentViewId !== 'viewOverview') {
-        switchView('viewOverview', true);
-      } else if (window.history.length > 1) {
-        window.history.back();
+        switchView('viewOverview', false);
       }
     }
 
@@ -2182,6 +2206,10 @@
       updateActiveBottomNav(viewId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (pushHistory) {
+        if (window.__navStack) {
+          const st = window.__navStack;
+          if (st[st.length - 1] !== viewId) st.push(viewId);
+        }
         window.history.pushState({ view: viewId }, '');
       }
     }
@@ -2190,16 +2218,18 @@
       resetTransactionFormClean(false);
       setDirection(directionPreset);
       isFormDirty = false;
-      isTxFormOpen = true;
-      switchView('viewRegisterAndLedger');
-      const bodyEl = document.getElementById("txFormCollapsibleBody");
-      const btnEl = document.getElementById("toggleTxFormBtn");
-      if (bodyEl) bodyEl.classList.add("is-open");
-      if (btnEl) btnEl.innerHTML = "🔼 بستن فرم تراکنش";
+      isHomeLedgerOpen = true;
+      switchView('viewOverview');
+      const homeBody = document.getElementById("homeLedgerBody");
+      const homeBtn = document.getElementById("toggleHomeLedgerBtn");
+      if (homeBody) homeBody.classList.add("is-open");
+      if (homeBtn) homeBtn.innerHTML = "🔼 بستن همه تراکنش‌ها";
       setTimeout(() => {
-        const amtInput = document.getElementById("amtInitial");
-        if (amtInput) amtInput.focus();
-      }, 150);
+        const ledgerCard = document.getElementById("homeFullLedgerCard");
+        if (ledgerCard) ledgerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const searchInput = document.getElementById("homeTxSearchInput");
+        if (searchInput) searchInput.focus();
+      }, 120);
     }
 
     function resetTransactionFormClean(withConfirm = true) {
