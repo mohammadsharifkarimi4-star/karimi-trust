@@ -826,6 +826,57 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
     }
 
+  
+    /* تمام‌صفحه کردن محتوا و جدول‌ها در موبایل (کاهش حاشیه‌های خالی طرفین) */
+    @media (max-width: 768px) {
+      body {
+        padding: 4px 2px 96px 2px !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .glass-card, .wallet-hero-card, .profile-hero-card {
+        border-radius: 14px !important;
+        padding: 10px 8px !important;
+        margin-bottom: 10px !important;
+      }
+      .tx-table-wrapper {
+        margin-left: -2px !important;
+        margin-right: -2px !important;
+        border-radius: 0 0 10px 10px !important;
+      }
+      .tx-table {
+        min-width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 0.74rem !important;
+      }
+      .tx-table thead th, .tx-table td {
+        padding: 6px 4px !important;
+      }
+      .tx-desc-cell {
+        max-width: none !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+      .day-group-header {
+        padding: 7px 8px !important;
+        font-size: 0.75rem !important;
+      }
+      .quick-actions-grid {
+        gap: 5px !important;
+      }
+      .quick-action-icon {
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 14px !important;
+        font-size: 1.15rem !important;
+      }
+      .quick-action-label {
+        font-size: 0.69rem !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1349,9 +1400,9 @@
       <span class="nav-ico" style="font-size: 1.05rem;">🏠</span>
       <span>اصلی و دفتر</span>
     </button>
-    <button type="button" class="bottom-nav-btn" id="navBtnRegister" onclick="switchView('viewRegisterAndLedger')" style="padding: 6px 4px; font-size: 0.7rem;">
-      <span class="nav-ico" style="font-size: 1.05rem;">📝</span>
-      <span>ثبت</span>
+    <button type="button" class="bottom-nav-btn" id="navBtnCalc" onclick="openSamsungCalcModal(null)" style="padding: 6px 4px; font-size: 0.7rem;">
+      <span class="nav-ico" style="font-size: 1.05rem;">🧮</span>
+      <span>ماشین‌حساب</span>
     </button>
     <button type="button" class="bottom-nav-btn" id="navBtnAccSearch" onclick="openAccountSearchModal()" style="padding: 6px 4px; font-size: 0.7rem;">
       <span class="nav-ico" style="font-size: 1.05rem;">🔎</span>
@@ -1508,17 +1559,58 @@
     </div>
   </div>
 
-  <!-- مدال ماشین‌حساب شبیه سامسونگ (راست‌به‌چپ) -->
+  <!-- مدال ماشین‌حساب پیشرفته شبیه سامسونگ (راست‌به‌چپ + درصد دقیق) -->
   <div id="samsungCalcModal" class="modal-backdrop" style="z-index:9995;">
-    <div class="modal-box" style="max-width:370px; background:#f8fafc; border-radius:28px; padding:18px;">
+    <div class="modal-box" style="max-width:390px; background:#f8fafc; border-radius:26px; padding:16px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-weight:900; font-size:0.96rem; color:#0f172a;">🧮 ماشین‌حساب</span>
-        <button type="button" class="btn btn-danger btn-xs" onclick="closeSamsungCalcModal()">✕ بستن</button>
+        <span style="font-weight:900; font-size:0.96rem; color:#0f172a;">🧮 ماشین‌حساب پیشرفته</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-info btn-xs" onclick="copyCalcResult()">📋 کپی</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="closeSamsungCalcModal()">✕ بستن</button>
+        </div>
       </div>
-      <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:18px; padding:14px; margin-bottom:14px; text-align:right;" dir="rtl">
-        <div id="samsungCalcExpr" style="font-size:0.86rem; color:#64748b; min-height:20px; font-weight:700;" dir="ltr">0</div>
-        <div id="samsungCalcDisplay" style="font-size:1.95rem; font-weight:900; color:#0f172a; word-break:break-all; border-right:3px solid #10b981; padding-right:8px; margin-top:4px;" dir="ltr">0</div>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; direction:rtl;">
+        <button type="button" class="btn-opt btn-opt-sm" style="background:#e2e8f0; color:#0f172a; font-size:0.78rem;" onclick="calcMemory('MC')">MC</button>
+        <button type="button" class="btn-opt btn-opt-sm" style="background:#e2e8f0; color:#0f172a; font-size:0.78rem;" onclick="calcMemory('MR')">MR</button>
+        <button type="button" class="btn-opt btn-opt-sm" style="background:#fee2e2; color:#b91c1c; font-size:0.78rem;" onclick="calcMemory('M-')">-M</button>
+        <button type="button" class="btn-opt btn-opt-sm" style="background:#d1fae5; color:#047857; font-size:0.78rem;" onclick="calcMemory('M+')">+M</button>
       </div>
+
+      <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:18px; padding:12px 14px; margin-bottom:12px; text-align:right;" dir="rtl">
+        <div id="samsungCalcExpr" style="font-size:0.92rem; color:#475569; min-height:22px; font-weight:800; text-align:left;" dir="ltr">0</div>
+        <div id="samsungCalcDisplay" style="font-size:1.85rem; font-weight:900; color:#0f172a; word-break:break-all; border-right:4px solid #10b981; padding-right:10px; margin-top:4px; text-align:left;" dir="ltr">0</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; direction:rtl;">
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#fee2e2; color:#dc2626; font-size:1.15rem; font-weight:900;" onclick="calcPress('C')">C</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#dc2626; font-size:1.1rem; font-weight:900;" onclick="calcPress('⌫')">⌫</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#e0f2fe; color:#0284c7; font-size:1.2rem; font-weight:900;" onclick="calcPress('%')">%</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#e2e8f0; color:#0f172a; font-size:1.3rem; font-weight:900;" onclick="calcPress('÷')">÷</button>
+
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('7')">7</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('8')">8</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('9')">9</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#e2e8f0; color:#0f172a; font-size:1.25rem; font-weight:900;" onclick="calcPress('×')">×</button>
+
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('4')">4</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('5')">5</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('6')">6</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#e2e8f0; color:#0f172a; font-size:1.35rem; font-weight:900;" onclick="calcPress('-')">-</button>
+
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('1')">1</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('2')">2</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('3')">3</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#e2e8f0; color:#0f172a; font-size:1.35rem; font-weight:900;" onclick="calcPress('+')">+</button>
+
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.12rem; font-weight:800;" onclick="calcPress('00')">00</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.22rem; font-weight:800;" onclick="calcPress('0')">0</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#ffffff; color:#0f172a; font-size:1.3rem; font-weight:900;" onclick="calcPress('.')">.</button>
+        <button type="button" class="btn-opt" style="height:54px; border-radius:16px; background:#10b981; border-color:#059669; color:#ffffff; font-size:1.45rem; font-weight:900;" onclick="calcPress('=')">=</button>
+      </div>
+      <button type="button" id="calcApplyBtn" class="btn" style="margin-top:12px;" onclick="applySamsungCalcResult()">✅ انتقال مبلغ به فرم</button>
+    </div>
+  </div>
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; direction:rtl;">
         <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#ef4444; font-size:1.2rem; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('C')">C</button>
         <button type="button" class="btn-opt" style="height:58px; border-radius:50%; background:#ffffff; color:#ef4444; font-size:1.15rem; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,0.06);" onclick="calcPress('⌫')">⌫</button>
@@ -3903,49 +3995,143 @@ ${verticalReport}`;
       }
     };
 
-    function openSamsungCalcModal(targetId) {
+    let calcMemoryVal = 0;
+    let calcLastResult = null;
+
+    function formatGroupedNum(val) {
+      if (val === "" || val === null || val === undefined) return "0";
+      const num = Number(val);
+      if (!isFinite(num)) return String(val);
+      return num.toLocaleString('en-US', { maximumFractionDigits: 6 });
+    }
+
+    function openSamsungCalcModal(targetId = null) {
       playBeep('click');
       calcTargetInputId = targetId;
-      const curVal = parseFloat(document.getElementById(targetId)?.value || "");
-      calcExprStr = (!isNaN(curVal) && curVal > 0) ? String(curVal) : "";
+      calcLastResult = null;
+      if (targetId) {
+        const curVal = parseFloat(document.getElementById(targetId)?.value || "");
+        calcExprStr = (!isNaN(curVal) && curVal > 0) ? String(curVal) : "";
+        document.getElementById("calcApplyBtn").style.display = "inline-flex";
+      } else {
+        calcExprStr = "";
+        document.getElementById("calcApplyBtn").style.display = "none";
+      }
       updateSamsungCalcDisplay();
       document.getElementById("samsungCalcModal").style.display = "flex";
     }
+
     function closeSamsungCalcModal() {
       document.getElementById("samsungCalcModal").style.display = "none";
     }
+
     function updateSamsungCalcDisplay() {
-      document.getElementById("samsungCalcExpr").innerText = calcExprStr || "0";
-      document.getElementById("samsungCalcDisplay").innerText = calcExprStr || "0";
+      const exprEl = document.getElementById("samsungCalcExpr");
+      const dispEl = document.getElementById("samsungCalcDisplay");
+      if (exprEl) exprEl.innerText = calcExprStr || "0";
+      if (dispEl) {
+        if (calcLastResult !== null && isFinite(calcLastResult)) {
+          dispEl.innerText = formatGroupedNum(calcLastResult);
+        } else {
+          dispEl.innerText = calcExprStr || "0";
+        }
+      }
     }
+
+    function evaluateAdvancedCalcExpression(rawExpr) {
+      let s = toEnglishDigits(String(rawExpr || '')).replace(/×/g, '*').replace(/÷/g, '/').trim();
+      if (!s) return NaN;
+
+      // پشتیبانی دقیق از درصد به سبک ماشین‌حساب سامسونگ:
+      // 300 + 2% => 300 + (300 * 0.02) = 306
+      // 300 - 2% => 300 - (300 * 0.02) = 294
+      // 300 * 2% => 300 * 0.02 = 6
+      // 300 / 2% => 300 / 0.02 = 15000
+      const binPctMatch = s.match(/^(.+?)([+\-*/])\s*([0-9.]+)%$/);
+      if (binPctMatch) {
+        const leftVal = evaluateAdvancedCalcExpression(binPctMatch[1]);
+        const op = binPctMatch[2];
+        const pctVal = parseFloat(binPctMatch[3]);
+        if (!isNaN(leftVal) && !isNaN(pctVal)) {
+          if (op === '+') return leftVal + (leftVal * pctVal / 100);
+          if (op === '-') return leftVal - (leftVal * pctVal / 100);
+          if (op === '*') return leftVal * (pctVal / 100);
+          if (op === '/') return pctVal === 0 ? NaN : leftVal / (pctVal / 100);
+        }
+      }
+
+      // تبدیل درصدهای تکی مانند 5% به (5/100)
+      s = s.replace(/([0-9.]+)%/g, '($1/100)');
+      if (!/^[0-9+\-*/().\s]+$/.test(s)) return NaN;
+      try {
+        const res = Function('"use strict";return (' + s + ')')();
+        return isFinite(res) ? Number(res.toFixed(6)) : NaN;
+      } catch (e) {
+        return NaN;
+      }
+    }
+
     function calcPress(ch) {
       playBeep('click');
-      if (ch === 'C') { calcExprStr = ""; }
-      else if (ch === '⌫') { calcExprStr = calcExprStr.slice(0, -1); }
-      else if (ch === '=') {
-        const safe = toEnglishDigits(calcExprStr).replace(/×/g, '*').replace(/÷/g, '/');
-        if (/^[0-9+\-*/().\s]+$/.test(safe) && safe.trim()) {
-          try {
-            const res = Function('"use strict";return (' + safe + ')')();
-            if (isFinite(res)) calcExprStr = String(Number(res.toFixed(4)));
-          } catch (e) {}
+      if (ch === 'C') {
+        calcExprStr = "";
+        calcLastResult = null;
+      } else if (ch === '⌫') {
+        calcExprStr = calcExprStr.slice(0, -1);
+        calcLastResult = null;
+      } else if (ch === '%') {
+        if (!calcExprStr) return;
+        if (!calcExprStr.endsWith('%')) {
+          calcExprStr += '%';
         }
-      } else if (ch === '()') {
-        const openCount = (calcExprStr.match(/\(/g) || []).length;
-        const closeCount = (calcExprStr.match(/\)/g) || []).length;
-        calcExprStr += (openCount > closeCount) ? ')' : '(';
+        const res = evaluateAdvancedCalcExpression(calcExprStr);
+        if (!isNaN(res)) calcLastResult = res;
+      } else if (ch === '=') {
+        const res = evaluateAdvancedCalcExpression(calcExprStr);
+        if (!isNaN(res)) {
+          calcLastResult = res;
+          calcExprStr = String(res);
+        }
       } else {
-        calcExprStr += ch;
+        if (calcLastResult !== null && /^[0-9.]$/.test(ch)) {
+          calcExprStr = String(ch);
+          calcLastResult = null;
+        } else {
+          calcExprStr += ch;
+          calcLastResult = null;
+        }
       }
       updateSamsungCalcDisplay();
     }
+
+    function calcMemory(op) {
+      playBeep('click');
+      const cur = calcLastResult !== null ? calcLastResult : evaluateAdvancedCalcExpression(calcExprStr);
+      if (op === 'MC') {
+        calcMemoryVal = 0;
+      } else if (op === 'MR') {
+        calcExprStr = String(calcMemoryVal);
+        calcLastResult = calcMemoryVal;
+      } else if (op === 'M+' && !isNaN(cur)) {
+        calcMemoryVal += cur;
+      } else if (op === 'M-' && !isNaN(cur)) {
+        calcMemoryVal -= cur;
+      }
+      updateSamsungCalcDisplay();
+    }
+
+    function copyCalcResult() {
+      const val = calcLastResult !== null ? calcLastResult : evaluateAdvancedCalcExpression(calcExprStr);
+      const text = !isNaN(val) ? String(val) : (calcExprStr || '0');
+      copyTextToClipboard(text, "✅ مقدار ماشین‌حساب کپی شد.");
+    }
+
     function applySamsungCalcResult() {
-      calcPress('=');
-      const val = parseFloat(calcExprStr);
-      if (!isNaN(val) && calcTargetInputId) {
+      const res = calcLastResult !== null ? calcLastResult : evaluateAdvancedCalcExpression(calcExprStr);
+      if (!isNaN(res) && calcTargetInputId) {
         const el = document.getElementById(calcTargetInputId);
         if (el) {
-          el.value = val;
+          el.value = res;
           if (calcTargetInputId === 'amtInitial') calculateFinal();
           markFormDirty();
         }
