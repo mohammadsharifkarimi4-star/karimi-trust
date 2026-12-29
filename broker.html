@@ -888,7 +888,11 @@
       </div>
 
       <!-- دکمه‌های دسترسی سریع با طراحی مدرن -->
-      <div class="quick-actions-grid">
+      <div class="quick-actions-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="quick-action-item" onclick="openAccountSearchModal()">
+          <div class="quick-action-icon" style="color:#0f172a; border-color:rgba(15,23,42,0.28);">🔎</div>
+          <span class="quick-action-label">جستجوی حساب</span>
+        </div>
         <div class="quick-action-item" onclick="openAddTransactionWithPreset('بستانکار')">
           <div class="quick-action-icon" style="color:#059669; border-color:rgba(16,185,129,0.35);">⬇️</div>
           <span class="quick-action-label">ثبت بستانکار</span>
@@ -1169,6 +1173,17 @@
 
       <div class="menu-list-stack">
 
+        <div class="menu-item-card" onclick="openAccountSearchModal()">
+          <div class="menu-item-right">
+            <div class="menu-item-icon-box" style="background:#fef3c7; color:#b45309;">🔎</div>
+            <div class="menu-item-texts">
+              <h4>جستجو و مدیریت حساب‌ها (داخلی)</h4>
+              <p>جستجوی عادی و پیشرفته، مشاهده مانده، ثبت/ویرایش/حذف تراکنش حساب</p>
+            </div>
+          </div>
+          <span class="menu-chevron">‹</span>
+        </div>
+
         <div class="menu-item-card" onclick="openBrokersListModal()">
           <div class="menu-item-right">
             <div class="menu-item-icon-box">🏛️</div>
@@ -1243,7 +1258,10 @@
           <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteBrokerTx()">🗑️ حذف تراکنش</button>
         </div>
         <div style="margin-top:8px;">
-          <button type="button" class="btn" style="background:var(--whatsapp-green);" onclick="sendBrokerReceiptWhatsApp()">💬 ارسال رسید در واتساپ</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-info" style="flex:1;" onclick="copySelectedTxDescAndAddress()">📋 کپی شرح و آدرس</button>
+          <button type="button" class="btn" style="background:var(--whatsapp-green); flex:1;" onclick="sendBrokerReceiptWhatsApp()">💬 ارسال رسید در واتساپ</button>
+        </div>
         </div>
       </div>
     </section>
@@ -1254,7 +1272,7 @@
   <button type="button" class="tiny-back-corner-btn" id="tinyBackCornerBtn" onclick="goBackPreviousView()" title="بازگشت به صفحه قبل">↩</button>
 
   <!-- نوار ناوبری پایین صفحه (Bottom Navigation Bar) -->
-  <nav class="bottom-nav-shell" id="bottomNavBar" style="grid-template-columns: repeat(4, 1fr); max-width: 620px;">
+  <nav class="bottom-nav-shell" id="bottomNavBar" style="grid-template-columns: repeat(5, 1fr); max-width: 680px;">
     <button type="button" class="bottom-nav-btn active" id="navBtnHome" onclick="switchView('viewOverview')">
       <span class="nav-ico">🏠</span>
       <span>صفحه اصلی</span>
@@ -1263,13 +1281,17 @@
       <span class="nav-ico">📝</span>
       <span>ثبت و دفتر</span>
     </button>
+    <button type="button" class="bottom-nav-btn" id="navBtnAccSearch" onclick="openAccountSearchModal()">
+      <span class="nav-ico">🔎</span>
+      <span>حساب‌ها</span>
+    </button>
     <a href="admin.html" class="bottom-nav-btn" id="navBtnCustomers" onclick="return confirmNavigation('آیا می‌خواهید به بخش مشتریان بروید؟')" style="text-decoration:none;">
       <span class="nav-ico">👥</span>
       <span>مشتریان</span>
     </a>
     <button type="button" class="bottom-nav-btn" id="navBtnAccount" onclick="switchView('viewAccountMenu')">
-      <span class="nav-ico">👤</span>
-      <span>مدیریت و منو</span>
+      <span class="nav-ico">⚙️</span>
+      <span>منو</span>
     </button>
   </nav>
 
@@ -1367,6 +1389,137 @@
       </div>
       <div id="savedAddressesList" style="max-height:210px; overflow-y:auto; margin-top:8px;"></div>
       <div style="text-align:left; margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" onclick="closeAddressDashboardModal()">بستن</button></div>
+    </div>
+  </div>
+
+
+  <!-- مدال جستجوی حساب‌ها (عادی و پیشرفته کلمه به کلمه - بدون نمایش پیش‌فرض) -->
+  <div id="accountSearchModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#0f172a; font-size:1.04rem; font-weight:900;">🔎 جستجوی حساب‌ها (مدیریت داخلی)</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountSearchModal()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn-opt active-currency" id="btnSearchModeNormal" onclick="setAccountSearchMode('normal')">جستجوی عادی (نام، شماره، آیدی)</button>
+        <button type="button" class="btn-opt" id="btnSearchModeAdvanced" onclick="setAccountSearchMode('advanced')">جستجوی پیشرفته (کلمه به کلمه)</button>
+      </div>
+
+      <div class="form-group" style="position:relative;">
+        <input type="text" id="accountSearchQueryInput" placeholder="عبارت جستجو را وارد کنید..." oninput="runAccountSearch()">
+      </div>
+
+      <div id="accountSearchResultsList" style="max-height:380px; overflow-y:auto; margin-top:8px;">
+        <div style="text-align:center; color:#64748b; padding:22px; font-weight:700; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+          حسابی به‌صورت پیش‌فرض نمایش داده نمی‌شود. برای یافتن حساب، نام، شماره، آیدی یا کلمات را جستجو کنید.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال حساب انتخاب‌شده و تراکنش‌هایش -->
+  <div id="accountDetailModal" class="modal-backdrop" style="z-index:9850;">
+    <div class="modal-box" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
+        <div>
+          <h3 id="accDetailTitle" style="color:#0f172a; font-size:1.06rem; font-weight:900;">حساب</h3>
+          <div id="accDetailMeta" style="font-size:0.78rem; color:#64748b; font-weight:700;"></div>
+        </div>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountDetailModal()">✕ بستن</button>
+      </div>
+
+      <div id="accBalancesGrid" class="currency-cards-grid" style="margin-bottom:12px;"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="openAccountTxFormModal(null)">➕ ثبت تراکنش جدید</button>
+        <button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="sendAccountSummaryWhatsApp()">💬 ارسال مانده در واتساپ</button>
+      </div>
+
+      <div id="accTransactionsList" style="max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- مدال ثبت / ویرایش تراکنش حساب + ماشین‌حساب -->
+  <div id="accountTxFormModal" class="modal-backdrop" style="z-index:9950;">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="accTxFormTitle" style="color:#0f172a; font-size:1.02rem; font-weight:900;">ثبت تراکنش حساب</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountTxFormModal()">✕</button>
+      </div>
+      <input type="hidden" id="editAccountTxId">
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>تاریخ:</label>
+          <input type="date" id="accTxDate">
+        </div>
+        <div class="form-group">
+          <label>نوع عملیات:</label>
+          <input type="text" id="accTxOpType" value="امانت">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>جهت:</label>
+        <div class="radio-container">
+          <div class="btn-opt active-creditor" id="btnAccDirCred" onclick="setAccTxDirection('بستانکار')">بستانکار (+)</div>
+          <div class="btn-opt" id="btnAccDirDebt" onclick="setAccTxDirection('بدهکار')">بدهکار (-)</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ارز:</label>
+        <select id="accTxCurrency">
+          <option value="IQD">IQD</option>
+          <option value="USD">USD</option>
+          <option value="AFN">AFN</option>
+          <option value="تومان">تومان</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>مبلغ:</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="accTxAmount" class="highlight-amount" placeholder="0">
+          <button type="button" class="btn btn-secondary btn-xs" style="padding:0 12px;" onclick="toggleAccCalc()">🧮</button>
+        </div>
+      </div>
+
+      <div id="accCalcBox" style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px; margin-bottom:10px;">
+        <input type="text" id="accCalcExpr" dir="ltr" placeholder="مثلاً 100000*2+50000" style="margin-bottom:8px;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-info btn-xs" style="flex:1;" onclick="evalAccCalc()">محاسبه</button>
+          <button type="button" class="btn btn-xs" style="flex:1;" onclick="applyAccCalc()">انتقال به مبلغ</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>توضیحات / شرح:</label>
+        <textarea id="accTxDesc" class="resizable-field-textarea" placeholder="شرح تراکنش..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeAccountTxFormModal()">انصراف</button>
+        <button type="button" class="btn btn-sm" style="flex:2;" onclick="saveAccountTransaction()">💾 ذخیره تراکنش</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال جزئیات تراکنش حساب -->
+  <div id="accountTxDetailModal" class="modal-backdrop" style="z-index:9960;">
+    <div class="modal-box" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#0f172a; font-size:1.02rem; font-weight:900;">🔍 جزئیات تراکنش حساب</h3>
+        <button type="button" class="btn btn-danger btn-xs" onclick="closeAccountTxDetailModal()">✕</button>
+      </div>
+      <div id="accTxDetailBody"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-info btn-sm" style="flex:1;" onclick="copySelectedAccountTxDesc()">📋 کپی شرح</button>
+        <button type="button" class="btn btn-warning btn-sm" style="flex:1;" onclick="editSelectedAccountTx()">✏️ ویرایش</button>
+        <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="deleteSelectedAccountTx()">🗑️ حذف</button>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--whatsapp-green); margin-top:8px;" onclick="sendAccountTxWhatsApp()">💬 ارسال تراکنش در واتساپ</button>
     </div>
   </div>
 
@@ -2173,6 +2326,7 @@
                 ${tx.address_dashboard ? `<span class="tx-addr-sub">📍 ${tx.address_dashboard}</span>` : ''}
               </td>
               <td style="white-space:nowrap; text-align:left;" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-info btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="copyBrokerTxDesc('${tx.broker_tx_id}')" title="کپی شرح و آدرس">📋</button>
                 <button type="button" class="btn btn-warning btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickEditBrokerTx('${tx.broker_tx_id}')" title="ویرایش">✏️</button>
                 <button type="button" class="btn btn-danger btn-xs" style="padding:4px 7px; font-size:0.72rem;" onclick="quickDeleteBrokerTx('${tx.broker_tx_id}')" title="حذف">🗑️</button>
               </td>
@@ -3180,6 +3334,370 @@ ${verticalReport}`;
     }
 
     function showSync(show) { document.getElementById("syncIndicator").style.display = show ? "block" : "none"; }
+
+    // =========================================================================
+    // کپی یکپارچه شرح و آدرس تراکنش‌های صرافی
+    // =========================================================================
+    function copyTextToClipboard(text, successMsg = "✅ متن کپی شد.") {
+      if (!text) {
+        alert("متنی برای کپی وجود ندارد.");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          playBeep('success');
+          alert(successMsg);
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        playBeep('success');
+        alert(successMsg);
+      } catch (e) {
+        alert("امکان کپی خودکار وجود ندارد.");
+      }
+      document.body.removeChild(ta);
+    }
+    function formatBrokerTxCopyText(tx) {
+      if (!tx) return '';
+      let parts = [];
+      if (tx.description) parts.push(`توضیحات / شرح: ${tx.description}`);
+      if (tx.address_dashboard) parts.push(`آدرس مقصد: ${tx.address_dashboard}`);
+      return parts.join('\n').trim();
+    }
+    function copyBrokerTxDesc(txId) {
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(txId));
+      if (!tx) return;
+      copyTextToClipboard(formatBrokerTxCopyText(tx), "✅ شرح و آدرس تراکنش کپی شد.");
+    }
+    function copySelectedTxDescAndAddress() {
+      const tx = brokerTxs.find(t => String(t.broker_tx_id) === String(selectedBrokerTxId));
+      if (!tx) return;
+      copyTextToClipboard(formatBrokerTxCopyText(tx), "✅ توضیحات و آدرس مقصد با هم کپی شد.");
+    }
+
+    // =========================================================================
+    // جستجو و مدیریت داخلی حساب‌ها و تراکنش‌هایشان (بدون تغییر لینک admin.html)
+    // =========================================================================
+    let accountSearchMode = 'normal';
+    let activeAccountObj = null;
+    let activeAccountTxs = [];
+    let selectedAccountTxObj = null;
+
+    function openAccountSearchModal() {
+      playBeep('click');
+      document.getElementById("accountSearchQueryInput").value = "";
+      document.getElementById("accountSearchResultsList").innerHTML = `
+        <div style="text-align:center; color:#64748b; padding:22px; font-weight:700; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+          حسابی به‌صورت پیش‌فرض نمایش داده نمی‌شود. برای یافتن حساب، نام، شماره، آیدی یا کلمات را جستجو کنید.
+        </div>
+      `;
+      document.getElementById("accountSearchModal").style.display = "flex";
+      setTimeout(() => {
+        const inp = document.getElementById("accountSearchQueryInput");
+        if (inp) inp.focus();
+      }, 100);
+    }
+    function closeAccountSearchModal() {
+      document.getElementById("accountSearchModal").style.display = "none";
+    }
+    function setAccountSearchMode(mode) {
+      playBeep('click');
+      accountSearchMode = mode;
+      document.getElementById("btnSearchModeNormal").className = "btn-opt" + (mode === 'normal' ? " active-currency" : "");
+      document.getElementById("btnSearchModeAdvanced").className = "btn-opt" + (mode === 'advanced' ? " active-currency" : "");
+      runAccountSearch();
+    }
+    function runAccountSearch() {
+      const rawQ = toEnglishDigits((document.getElementById("accountSearchQueryInput").value || "").trim().toLowerCase());
+      const container = document.getElementById("accountSearchResultsList");
+      if (!rawQ) {
+        container.innerHTML = `
+          <div style="text-align:center; color:#64748b; padding:22px; font-weight:700; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+            حسابی به‌صورت پیش‌فرض نمایش داده نمی‌شود. عبارت جستجو را وارد کنید.
+          </div>
+        `;
+        return;
+      }
+
+      let matches = [];
+      if (accountSearchMode === 'normal') {
+        matches = allAccounts.filter(acc => {
+          const id = String(acc.AccountID || acc.accountid || '').toLowerCase();
+          const name = String(acc.Name || acc.name || '').toLowerCase();
+          const phone = toEnglishDigits(String(acc.Phone || acc.phone || '')).toLowerCase();
+          return id.includes(rawQ) || name.includes(rawQ) || phone.includes(rawQ);
+        });
+      } else {
+        const tokens = rawQ.split(/\s+/).filter(Boolean);
+        matches = allAccounts.filter(acc => {
+          const blob = [
+            acc.AccountID || acc.accountid || '',
+            acc.Name || acc.name || '',
+            toEnglishDigits(acc.Phone || acc.phone || ''),
+            acc.ChatID || acc.chatid || '',
+            acc.AssignedUserEmail || ''
+          ].join(' ').toLowerCase();
+          return tokens.every(tok => blob.includes(tok));
+        });
+      }
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#dc2626; padding:18px; font-weight:800;">هیچ حسابی با این جستجو یافت نشد.</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.slice(0, 50).map(acc => {
+        const accId = acc.AccountID || acc.accountid || '';
+        const name = acc.Name || acc.name || 'بدون نام';
+        const phone = acc.Phone || acc.phone || '-';
+        return `
+          <div class="recent-tx-item" onclick="openAccountDetailModal('${escapeHtml(accId)}')">
+            <div>
+              <div style="font-weight:900; font-size:0.94rem; color:#0f172a;">${escapeHtml(name)}</div>
+              <div style="font-size:0.76rem; color:#64748b; font-weight:700;" dir="ltr">ID: ${escapeHtml(accId)} | 📞 ${escapeHtml(phone)}</div>
+            </div>
+            <span class="btn btn-xs">باز کردن حساب ←</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openAccountDetailModal(accId) {
+      playBeep('click');
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      const acc = allAccounts.find(a => String(a.AccountID || a.accountid) === String(accId));
+      if (!acc) return;
+      activeAccountObj = acc;
+
+      document.getElementById("accDetailTitle").innerText = `حساب: ${acc.Name || acc.name || accId}`;
+      document.getElementById("accDetailMeta").innerText = `کد حساب: ${accId} | شماره: ${acc.Phone || acc.phone || '-'}`;
+      document.getElementById("accountDetailModal").style.display = "flex";
+
+      await reloadActiveAccountTransactions();
+    }
+    function closeAccountDetailModal() {
+      document.getElementById("accountDetailModal").style.display = "none";
+    }
+
+    async function reloadActiveAccountTransactions() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeAccountObj) return;
+      const accId = activeAccountObj.AccountID || activeAccountObj.accountid;
+      showSync(true);
+      try {
+        const { data } = await client.from('transactions').select('*').eq('AccountID', accId);
+        activeAccountTxs = (data || []).slice().sort((a, b) => new Date(b.Date || 0) - new Date(a.Date || 0));
+        renderAccountBalancesAndTxs();
+      } finally {
+        showSync(false);
+      }
+    }
+
+    function renderAccountBalancesAndTxs() {
+      const totals = {};
+      activeAccountTxs.forEach(tx => {
+        const c = String(tx.Currency || 'IQD').toUpperCase();
+        const amt = parseFloat(tx.Amount) || 0;
+        if (!totals[c]) totals[c] = { cred: 0, debt: 0 };
+        if (tx.Direction === 'بستانکار') totals[c].cred += amt;
+        else totals[c].debt += amt;
+      });
+
+      const balGrid = document.getElementById("accBalancesGrid");
+      const currKeys = Object.keys(totals);
+      if (currKeys.length === 0) {
+        balGrid.innerHTML = `<div class="curr-balance-box"><div style="font-weight:800; color:#64748b;">بدون تراکنش / مانده صفر</div></div>`;
+      } else {
+        balGrid.innerHTML = currKeys.map(c => {
+          const net = totals[c].cred - totals[c].debt;
+          const color = net >= 0 ? '#059669' : '#dc2626';
+          return `
+            <div class="curr-balance-box">
+              <div class="curr-balance-header">
+                <span class="curr-tag">${c}</span>
+                <span class="curr-status-pill ${net >= 0 ? 'curr-status-cred' : 'curr-status-debt'}">${net >= 0 ? 'بستانکار +' : 'بدهکار -'}</span>
+              </div>
+              <div class="curr-net-val" style="color:${color};" dir="ltr">${toEnglishDigits(Math.abs(net).toLocaleString())} ${c}</div>
+              <div class="curr-sub-row">
+                <span style="color:#059669;">بستانکار: ${toEnglishDigits(totals[c].cred.toLocaleString())}</span>
+                <span style="color:#dc2626;">بدهکار: ${toEnglishDigits(totals[c].debt.toLocaleString())}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const listEl = document.getElementById("accTransactionsList");
+      if (activeAccountTxs.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; font-weight:700;">تراکنشی برای این حساب ثبت نشده است.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = activeAccountTxs.map(tx => {
+        const isCred = tx.Direction === 'بستانکار';
+        const amt = toEnglishDigits((parseFloat(tx.Amount) || 0).toLocaleString());
+        const dStr = toEnglishDigits(extractDateOnly(tx.Date));
+        return `
+          <div class="recent-tx-item" onclick="openAccountTxDetailModal('${escapeHtml(tx.TransID)}')">
+            <div>
+              <div style="font-weight:900; font-size:0.88rem;">${escapeHtml(tx.OperationType || 'تراکنش')} <span style="font-size:0.74rem; color:#64748b;">(${dStr})</span></div>
+              <div style="font-size:0.76rem; color:#475569; max-width:250px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(tx.Description || '-')}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;" onclick="event.stopPropagation()">
+              <span style="font-weight:900; color:${isCred ? '#059669' : '#dc2626'};" dir="ltr">${isCred ? '+' : '-'}${amt} ${escapeHtml(tx.Currency || '')}</span>
+              <button type="button" class="btn btn-info btn-xs" onclick="copyAccountTxById('${escapeHtml(tx.TransID)}')" title="کپی شرح">📋</button>
+              <button type="button" class="btn btn-warning btn-xs" onclick="openAccountTxFormModal('${escapeHtml(tx.TransID)}')" title="ویرایش">✏️</button>
+              <button type="button" class="btn btn-danger btn-xs" onclick="deleteAccountTxById('${escapeHtml(tx.TransID)}')" title="حذف">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let accTxDir = 'بستانکار';
+    function setAccTxDirection(dir) {
+      accTxDir = dir;
+      document.getElementById("btnAccDirCred").className = "btn-opt" + (dir === 'بستانکار' ? " active-creditor" : "");
+      document.getElementById("btnAccDirDebt").className = "btn-opt" + (dir === 'بدهکار' ? " active-debtor" : "");
+    }
+    function openAccountTxFormModal(transId = null) {
+      const existing = transId ? activeAccountTxs.find(t => String(t.TransID) === String(transId)) : null;
+      document.getElementById("editAccountTxId").value = existing ? existing.TransID : "";
+      document.getElementById("accTxFormTitle").innerText = existing ? `ویرایش تراکنش (${existing.TransID})` : "ثبت تراکنش جدید حساب";
+      document.getElementById("accTxDate").value = existing ? extractDateOnly(existing.Date) : new Date().toISOString().split('T')[0];
+      document.getElementById("accTxOpType").value = existing ? (existing.OperationType || 'امانت') : 'امانت';
+      document.getElementById("accTxCurrency").value = existing ? (existing.Currency || 'IQD') : 'IQD';
+      document.getElementById("accTxAmount").value = existing ? (existing.Amount || '') : '';
+      document.getElementById("accTxDesc").value = existing ? (existing.Description || '') : '';
+      setAccTxDirection(existing ? (existing.Direction || 'بستانکار') : 'بستانکار');
+      document.getElementById("accCalcBox").style.display = "none";
+      document.getElementById("accountTxFormModal").style.display = "flex";
+    }
+    function closeAccountTxFormModal() {
+      document.getElementById("accountTxFormModal").style.display = "none";
+    }
+    function toggleAccCalc() {
+      const box = document.getElementById("accCalcBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+    function evalAccCalc() {
+      const expr = toEnglishDigits(document.getElementById("accCalcExpr").value || "");
+      if (!/^[0-9+\-*/().\s]+$/.test(expr)) return;
+      try {
+        const val = Function('"use strict";return (' + expr + ')')();
+        if (isFinite(val)) document.getElementById("accCalcExpr").value = String(val);
+      } catch (e) {}
+    }
+    function applyAccCalc() {
+      evalAccCalc();
+      const v = parseFloat(document.getElementById("accCalcExpr").value);
+      if (!isNaN(v)) document.getElementById("accTxAmount").value = v;
+    }
+    async function saveAccountTransaction() {
+      const client = await ensureSupabaseClient();
+      if (!client || !activeAccountObj) return;
+      const accId = activeAccountObj.AccountID || activeAccountObj.accountid;
+      const editId = document.getElementById("editAccountTxId").value;
+      const amt = parseFloat(document.getElementById("accTxAmount").value) || 0;
+      if (amt <= 0) { alert("مبلغ معتبر وارد کنید."); return; }
+
+      const obj = {
+        AccountID: accId,
+        Date: new Date(`${document.getElementById("accTxDate").value}T${new Date().toISOString().split('T')[1]}`).toISOString(),
+        OperationType: document.getElementById("accTxOpType").value.trim() || 'امانت',
+        Direction: accTxDir,
+        Currency: document.getElementById("accTxCurrency").value,
+        Amount: amt,
+        Description: document.getElementById("accTxDesc").value.trim()
+      };
+
+      showSync(true);
+      try {
+        if (editId) {
+          await client.from('transactions').update(obj).eq('TransID', editId);
+        } else {
+          obj.TransID = "TX-" + Math.floor(10000000 + Math.random() * 90000000);
+          await client.from('transactions').insert([obj]);
+        }
+        closeAccountTxFormModal();
+        await reloadActiveAccountTransactions();
+        playBeep('success');
+      } finally {
+        showSync(false);
+      }
+    }
+
+    function openAccountTxDetailModal(transId) {
+      const tx = activeAccountTxs.find(t => String(t.TransID) === String(transId));
+      if (!tx) return;
+      selectedAccountTxObj = tx;
+      document.getElementById("accTxDetailBody").innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:7px;"><span>کد:</span><b>${escapeHtml(tx.TransID)}</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:7px;"><span>تاریخ:</span><b>${toEnglishDigits(extractDateOnly(tx.Date))}</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:7px;"><span>عملیات:</span><b>${escapeHtml(tx.OperationType || '-')} (${escapeHtml(tx.Direction)})</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:7px;"><span>مبلغ:</span><b style="color:${tx.Direction === 'بستانکار' ? '#059669' : '#dc2626'};">${toEnglishDigits((parseFloat(tx.Amount)||0).toLocaleString())} ${escapeHtml(tx.Currency || '')}</b></div>
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">${escapeHtml(tx.Description || '-')}</div>
+      `;
+      document.getElementById("accountTxDetailModal").style.display = "flex";
+    }
+    function closeAccountTxDetailModal() {
+      document.getElementById("accountTxDetailModal").style.display = "none";
+    }
+    function copyAccountTxById(transId) {
+      const tx = activeAccountTxs.find(t => String(t.TransID) === String(transId));
+      if (!tx) return;
+      copyTextToClipboard(tx.Description || '', "✅ شرح تراکنش کپی شد.");
+    }
+    function copySelectedAccountTxDesc() {
+      if (!selectedAccountTxObj) return;
+      copyTextToClipboard(selectedAccountTxObj.Description || '', "✅ شرح تراکنش کپی شد.");
+    }
+    function editSelectedAccountTx() {
+      if (!selectedAccountTxObj) return;
+      closeAccountTxDetailModal();
+      openAccountTxFormModal(selectedAccountTxObj.TransID);
+    }
+    async function deleteSelectedAccountTx() {
+      if (!selectedAccountTxObj) return;
+      await deleteAccountTxById(selectedAccountTxObj.TransID);
+      closeAccountTxDetailModal();
+    }
+    async function deleteAccountTxById(transId) {
+      const client = await ensureSupabaseClient();
+      if (!client) return;
+      if (!confirm("آیا از حذف این تراکنش حساب اطمینان دارید؟")) return;
+      showSync(true);
+      try {
+        await client.from('transactions').delete().eq('TransID', transId);
+        await reloadActiveAccountTransactions();
+        playBeep('success');
+      } finally {
+        showSync(false);
+      }
+    }
+    function sendAccountTxWhatsApp() {
+      if (!selectedAccountTxObj || !activeAccountObj) return;
+      const txt = `رسید حساب: ${activeAccountObj.Name || ''}\nکد: ${selectedAccountTxObj.TransID}\nمبلغ: ${selectedAccountTxObj.Amount} ${selectedAccountTxObj.Currency}\nشرح: ${selectedAccountTxObj.Description || '-'}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+    function sendAccountSummaryWhatsApp() {
+      if (!activeAccountObj) return;
+      const txt = `صورت‌حساب ${activeAccountObj.Name || ''} (${activeAccountObj.AccountID || ''}) - تعداد تراکنش: ${activeAccountTxs.length}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
   </script>
 </body>
 </html>
