@@ -3245,6 +3245,49 @@ ${verticalReport}`;
         .replace(/"/g, "&quot;");
     }
 
+    function buildSummaryTableByCurrencyHtml(txList, mode = 'broker') {
+      const totals = {};
+      txList.forEach(tx => {
+        const curr = String((mode === 'broker' ? tx.currency : tx.Currency) || 'USD').trim().toUpperCase();
+        const dir = String((mode === 'broker' ? tx.direction : tx.Direction) || '').trim();
+        const amt = parseFloat(mode === 'broker' ? (tx.amount_final || tx.amount_initial) : tx.Amount) || 0;
+        if (!totals[curr]) totals[curr] = { cred: 0, debt: 0 };
+        if (dir === 'بستانکار') totals[curr].cred += amt;
+        else if (dir === 'بدهکار') totals[curr].debt += amt;
+      });
+      const currencies = Object.keys(totals);
+      if (currencies.length === 0) return '';
+      const rows = currencies.map(c => {
+        const cred = totals[c].cred;
+        const debt = totals[c].debt;
+        const net = cred - debt;
+        const status = net > 0 ? 'بستانکار (+)' : (net < 0 ? 'بدهکار (-)' : 'تسویه (0)');
+        return `
+          <tr>
+            <td style="padding:4px 8px; border:1px solid #334155; text-align:center; font-weight:900;">${escapeHtml(c)}</td>
+            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:700;" dir="ltr">${toEnglishDigits(cred.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
+            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:700;" dir="ltr">${toEnglishDigits(debt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
+            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:900;" dir="ltr">${toEnglishDigits(Math.abs(net).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(c)}</td>
+            <td style="padding:4px 8px; border:1px solid #334155; text-align:center; font-weight:800;">${status}</td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:8.5pt; direction:rtl;">
+          <thead>
+            <tr style="background:#1e293b; color:#ffffff;">
+              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:center; width:14%;">ارز</th>
+              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:22%;">جمع بستانکار (+)</th>
+              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:22%;">جمع بدهکار (-)</th>
+              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:24%;">مانده نهایی</th>
+              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:center; width:18%;">وضعیت</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
     function formatOfficialTimestampFa() {
       const now = new Date();
       const dateIso = toEnglishDigits(now.toISOString().split('T')[0]);
@@ -3318,270 +3361,198 @@ ${verticalReport}`;
       `;
     }
 
-    const PDF_TX_PER_PAGE = 16;
+    async function renderAndShareOfficialPdf(htmlContent, safeFilename, shareTitle, shareText) {
+      let hostContainer = null;
+      try {
+        hostContainer = document.createElement('div');
+        hostContainer.style.position = 'fixed';
+        hostContainer.style.left = '0';
+        hostContainer.style.top = '0';
+        hostContainer.style.width = '1120px';
+        hostContainer.style.background = '#ffffff';
+        hostContainer.style.opacity = '0';
+        hostContainer.style.pointerEvents = 'none';
+        hostContainer.style.zIndex = '-9999';
+        hostContainer.style.overflow = 'visible';
 
-    function buildPdfStylesCss() {
-      return `
-        <style>
-          .pdf-page-sheet, .pdf-page-sheet * {
-            box-sizing: border-box !important;
-            font-family: 'Vazirmatn', Tahoma, Arial, sans-serif !important;
-            direction: rtl;
-          }
-          .pdf-page-sheet {
-            width: 1120px;
-            background: linear-gradient(180deg, #eef4f1 0%, #f4f7f9 100%);
-            color: #0f172a;
-            padding: 14px 16px 12px 16px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-          }
-          .pdf-banner {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: #f8fafc;
-            border-right: 6px solid #10b981;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-          }
-          .pdf-banner-sub {
-            font-size: 8.2pt;
-            color: #cbd5e1;
-            font-weight: 700;
-            margin-top: 3px;
-          }
-          .pdf-banner-meta {
-            text-align: left;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 7px;
-            padding: 6px 10px;
-            font-size: 8pt;
-            font-weight: 800;
-            color: #e2e8f0;
-          }
-          .pdf-summary-wrap {
-            background: #e6efe9;
-            border: 1px solid #94a3b8;
-            border-radius: 7px;
-            padding: 6px 8px;
-            margin-bottom: 10px;
-          }
-          .pdf-summary-title {
-            font-size: 8.2pt;
-            font-weight: 900;
-            color: #0f172a;
-            margin-bottom: 4px;
-          }
-          table.pdf-ledger-table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            table-layout: fixed !important;
-            background: #f8fafc;
-          }
-          table.pdf-ledger-table thead {
-            display: table-header-group !important;
-          }
-          table.pdf-ledger-table thead th {
-            background: #334155 !important;
-            color: #f8fafc !important;
-            font-weight: 900 !important;
-            border: 1px solid #475569 !important;
-            padding: 6px 4px !important;
-            font-size: 7.6pt !important;
-            height: 32px !important;
-            vertical-align: middle !important;
-          }
-          table.pdf-ledger-table tbody td {
-            border: 1px solid #cbd5e1 !important;
-            padding: 5px 4px !important;
-            height: 38px !important;
-            vertical-align: middle !important;
-            color: #0f172a !important;
-            background: #ffffff !important;
-            font-size: 7.5pt !important;
-          }
-          table.pdf-ledger-table tbody tr:nth-child(even) td {
-            background: #f1f5f9 !important;
-          }
-          .pdf-one-line {
-            display: block !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            line-height: 1.25 !important;
-          }
-          .pdf-clamp-2 {
-            display: -webkit-box !important;
-            -webkit-line-clamp: 2 !important;
-            -webkit-box-orient: vertical !important;
-            overflow: hidden !important;
-            white-space: normal !important;
-            word-break: break-word !important;
-            line-height: 1.25 !important;
-            font-weight: 700 !important;
-          }
-          .pdf-page-footer {
-            margin-top: 10px;
-            padding-top: 6px;
-            border-top: 1.5px solid #334155;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 7.8pt;
-            font-weight: 800;
-            color: #334155;
-            background: #e2e8f0;
-            padding-left: 10px;
-            padding-right: 10px;
-            border-radius: 6px;
-          }
-        </style>
-      `;
-    }
-
-    function buildPdfPageSheetHtml(opts) {
-      const {
-        title,
-        subtitle,
-        stamp,
-        pageIndex,
-        totalPages,
-        summaryHtml,
-        tableHeadHtml,
-        rowsSliceHtml,
-        pageTxCount,
-        totalTxCount
-      } = opts;
-
-      return `
-        <div class="pdf-page-sheet">
-          <div class="pdf-banner">
-            <div>
-              <div style="font-size:13pt; font-weight:900;">${escapeHtml(title)}</div>
-              <div class="pdf-banner-sub">${subtitle}</div>
-            </div>
-            <div class="pdf-banner-meta">
-              <div>صفحه ${toEnglishDigits(pageIndex)} از ${toEnglishDigits(totalPages)}</div>
-              <div>تراکنش‌های این صفحه: ${toEnglishDigits(pageTxCount)} / ${toEnglishDigits(totalTxCount)}</div>
-              <div dir="ltr">${stamp.dateIso} ${stamp.timeStr}</div>
-            </div>
+        hostContainer.innerHTML = `
+          <style>
+            .pdf-doc-root, .pdf-doc-root * {
+              box-sizing: border-box !important;
+              font-family: 'Vazirmatn', Tahoma, Arial, sans-serif !important;
+              direction: rtl;
+            }
+            .pdf-doc-root table.pdf-ledger-table {
+              width: 100% !important;
+              border-collapse: collapse !important;
+              table-layout: fixed !important;
+              page-break-inside: auto !important;
+              break-inside: auto !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table thead {
+              display: table-header-group !important;
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tfoot {
+              display: table-footer-group !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tr {
+              page-break-inside: avoid !important;
+              break-inside: avoid !important;
+              page-break-after: auto !important;
+              break-after: auto !important;
+              height: 36px !important;
+              max-height: 36px !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table thead th {
+              background: #334155 !important;
+              color: #f8fafc !important;
+              font-weight: 800 !important;
+              border: 1px solid #475569 !important;
+              height: 30px !important;
+              vertical-align: middle !important;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tbody td {
+              border: 1px solid #cbd5e1 !important;
+              vertical-align: middle !important;
+              height: 36px !important;
+              max-height: 36px !important;
+              overflow: hidden !important;
+              color: #1e293b !important;
+              background: #f8fafc !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tbody tr:nth-child(even) td {
+              background: #eef2f6 !important;
+            }
+            .pdf-doc-root .pdf-clamp-3 {
+              display: -webkit-box !important;
+              -webkit-line-clamp: 3 !important;
+              -webkit-box-orient: vertical !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              white-space: normal !important;
+              word-break: break-word !important;
+              line-height: 1.22 !important;
+              max-height: 3.66em !important;
+            }
+            .pdf-doc-root .pdf-one-line {
+              white-space: nowrap !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              display: block !important;
+              line-height: 1.25 !important;
+            }
+          </style>
+          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1120px; background:#f8fafc; color:#1e293b; padding:8px 10px; direction:rtl;">
+            ${htmlContent}
           </div>
-          ${pageIndex === 1 && summaryHtml ? `<div class="pdf-summary-wrap"><div class="pdf-summary-title">خلاصه تراز و مانده تفکیکی به تفکیک ارز</div>${summaryHtml}</div>` : ''}
-          <table class="pdf-ledger-table">
-            ${tableHeadHtml}
-            <tbody>${rowsSliceHtml}</tbody>
-          </table>
-          <div class="pdf-page-footer">
-            <span>امانتداری کریمی — سند رسمی حسابداری</span>
-            <span>شمسی: ${stamp.persianDate} | ساعت صدور: <span dir="ltr">${stamp.timeStr}</span></span>
-            <span>صفحه ${toEnglishDigits(pageIndex)} / ${toEnglishDigits(totalPages)}</span>
-          </div>
-        </div>
-      `;
-    }
+        `;
 
-    async function renderPaginatedPdfPagesToJsPdf(pageHtmlList, safeFilename) {
-      const worker = html2pdf().set({
-        margin: [5, 5, 5, 5],
-        filename: safeFilename,
-        image: { type: 'jpeg', quality: 0.94 },
-        html2canvas: {
-          scale: 1.6,
-          useCORS: true,
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-          width: 1120,
-          windowWidth: 1120
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      });
+        document.body.appendChild(hostContainer);
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise(r => setTimeout(r, 140));
 
-      const pdf = await worker.toPdf().get('pdf');
-      const pageW = pdf.internal.pageSize.getWidth();
-      const pageH = pdf.internal.pageSize.getHeight();
-      const marginMm = 5;
-      const usableW = pageW - marginMm * 2;
-      const usableH = pageH - marginMm * 2;
+        const targetEl = hostContainer.querySelector('#officialPdfTarget');
+        const opt = {
+          margin: [6, 6, 6, 6],
+          filename: safeFilename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 1120,
+            windowWidth: 1120
+          },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-summary-block'] },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
 
-      for (let i = 0; i < pageHtmlList.length; i++) {
-        const host = document.createElement('div');
-        host.style.position = 'fixed';
-        host.style.left = '0';
-        host.style.top = '0';
-        host.style.width = '1120px';
-        host.style.opacity = '0';
-        host.style.pointerEvents = 'none';
-        host.style.zIndex = '-9999';
-        host.innerHTML = buildPdfStylesCss() + pageHtmlList[i];
-        document.body.appendChild(host);
-
-        try {
-          if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-          }
-          await new Promise(r => setTimeout(r, 80));
-          const sheetEl = host.querySelector('.pdf-page-sheet');
-          const pageWorker = html2pdf().set({
-            html2canvas: {
-              scale: 1.6,
+        const worker = html2pdf().set(opt).from(targetEl);
+        const pdfInstance = await worker.toPdf().get('pdf');
+        const theadEl = targetEl.querySelector('table.pdf-ledger-table thead');
+        if (theadEl && pdfInstance && pdfInstance.internal && pdfInstance.internal.getNumberOfPages() > 1) {
+          const headerHost = document.createElement('div');
+          headerHost.style.position = 'fixed';
+          headerHost.style.left = '0';
+          headerHost.style.top = '0';
+          headerHost.style.width = '1120px';
+          headerHost.style.opacity = '0';
+          headerHost.style.pointerEvents = 'none';
+          headerHost.style.zIndex = '-9999';
+          headerHost.innerHTML = `
+            <div class="pdf-doc-root" style="width:1120px; background:#f8fafc; padding:0; direction:rtl;">
+              <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+                ${theadEl.outerHTML}
+              </table>
+            </div>
+          `;
+          document.body.appendChild(headerHost);
+          try {
+            const hCanvas = await html2canvas(headerHost.firstElementChild, {
+              scale: 2,
               useCORS: true,
               logging: false,
-              scrollX: 0,
-              scrollY: 0,
               width: 1120,
               windowWidth: 1120
+            });
+            const headerImgData = hCanvas.toDataURL('image/jpeg', 0.96);
+            const pageWidthMm = pdfInstance.internal.pageSize.getWidth();
+            const marginMm = 6;
+            const usableW = pageWidthMm - marginMm * 2;
+            const headerH = (hCanvas.height * usableW) / hCanvas.width;
+            const totalPages = pdfInstance.internal.getNumberOfPages();
+            for (let p = 2; p <= totalPages; p++) {
+              pdfInstance.setPage(p);
+              pdfInstance.addImage(headerImgData, 'JPEG', marginMm, marginMm, usableW, headerH);
             }
-          }).from(sheetEl);
-          const canvas = await pageWorker.toContainer().toCanvas().get('canvas');
-          const imgData = canvas.toDataURL('image/jpeg', 0.94);
-          const renderedH = (canvas.height * usableW) / canvas.width;
-          const finalH = Math.min(renderedH, usableH);
-
-          if (i > 0) {
-            pdf.addPage('a4', 'landscape');
+          } catch (hdrErr) {
+            console.warn('Repeat header fallback skipped:', hdrErr);
+          } finally {
+            if (headerHost.parentNode) headerHost.parentNode.removeChild(headerHost);
           }
-          pdf.addImage(imgData, 'JPEG', marginMm, marginMm, usableW, finalH);
-        } finally {
-          if (host.parentNode) host.parentNode.removeChild(host);
+        }
+        const pdfBlob = pdfInstance.output('blob');
+        const pdfFile = new File([pdfBlob], safeFilename, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              title: shareTitle,
+              text: shareText,
+              files: [pdfFile]
+            });
+            playBeep('success');
+            return;
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') return;
+          }
+        }
+
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeFilename;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+        playBeep('success');
+      } finally {
+        if (hostContainer && hostContainer.parentNode) {
+          hostContainer.parentNode.removeChild(hostContainer);
         }
       }
-
-      return pdf.output('blob');
-    }
-
-    async function renderAndShareOfficialPdf(pageHtmlList, safeFilename, shareTitle, shareText) {
-      const pdfBlob = await renderPaginatedPdfPagesToJsPdf(pageHtmlList, safeFilename);
-      const pdfFile = new File([pdfBlob], safeFilename, { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({
-            title: shareTitle,
-            text: shareText,
-            files: [pdfFile]
-          });
-          playBeep('success');
-          return;
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === 'AbortError') return;
-        }
-      }
-
-      const blobUrl = URL.createObjectURL(pdfBlob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = safeFilename;
-      a.target = '_blank';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
-      playBeep('success');
     }
 
     async function handleBrokerPdfClick() {
@@ -3597,27 +3568,27 @@ ${verticalReport}`;
 
       showSync(true);
       try {
-        const txs = await fetchFreshBrokerTransactionsForPdf();
+        let txs = await fetchFreshBrokerTransactionsForPdf();
         if (!txs || txs.length === 0) {
           alert("هیچ تراکنشی برای صدور پی‌دی‌اف وجود ندارد.");
           return;
         }
 
-        const chronological = sortBrokerTxsChronologically(txs, true);
+        let chronological = sortBrokerTxsChronologically(txs, true);
         const currentBroker = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
         const brokerName = currentBroker ? currentBroker.name : 'کارگزار';
         const brokerCity = currentBroker ? (currentBroker.city || '') : '';
         const brokerPhone = currentBroker ? (currentBroker.phone || '') : '';
         const stamp = formatOfficialTimestampFa();
 
-        const dateFrom = document.getElementById("filterDateFrom").value;
-        const dateTo = document.getElementById("filterDateTo").value;
-        const periodLabel = (dateFrom || dateTo)
-          ? `بازه: ${dateFrom ? toEnglishDigits(dateFrom) : 'ابتدا'} تا ${dateTo ? toEnglishDigits(dateTo) : 'امروز'}`
-          : 'بازه: کل دوره';
+        let dateFrom = document.getElementById("filterDateFrom").value;
+        let dateTo = document.getElementById("filterDateTo").value;
+        let periodLabel = (dateFrom || dateTo)
+          ? `بازه گزارش: ${dateFrom ? toEnglishDigits(dateFrom) : 'ابتدا'} تا ${dateTo ? toEnglishDigits(dateTo) : 'امروز'}`
+          : 'بازه گزارش: کل دوره';
 
         const runningByCurrency = {};
-        const allRowsHtml = chronological.map((tx, idx) => {
+        const rowsHtml = chronological.map((tx, idx) => {
           const curr = String(tx.currency || 'USD').trim().toUpperCase();
           const isCred = tx.direction === 'بستانکار';
           const amt = parseFloat(tx.amount_final || tx.amount_initial) || 0;
@@ -3629,65 +3600,62 @@ ${verticalReport}`;
           const dateStr = toEnglishDigits(extractDateOnly(tx.date)) + (timeStr ? ' ' + timeStr.slice(0, 5) : '');
           const amtInitStr = tx.amount_initial ? toEnglishDigits(Number(tx.amount_initial).toLocaleString('en-US', { maximumFractionDigits: 2 })) : '-';
           const rateStr = tx.exchange_rate ? toEnglishDigits(tx.exchange_rate) : '-';
-          const dirColor = isCred ? '#047857' : '#b91c1c';
+          const dirColor = isCred ? '#0f766e' : '#b91c1c';
           const shortCode = String(tx.broker_tx_id || '-').replace(/^BTX-/i, '');
 
           return `
-            <tr>
-              <td style="text-align:center; font-weight:900;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
-              <td style="text-align:center; font-weight:700;" dir="ltr"><span class="pdf-one-line">${escapeHtml(shortCode)}</span></td>
-              <td style="text-align:center; font-weight:700;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
-              <td style="text-align:center; font-weight:800;"><span class="pdf-one-line">${escapeHtml(tx.operation_type || '-')}</span></td>
-              <td style="text-align:center; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.direction || '-')}</span></td>
-              <td style="text-align:left; font-weight:700;" dir="ltr"><span class="pdf-one-line">${amtInitStr}</span></td>
-              <td style="text-align:center; font-weight:700;" dir="ltr"><span class="pdf-one-line">${rateStr}</span></td>
-              <td style="text-align:left; font-weight:900; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</span></td>
-              <td style="text-align:right;"><span class="pdf-clamp-2">${escapeHtml([tx.description, tx.address_dashboard ? 'مقصد: ' + tx.address_dashboard : ''].filter(Boolean).join(' — ') || '-')}</span></td>
-              <td style="text-align:left; font-weight:900;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
+            <tr style="height:36px; max-height:36px;">
+              <td style="padding:3px 2px; text-align:center; font-weight:900;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.8pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${escapeHtml(shortCode)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.9pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt; font-weight:800;"><span class="pdf-one-line">${escapeHtml(tx.operation_type || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.direction || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-size:6.9pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${amtInitStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.8pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${rateStr}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.3pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</span></td>
+              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:800;" title="${escapeHtml([tx.description, tx.address_dashboard ? 'آدرس: ' + tx.address_dashboard : ''].filter(Boolean).join(' | ') || '-')}"><span class="pdf-clamp-3">${escapeHtml([tx.description, tx.address_dashboard].filter(Boolean).join(' — ') || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.2pt;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
             </tr>
           `;
-        });
+        }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'broker');
-        const tableHeadHtml = `
-          <thead>
-            <tr>
-              <th style="width:4%; text-align:center;">#</th>
-              <th style="width:7.5%; text-align:center;">کد</th>
-              <th style="width:9.5%; text-align:center;">تاریخ</th>
-              <th style="width:6.5%; text-align:center;">نوع</th>
-              <th style="width:6.5%; text-align:center;">جهت</th>
-              <th style="width:7.5%; text-align:left;">اولیه</th>
-              <th style="width:5%; text-align:center;">نرخ</th>
-              <th style="width:10.5%; text-align:left;">مبلغ نهایی</th>
-              <th style="width:31.5%; text-align:right;">شرح / مقصد</th>
-              <th style="width:11%; text-align:left;">مانده</th>
-            </tr>
-          </thead>
+        const fullHtml = `
+          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
+            <div>
+              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
+              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
+                امانتداری کریمی | ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}
+              </div>
+            </div>
+            <div style="text-align:left; background:#f1f5f9; border:1px solid #94a3b8; border-radius:6px; padding:5px 9px;">
+              <div style="font-size:8.1pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.6pt; font-weight:700; color:#334155;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
+            </div>
+          </div>
+          ${summaryHtml}
+          <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+            <thead>
+              <tr style="height:30px;">
+                <th style="width:3%; padding:4px 2px; text-align:center;">#</th>
+                <th style="width:6.5%; padding:4px 2px; text-align:center;">کد</th>
+                <th style="width:8.5%; padding:4px 2px; text-align:center;">تاریخ</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">نوع</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">جهت</th>
+                <th style="width:7%; padding:4px 2px; text-align:left;">اولیه</th>
+                <th style="width:4.5%; padding:4px 2px; text-align:center;">نرخ</th>
+                <th style="width:9.5%; padding:4px 3px; text-align:left;">مبلغ نهایی</th>
+                <th style="width:43.5%; padding:4px 5px; text-align:right;">شرح / آدرس</th>
+                <th style="width:9.5%; padding:4px 3px; text-align:left;">مانده</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${buildOfficialPdfFooterHtml(stamp)}
         `;
 
-        const totalPages = Math.max(1, Math.ceil(allRowsHtml.length / PDF_TX_PER_PAGE));
-        const pageHtmlList = [];
-        const subtitle = `امانتداری کریمی | ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}`;
-
-        for (let p = 0; p < totalPages; p++) {
-          const slice = allRowsHtml.slice(p * PDF_TX_PER_PAGE, (p + 1) * PDF_TX_PER_PAGE);
-          pageHtmlList.push(buildPdfPageSheetHtml({
-            title: `صورت‌حساب رسمی — ${brokerName}`,
-            subtitle,
-            stamp,
-            pageIndex: p + 1,
-            totalPages,
-            summaryHtml,
-            tableHeadHtml,
-            rowsSliceHtml: slice.join(''),
-            pageTxCount: slice.length,
-            totalTxCount: allRowsHtml.length
-          }));
-        }
-
         const safeFilename = `Official_Statement_${brokerName.replace(/\s+/g, '_')}_${stamp.dateIso}.pdf`;
-        await renderAndShareOfficialPdf(pageHtmlList, safeFilename, `صورت‌حساب رسمی ${brokerName}`, `صورت‌حساب رسمی ${brokerName} - ${stamp.full}`);
+        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${brokerName}`, `صورت‌حساب رسمی ${brokerName} - ${stamp.full}`);
       } catch (err) {
         console.error("خطا در تولید PDF:", err);
         alert("خطا در تولید فایل PDF رخ داد.");
@@ -3720,7 +3688,7 @@ ${verticalReport}`;
 
         const chronological = activeAccountTxs.slice().sort((a, b) => new Date(a.Date || 0) - new Date(b.Date || 0));
         const runningByCurrency = {};
-        const allRowsHtml = chronological.map((tx, idx) => {
+        const rowsHtml = chronological.map((tx, idx) => {
           const curr = String(tx.Currency || 'IQD').trim().toUpperCase();
           const isCred = tx.Direction === 'بستانکار';
           const amt = parseFloat(tx.Amount) || 0;
@@ -3730,62 +3698,59 @@ ${verticalReport}`;
           const balSign = bal > 0 ? '+' : (bal < 0 ? '-' : '');
           const timeStr = extractTimeOnly(tx.Date);
           const dateStr = toEnglishDigits(extractDateOnly(tx.Date)) + (timeStr ? ' ' + timeStr.slice(0, 5) : '');
-          const dirColor = isCred ? '#047857' : '#b91c1c';
+          const dirColor = isCred ? '#0f766e' : '#b91c1c';
 
           return `
-            <tr>
-              <td style="text-align:center; font-weight:800;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
-              <td style="text-align:center;" dir="ltr"><span class="pdf-one-line">${escapeHtml(tx.TransID || '-')}</span></td>
-              <td style="text-align:center;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
-              <td style="text-align:center; font-weight:700;"><span class="pdf-one-line">${escapeHtml(tx.OperationType || '-')}</span></td>
-              <td style="text-align:center; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.Direction || '-')}</span></td>
-              <td style="text-align:left; font-weight:900; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</span></td>
-              <td style="text-align:center; font-weight:800;"><span class="pdf-one-line">${escapeHtml(curr)}</span></td>
-              <td style="text-align:right;"><span class="pdf-clamp-2">${escapeHtml(tx.Description || '-')}</span></td>
-              <td style="text-align:left; font-weight:900;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
+            <tr style="height:36px; max-height:36px;">
+              <td style="padding:3px 2px; text-align:center; font-weight:800;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt;" dir="ltr"><span class="pdf-one-line">${escapeHtml(tx.TransID || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:700;"><span class="pdf-one-line">${escapeHtml(tx.OperationType || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.Direction || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.5pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:800;"><span class="pdf-one-line">${escapeHtml(curr)}</span></td>
+              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:700;" title="${escapeHtml(tx.Description || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.Description || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.4pt;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
             </tr>
           `;
-        });
+        }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'account');
-        const tableHeadHtml = `
-          <thead>
-            <tr>
-              <th style="width:4%; text-align:center;">#</th>
-              <th style="width:11%; text-align:center;">کد تراکنش</th>
-              <th style="width:11.5%; text-align:center;">تاریخ و ساعت</th>
-              <th style="width:8%; text-align:center;">عملیات</th>
-              <th style="width:8%; text-align:center;">جهت</th>
-              <th style="width:10.5%; text-align:left;">مبلغ</th>
-              <th style="width:6%; text-align:center;">ارز</th>
-              <th style="width:30.5%; text-align:right;">توضیحات / شرح</th>
-              <th style="width:12%; text-align:left;">مانده لحظه‌ای</th>
-            </tr>
-          </thead>
+        const fullHtml = `
+          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
+            <div>
+              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
+              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
+                امانتداری کریمی | کد حساب: ${escapeHtml(accId)} | شماره تماس: <span dir="ltr">${escapeHtml(accPhone)}</span>
+              </div>
+            </div>
+            <div style="text-align:left; background:#f1f5f9; border:1px solid #94a3b8; border-radius:6px; padding:5px 9px;">
+              <div style="font-size:8.1pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.6pt; font-weight:700; color:#334155;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
+            </div>
+          </div>
+          ${summaryHtml}
+          <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.3pt; direction:rtl; table-layout:fixed;">
+            <thead>
+              <tr style="height:30px;">
+                <th style="width:3.5%; padding:4px 2px; text-align:center;">#</th>
+                <th style="width:10.5%; padding:4px 2px; text-align:center;">کد تراکنش</th>
+                <th style="width:11%; padding:4px 2px; text-align:center;">تاریخ و ساعت</th>
+                <th style="width:7.5%; padding:4px 2px; text-align:center;">عملیات</th>
+                <th style="width:7.5%; padding:4px 2px; text-align:center;">جهت</th>
+                <th style="width:10%; padding:4px 3px; text-align:left;">مبلغ</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">ارز</th>
+                <th style="width:33.5%; padding:4px 5px; text-align:right;">توضیحات / شرح</th>
+                <th style="width:11%; padding:4px 3px; text-align:left;">مانده لحظه‌ای</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${buildOfficialPdfFooterHtml(stamp)}
         `;
 
-        const totalPages = Math.max(1, Math.ceil(allRowsHtml.length / PDF_TX_PER_PAGE));
-        const pageHtmlList = [];
-        const subtitle = `امانتداری کریمی | کد حساب: ${escapeHtml(accId)} | شماره تماس: ${escapeHtml(accPhone)}`;
-
-        for (let p = 0; p < totalPages; p++) {
-          const slice = allRowsHtml.slice(p * PDF_TX_PER_PAGE, (p + 1) * PDF_TX_PER_PAGE);
-          pageHtmlList.push(buildPdfPageSheetHtml({
-            title: `صورت‌حساب رسمی مشتری — ${accName}`,
-            subtitle,
-            stamp,
-            pageIndex: p + 1,
-            totalPages,
-            summaryHtml,
-            tableHeadHtml,
-            rowsSliceHtml: slice.join(''),
-            pageTxCount: slice.length,
-            totalTxCount: allRowsHtml.length
-          }));
-        }
-
         const safeFilename = `Official_Account_${accName.replace(/\s+/g, '_')}_${stamp.dateIso}.pdf`;
-        await renderAndShareOfficialPdf(pageHtmlList, safeFilename, `صورت‌حساب رسمی ${accName}`, `صورت‌حساب رسمی ${accName} - ${stamp.full}`);
+        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${accName}`, `صورت‌حساب رسمی ${accName} - ${stamp.full}`);
       } catch (err) {
         console.error("خطا در تولید PDF حساب:", err);
         alert("خطا در تولید فایل PDF حساب رخ داد.");
