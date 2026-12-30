@@ -6025,7 +6025,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       initDraggableSearchDock();
     });
   </script>
-   <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۷ کامل (مرتب‌سازی همه والت‌ها از بیشترین به کمترین + واتساپ + مشاهده و ریست رمز PinHash)) -->
+  <!-- بخش انتهایی الحاقی: گزارش تطبیق با شرکت و خریدار + منوی پیشرفته مدیریت کیف پول‌ها (نسخه ۸ کامل: تفکیک موجودی شرکت و کیف پول‌ها + تطبیق هوشمند دوطرفه + پر کردن خودکار اکانت/نام/مبلغ دینار + واتساپ + مشاهده و ریست رمز PinHash) -->
 <section id="provider-21col-log-section" style="margin: 14px 0 10px; display: none;">
   <style>
     .k-wa-btn {
@@ -6199,6 +6199,37 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     }
     .k-row-tap:hover {
       background: rgba(224, 242, 254, 0.55);
+    }
+
+    /* تب‌های اصلی تفکیک موجودی شرکت و تراکنش کیف پول‌ها */
+    .k-source-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .k-source-tab {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(14, 165, 233, 0.28);
+      background: rgba(255, 255, 255, 0.92);
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .k-source-tab.active {
+      background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+    .k-source-tab.wallet-tab.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #0284c7 100%);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
     }
 
     /* صفحات تمام‌صفحه مدرن با دکمه بازگشت */
@@ -6521,6 +6552,16 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       color: #92400e;
       border: 1px solid rgba(245, 158, 11, 0.42);
     }
+    .k-badge-unk {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 900;
+      background: rgba(239, 68, 68, 0.14);
+      color: #991b1b;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
     .k-reconcile-note {
       margin-top: 9px;
       padding: 9px 11px;
@@ -6572,16 +6613,27 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       </div>
     </div>
 
+    <!-- تفکیک کامل دو منبع داده: موجودی شرکت / تراکنش کیف پول‌ها -->
+    <div class="k-source-tabs">
+      <button type="button" id="p21SrcCompanyTab" class="k-source-tab active" onclick="p21SetSourceTab('company')">
+        🏢 موجودی شرکت (<span id="p21CompanyCountBadge">0</span>)
+      </button>
+      <button type="button" id="p21SrcWalletTab" class="k-source-tab wallet-tab" onclick="p21SetSourceTab('wallet')">
+        👛 تراکنش‌های کیف پول (<span id="p21WalletCountBadge">0</span>)
+      </button>
+    </div>
+
     <div class="k-pending-strip">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="p21TabAll" class="k-pill-btn active" onclick="p21SetFilterMode('all')">همه</button>
         <button type="button" id="p21TabPending" class="k-pill-btn" onclick="p21SetFilterMode('pending')">⏳ در حال بررسی</button>
+        <button type="button" id="p21TabUnknown" class="k-pill-btn" onclick="p21SetFilterMode('unknown')">❓ نامشخص / بدون اکانت</button>
       </div>
-      <span id="p21PendingBadgeCount" style="font-size:0.72rem; font-weight:900; color:#92400e;">در حال بررسی: 0</span>
+      <span id="p21PendingBadgeCount" style="font-size:0.72rem; font-weight:900; color:#92400e;">در حال بررسی: 0 | نامشخص: 0</span>
     </div>
 
     <div class="form-group" style="margin-bottom:8px;">
-      <input type="text" id="p21SearchInput" class="k-form-input" style="padding:8px 11px; font-size:0.78rem;" placeholder="جستجو: کد پیگیری، خریدار، حساب، شماره، مبلغ، اپراتور..." oninput="p21Render(window._p21Rows || [])">
+      <input type="text" id="p21SearchInput" class="k-form-input" style="padding:8px 11px; font-size:0.78rem;" placeholder="جستجو: کد پیگیری، خریدار، حساب، شماره، مبلغ، اپراتور..." oninput="p21Render()">
     </div>
 
     <div id="p21OwnerAuthGate" style="display:none;"></div>
@@ -6612,6 +6664,10 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   <button type="button" class="k-choice-item" onclick="p21AdvAction('pending_only')">
     <span>⏳ فقط در حال بررسی‌ها</span>
     <span>فیلتر</span>
+  </button>
+  <button type="button" class="k-choice-item" onclick="p21AdvAction('unknown_only')">
+    <span>❓ فقط نامشخص / بدون اکانت</span>
+    <span>شرکت</span>
   </button>
   <button type="button" class="k-choice-item" onclick="p21AdvAction('sync_company')">
     <span>💰 استعلام موجودی و ثبت جدید</span>
@@ -6726,11 +6782,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   </div>
 </div>
 
-<!-- صفحه تمام‌صفحه ۳: جزئیات تک‌تراکنش گزارش و تطبیق اختیاری -->
+<!-- صفحه تمام‌صفحه ۳: جزئیات تک‌تراکنش گزارش و تطبیق دوطرفه هوشمند -->
 <div id="p21DetailPage" class="k-fullscreen-page">
   <div class="k-fs-header">
     <button type="button" class="k-fs-back-btn" onclick="p21CloseModal()">← بازگشت</button>
-    <h3 class="k-fs-title">جزئیات تراکنش و تطبیق</h3>
+    <h3 class="k-fs-title" id="p21DetailHeaderTitle">جزئیات تراکنش و تطبیق</h3>
     <span style="width:60px;"></span>
   </div>
   <div class="k-fs-body" id="p21DetailBody"></div>
@@ -6768,9 +6824,12 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
 
 <script>
 (function () {
+  window._p21CompanyRows = [];
+  window._p21WalletRows = [];
   window._p21Rows = [];
   window._p21Filtered = [];
-  window._p21FilterMode = 'all';
+  window._p21SourceTab = 'company'; // 'company' | 'wallet'
+  window._p21FilterMode = 'all';    // 'all' | 'pending' | 'unknown'
   window._p21PendingPreview = null;
   window._wmWallets = [];
   window._wmSelected = null;
@@ -6894,25 +6953,35 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     return st.includes('pending') || st.includes('review') || st.includes('بررسی') || msg.includes('در حال بررسی');
   }
 
-  function buildCompanyMatchedDescription(row, provMatch) {
-    const p = provMatch || {};
-    const txCode = p.provider_tx_id || row.provider_tx_id || '—';
-    const bName = p.bundle_name || row.bundle_name || p.service_kind || row.service_kind || 'بسته/کردیت';
-    const phone = p.target_phone || row.target_phone || '—';
-    const op = p.operator_code || row.operator_code || '—';
-    const acc = row.account_id || p.account_id || '—';
-    const wallet = row.wallet_id || p.wallet_id || (acc !== '—' ? `CW-${acc}` : '—');
-    const afn = Number.isFinite(toNum(p.amount_afn ?? row.amount_afn)) ? `${toNum(p.amount_afn ?? row.amount_afn).toLocaleString('en-US')} افغانی` : '—';
-    const iqd = Number.isFinite(toNum(row.amount_iqd ?? p.amount_iqd)) ? `${toNum(row.amount_iqd ?? p.amount_iqd).toLocaleString('en-US')} دینار` : '—';
-    return `وضعیت: موفق (تطبیق‌شده با جدول شرکت) | نوع/بسته: ${bName} | شماره: ${phone} | شبکه: ${op} | مبلغ: ${iqd} (${afn}) | حساب: ${acc} | کیف پول: ${wallet} | کد شرکت: ${txCode}`;
+  function isUnknownAccountRow(row) {
+    const acc = String(row.account_id || '').trim();
+    const iqd = toNum(row.amount_iqd);
+    const st = String(row.outcome_status || '').trim();
+    if (!acc || acc === '—' || acc === 'نامشخص') return true;
+    if (row._source === 'company' && (!Number.isFinite(iqd) || iqd <= 0)) return true;
+    if (st === 'نامشخص' && (!acc || acc === '—')) return true;
+    return false;
   }
 
-  function buildRefundedDescription(row, refundIqd) {
+  function buildCompanyMatchedDescription(targetRow, matchedPartner, accId, walletId, custName, iqdVal, afnVal, companyTxId) {
+    const bName = targetRow.bundle_name || matchedPartner?.bundle_name || targetRow.service_kind || 'بسته/کردیت';
+    const phone = targetRow.target_phone || matchedPartner?.target_phone || '—';
+    const op = targetRow.operator_code || matchedPartner?.operator_code || '—';
+    const acc = accId || '—';
+    const wallet = walletId || (acc !== '—' ? `CW-${acc}` : '—');
+    const nameStr = custName ? ` (${custName})` : '';
+    const afn = Number.isFinite(toNum(afnVal)) ? `${toNum(afnVal).toLocaleString('en-US')} افغانی` : '—';
+    const iqd = Number.isFinite(toNum(iqdVal)) ? `${toNum(iqdVal).toLocaleString('en-US')} دینار` : '—';
+    const cTx = companyTxId || targetRow.provider_tx_id || matchedPartner?.provider_tx_id || '—';
+    return `وضعیت: موفق (تطبیق‌شده با جدول شرکت) | نوع/بسته: ${bName} | شماره: ${phone} | شبکه: ${op} | مبلغ: ${iqd} (${afn}) | حساب: ${acc}${nameStr} | کیف پول: ${wallet} | کد شرکت: ${cTx}`;
+  }
+
+  function buildRefundedDescription(row, refundIqd, accId, walletId) {
     const txCode = row.provider_tx_id || '—';
     const phone = row.target_phone || '—';
     const op = row.operator_code || '—';
-    const acc = row.account_id || '—';
-    const wallet = row.wallet_id || (acc !== '—' ? `CW-${acc}` : '—');
+    const acc = accId || row.account_id || '—';
+    const wallet = walletId || row.wallet_id || (acc !== '—' ? `CW-${acc}` : '—');
     const amtText = Number.isFinite(toNum(refundIqd)) ? `${toNum(refundIqd).toLocaleString('en-US')} دینار` : 'مبلغ تراکنش';
     return `وضعیت: غیر موفق (در جدول شرکت یافت نشد) | پول به حساب شما برگشت داده شد (${amtText}) | شماره: ${phone} | شبکه: ${op} | حساب: ${acc} | کیف پول: ${wallet} | کد پیگیری: ${txCode}`;
   }
@@ -7114,41 +7183,85 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     return false;
   }
 
+  // تطبیق هوشمند: جستجوی بهترین همتا از لیست مقابل
+  function scoreCandidatePair(sourceRow, candidateRow, customQuery, expectConfirmedCompany) {
+    let score = 0;
+    const reasons = [];
+    const cq = String(customQuery || '').trim();
+    const sPhone = cq || sourceRow.target_phone || sourceRow.raw_response?.target_phone || sourceRow.raw_response?.phone || '';
+    const cPhone = candidateRow.target_phone || candidateRow.raw_response?.target_phone || candidateRow.raw_response?.phone || '';
+    const phoneOk = Boolean(sPhone && cPhone && samePhone(sPhone, cPhone));
+    if (phoneOk) { score += 55; reasons.push('تطابق شماره موبایل'); }
+
+    const sTx = cq || String(sourceRow.provider_tx_id || sourceRow.external_ref || sourceRow.raw_response?.tx_id || sourceRow.raw_response?.external_ref || '').trim();
+    const cTx = String(candidateRow.provider_tx_id || candidateRow.tx_id || '').trim();
+    const cRef = String(candidateRow.external_ref || candidateRow.raw_response?.external_ref || candidateRow.raw_response?.tx_id || '').trim();
+    const refOk = Boolean(sTx && ((cTx && cTx === sTx) || (cRef && cRef === sTx)));
+    if (refOk) { score += 45; reasons.push('تطابق کد تراکنش'); }
+
+    if (sameOperator(sourceRow.operator_code, candidateRow.operator_code)) {
+      score += 15; reasons.push('تطابق اپراتور');
+    }
+
+    const sAfn = toNum(sourceRow.amount_afn);
+    const cAfn = toNum(candidateRow.amount_afn);
+    if (Number.isFinite(sAfn) && sAfn > 0 && Number.isFinite(cAfn) && cAfn > 0 && Math.abs(sAfn - cAfn) / Math.max(sAfn, cAfn) <= 0.02) {
+      score += 20; reasons.push('تطابق مبلغ افغانی');
+    }
+
+    const sTime = parseGregorian(sourceRow.created_at)?.getTime() || 0;
+    const cTime = parseGregorian(candidateRow.created_at)?.getTime() || 0;
+    if (sTime > 0 && cTime > 0) {
+      const mins = Math.abs(sTime - cTime) / 60000;
+      if (mins <= 5) { score += 18; reasons.push('هم‌زمانی دقیق'); }
+      else if (mins <= 30) { score += 10; reasons.push('هم‌زمانی نزدیک'); }
+      else if (mins <= 180) { score += 4; reasons.push('هم‌زمانی همان روز'); }
+    }
+
+    if (expectConfirmedCompany) {
+      const sentOk = providerRowSentConfirmed(candidateRow);
+      if (sentOk) { score += 15; reasons.push('تایید ارسال در شرکت'); }
+      return { score, reasons, phoneOk, refOk, sentOk };
+    } else {
+      const hasAcc = Boolean(String(candidateRow.account_id || '').trim());
+      if (hasAcc) { score += 12; reasons.push('دارای اکانت خریدار'); }
+      if (isPendingStatus(candidateRow)) { score += 8; reasons.push('در حال بررسی'); }
+      return { score, reasons, phoneOk, refOk, hasAcc };
+    }
+  }
+
   function findCompanyMatchForRow(row, providerRows, customQuery) {
     const list = Array.isArray(providerRows) ? providerRows : [];
-    const cq = String(customQuery || '').trim();
-    const rPhone = cq || row.target_phone || row.raw_response?.target_phone || '';
-    const rTx = cq || String(row.provider_tx_id || row.raw_response?.tx_id || row.raw_response?.external_ref || '').trim();
-    const rOp = row.operator_code || '';
-    const rAfn = toNum(row.amount_afn);
-    const rTime = parseGregorian(row.created_at)?.getTime() || 0;
     let best = null;
     for (const p of list) {
-      let score = 0;
-      const reasons = [];
-      const pPhone = p.target_phone || p.raw_response?.target_phone || p.raw_response?.phone || '';
-      const phoneOk = Boolean(rPhone && pPhone && samePhone(rPhone, pPhone));
-      if (phoneOk) { score += 55; reasons.push('تطابق شماره موبایل'); }
-      const pTx = String(p.provider_tx_id || '').trim();
-      const pRef = String(p.raw_response?.external_ref || p.raw_response?.tx_id || '').trim();
-      const refOk = Boolean(rTx && ((pTx && pTx === rTx) || (pRef && pRef === rTx)));
-      if (refOk) { score += 40; reasons.push('تطابق کد تراکنش'); }
-      if (sameOperator(rOp, p.operator_code)) { score += 15; reasons.push('تطابق اپراتور'); }
-      const pAfn = toNum(p.amount_afn);
-      if (Number.isFinite(rAfn) && rAfn > 0 && Number.isFinite(pAfn) && pAfn > 0 && Math.abs(rAfn - pAfn) / Math.max(rAfn, pAfn) <= 0.02) {
-        score += 20; reasons.push('تطابق مبلغ افغانی');
+      const res = scoreCandidatePair(row, p, customQuery, true);
+      if (res.score > 0 && (!best || res.score > best.score)) {
+        best = { row: p, ...res };
       }
-      const pTime = parseGregorian(p.created_at)?.getTime() || 0;
-      if (rTime > 0 && pTime > 0) {
-        const mins = Math.abs(rTime - pTime) / 60000;
-        if (mins <= 5) { score += 15; reasons.push('هم‌زمانی دقیق'); }
-        else if (mins <= 30) { score += 8; reasons.push('هم‌زمانی نزدیک'); }
-      }
-      const sentOk = providerRowSentConfirmed(p);
-      if (sentOk) { score += 15; reasons.push('تایید ارسال در شرکت'); }
-      if (score > 0 && (!best || score > best.score)) best = { row: p, score, reasons, phoneOk, refOk, sentOk };
     }
     return { matched: Boolean(best && best.sentOk && best.score >= 60 && (best.phoneOk || best.refOk)), best };
+  }
+
+  function findWalletBuyerMatchForCompanyRow(companyRow, walletTxRows, nameMap, customQuery) {
+    const list = Array.isArray(walletTxRows) ? walletTxRows : [];
+    let best = null;
+    for (const w of list) {
+      // ترجیحاً فقط خریدهای شارژ/بسته که حساب خریدار دارند
+      const opType = String(w.operation_type || '').toLowerCase();
+      if (opType.includes('wallet_topup') || opType.includes('refund')) continue;
+      const res = scoreCandidatePair(companyRow, w, customQuery, false);
+      if (res.score > 0 && (!best || res.score > best.score)) {
+        const accId = String(w.account_id || '').trim();
+        best = {
+          row: {
+            ...w,
+            customer_name: nameMap?.get(accId) || accId || 'نامشخص'
+          },
+          ...res
+        };
+      }
+    }
+    return { matched: Boolean(best && best.hasAcc && best.score >= 60 && (best.phoneOk || best.refOk)), best };
   }
 
   // منوها
@@ -7157,7 +7270,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     menu.classList.add('open');
     if (rect) {
       const mW = menu.offsetWidth || 250;
-      const mH = menu.offsetHeight || 160;
+      const mH = menu.offsetHeight || 180;
       const left = Math.max(10, Math.min(window.innerWidth - mW - 10, rect.left));
       const top = rect.bottom + mH + 8 <= window.innerHeight ? rect.bottom + 6 : Math.max(10, rect.top - mH - 6);
       menu.style.left = left + 'px';
@@ -7180,7 +7293,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     if (action === 'wallet_mgr') {
       await wmOpenListPage();
     } else if (action === 'pending_only') {
+      p21SetSourceTab('wallet');
       p21SetFilterMode('pending');
+    } else if (action === 'unknown_only') {
+      p21SetSourceTab('company');
+      p21SetFilterMode('unknown');
     } else if (action === 'sync_company') {
       await p21FetchAndSync();
     } else if (action === 'reload_all') {
@@ -7258,7 +7375,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       };
     });
 
-    // مرتب‌سازی: ابتدا موجودی مثبت (از بیشترین به کمترین)، سپس خالی/صفر/منفی
     mapped.sort((a, b) => {
       const aPos = a.balance_iqd > 0 ? 1 : 0;
       const bPos = b.balance_iqd > 0 ? 1 : 0;
@@ -7296,8 +7412,7 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       alert('برای این حساب شماره واتساپ ثبت نشده است.');
       return;
     }
-    const msg = `سلام ${w.customer_name || ''}،
-موجودی فعلی کیف پول کردیت شما (${w.wallet_id}): ${fmt(w.balance_iqd)} دینار`;
+    const msg = `سلام ${w.customer_name || ''}،\nموجودی فعلی کیف پول کردیت شما (${w.wallet_id}): ${fmt(w.balance_iqd)} دینار`;
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   };
 
@@ -7363,7 +7478,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('p21WalletListPage')?.classList.remove('open');
     document.getElementById('p21WalletDetailPage')?.classList.add('open');
 
-    // خالی کردن خودکار فرم هنگام ورود به کیف پول
     document.getElementById('wmAmountInput').value = '';
     document.getElementById('wmNoteInput').value = '';
     document.getElementById('wmOpNote').className = 'k-reconcile-note';
@@ -7425,7 +7539,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     w._mainBal = mainBal;
     await wmLoadWalletTx(w.wallet_id);
   };
-
 
   window._wmPinVisible = false;
   window.wmToggleShowPin = function () {
@@ -7721,7 +7834,6 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
         txRecorded = false;
       }
 
-      // خالی کردن خودکار فرم پس از ثبت موفق
       document.getElementById('wmAmountInput').value = '';
       document.getElementById('wmNoteInput').value = '';
 
@@ -7758,40 +7870,118 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     }
   };
 
-  // تطبیق دو مرحله‌ای تراکنش‌های گزارش
+  // تطبیق دوطرفه هوشمند (چه از تب موجودی شرکت، چه از تب تراکنش کیف پول)
   window.p21PrepareMatchPreview = async function (idx) {
-    const r = (window._p21Filtered || window._p21Rows || [])[idx];
+    const r = (window._p21Filtered || [])[idx];
     const msgBox = document.getElementById('p21ReconcileNote');
     const prevWrap = document.getElementById('p21PreviewWrap');
     const prevTxt = document.getElementById('p21PreviewText');
     const confirmBtn = document.getElementById('p21ConfirmMatchBtn');
+    const accInput = document.getElementById('p21AccInput');
+    const walletInput = document.getElementById('p21WalletInput');
+    const nameInput = document.getElementById('p21CustNameInput');
+    const iqdInput = document.getElementById('p21RefundInput');
     const customQ = String(document.getElementById('p21SearchMatchInput')?.value || '').trim();
     if (!r) return;
 
+    const client = await getClient();
+    if (!client) return;
+
+    const isCompanySide = r._source === 'company';
+
+    if (isCompanySide) {
+      // روی ردیف موجودی شرکت هستیم -> دنبال خریدار/تراکنش کیف پول بگرد
+      if (msgBox) { msgBox.className = 'k-reconcile-note show warn'; msgBox.textContent = 'در حال جستجو در تراکنش‌های کیف پول (credit_wallet_transactions) برای یافتن خریدار...'; }
+
+      const [wTxRows, accRows] = await Promise.all([
+        fetchAllRows(client, 'credit_wallet_transactions', '*', 'created_at', 1000, 50000),
+        fetchAllRows(client, 'accounts', 'AccountID,Name', 'registered_at', 1000, 20000)
+      ]);
+      const nameMap = new Map();
+      accRows.forEach((a) => {
+        const id = String(a.AccountID || '').trim();
+        if (id) nameMap.set(id, String(a.Name || id).trim());
+      });
+
+      const { matched, best } = findWalletBuyerMatchForCompanyRow(r, wTxRows, nameMap, customQ);
+      const foundAcc = best?.row?.account_id || accInput?.value || r.account_id || '';
+      const foundWallet = best?.row?.wallet_id || walletInput?.value || r.wallet_id || (foundAcc ? `CW-${foundAcc}` : '');
+      const foundName = best?.row?.customer_name || (foundAcc ? nameMap.get(foundAcc) : '') || nameInput?.value || r.customer_name || '';
+      const foundIqd = Number.isFinite(toNum(best?.row?.amount_iqd)) && toNum(best?.row?.amount_iqd) > 0
+        ? toNum(best.row.amount_iqd)
+        : (toNum(iqdInput?.value) || toNum(r.amount_iqd) || '');
+
+      if (matched && best) {
+        if (accInput) accInput.value = foundAcc;
+        if (walletInput) walletInput.value = foundWallet;
+        if (nameInput) nameInput.value = foundName;
+        if (iqdInput && Number.isFinite(toNum(foundIqd))) iqdInput.value = String(foundIqd);
+      }
+
+      const preparedDesc = matched && best
+        ? buildCompanyMatchedDescription(r, best.row, foundAcc, foundWallet, foundName, foundIqd, r.amount_afn, r.provider_tx_id)
+        : `وضعیت: ارسال‌شده در شرکت (خریدار در کیف پول یافت نشد) | کد شرکت: ${r.provider_tx_id || '—'} | شماره: ${r.target_phone || '—'} | مبلغ: ${fmt(r.amount_afn)} افغانی`;
+
+      window._p21PendingPreview = {
+        mode: 'company_to_wallet',
+        row: r,
+        matched,
+        best,
+        accId: String(foundAcc || '').trim(),
+        walletId: String(foundWallet || '').trim(),
+        customerName: String(foundName || '').trim(),
+        amountIqd: toNum(foundIqd)
+      };
+
+      if (prevTxt) prevTxt.value = preparedDesc;
+      if (prevWrap) prevWrap.classList.add('show');
+      if (confirmBtn) confirmBtn.disabled = !Boolean(matched || String(accInput?.value || '').trim());
+      if (msgBox) {
+        msgBox.className = 'k-reconcile-note show ' + (matched ? 'ok' : 'warn');
+        msgBox.textContent = matched && best
+          ? `✅ خریدار پیدا شد: ${foundName || foundAcc} (${foundAcc}) | مبلغ دینار: ${fmt(foundIqd)} | ${best.reasons.join('، ')} (امتیاز ${best.score}). روی «تایید و ثبت نهایی» بزنید تا در هر دو جدول پر شود.`
+          : 'تطابق خودکار در کیف پول پیدا نشد. اگر اکانت آی‌دی را می‌دانید، دستی در کادر بالا وارد کنید و ثبت بزنید.';
+      }
+      return;
+    }
+
+    // روی ردیف کیف پول هستیم -> دنبال تراکنش تاییدشده در جدول شرکت بگرد
     const currentDesc = String(r.reason_message || '');
     if (currentDesc.includes('تطبیق‌شده با جدول شرکت') || currentDesc.includes('پول به حساب شما برگشت داده شد')) {
       if (msgBox) { msgBox.className = 'k-reconcile-note show warn'; msgBox.textContent = 'این تراکنش قبلاً یک بار تطبیق و نهایی شده است.'; }
       return;
     }
-    const client = await getClient();
-    if (!client) return;
     if (msgBox) { msgBox.className = 'k-reconcile-note show warn'; msgBox.textContent = 'در حال جستجو در کل جدول provider_purchase_logs...'; }
 
     const provRows = await fetchAllRows(client, 'provider_purchase_logs', '*', 'created_at', 1000, 50000);
     const { matched, best } = findCompanyMatchForRow(r, provRows, customQ);
-    const accId = String(document.getElementById('p21AccInput')?.value || r.account_id || best?.row?.account_id || '').trim();
-    const walletId = String(document.getElementById('p21WalletInput')?.value || r.wallet_id || (accId ? `CW-${accId}` : '')).trim();
-    const refundIqd = toNum(document.getElementById('p21RefundInput')?.value || r.amount_iqd);
+    const accId = String(accInput?.value || r.account_id || best?.row?.account_id || '').trim();
+    const walletId = String(walletInput?.value || r.wallet_id || (accId ? `CW-${accId}` : '')).trim();
+    const custName = String(nameInput?.value || r.customer_name || best?.row?.customer_name || '').trim();
+    const refundIqd = toNum(iqdInput?.value || r.amount_iqd);
+    const companyTxId = best?.row?.provider_tx_id || r.provider_tx_id || '';
 
-    const preparedDesc = matched && best ? buildCompanyMatchedDescription(r, best.row) : buildRefundedDescription(r, refundIqd);
-    window._p21PendingPreview = { row: r, matched, best, accId, walletId, refundIqd };
+    const preparedDesc = matched && best
+      ? buildCompanyMatchedDescription(r, best.row, accId, walletId, custName, refundIqd, best.row.amount_afn ?? r.amount_afn, companyTxId)
+      : buildRefundedDescription(r, refundIqd, accId, walletId);
+
+    window._p21PendingPreview = {
+      mode: 'wallet_to_company',
+      row: r,
+      matched,
+      best,
+      accId,
+      walletId,
+      customerName: custName,
+      refundIqd
+    };
     if (prevTxt) prevTxt.value = preparedDesc;
     if (prevWrap) prevWrap.classList.add('show');
     if (confirmBtn) confirmBtn.disabled = false;
     if (msgBox) {
       msgBox.className = 'k-reconcile-note show ' + (matched ? 'ok' : 'warn');
       msgBox.textContent = matched && best
-        ? `تطابق پیدا شد (${best.reasons.join('، ')} | امتیاز ${best.score}). متن آماده است.`
+        ? `✅ تطابق در جدول شرکت پیدا شد: کد شرکت ${companyTxId} (${best.reasons.join('، ')} | امتیاز ${best.score}). با تایید، هم ردیف کیف پول و هم ردیف شرکت (اکانت/نام/مبلغ دینار) پر می‌شود.`
         : 'در جدول شرکت پیدا نشد. متن برگشت وجه آماده شده است.';
     }
   };
@@ -7805,69 +7995,168 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     if (!client) return;
 
     const r = prev.row;
-    const txId = String(r.provider_tx_id || '').trim();
-    const accId = String(document.getElementById('p21AccInput')?.value || prev.accId || '').trim();
-    const walletId = String(document.getElementById('p21WalletInput')?.value || prev.walletId || (accId ? `CW-${accId}` : '')).trim();
+    const accId = String(document.getElementById('p21AccInput')?.value || prev.accId || r.account_id || '').trim();
+    const walletId = String(document.getElementById('p21WalletInput')?.value || prev.walletId || r.wallet_id || (accId ? `CW-${accId}` : '')).trim();
+    const custName = String(document.getElementById('p21CustNameInput')?.value || prev.customerName || r.customer_name || '').trim();
+    const iqdVal = toNum(document.getElementById('p21RefundInput')?.value || prev.amountIqd || prev.refundIqd || r.amount_iqd);
 
-    if (prev.matched && prev.best) {
-      const mergedDesc = customDesc || buildCompanyMatchedDescription(r, prev.best.row);
-      const mergedBundleName = prev.best.row.bundle_name || r.bundle_name || r.service_kind;
-      const mergedServiceKind = prev.best.row.service_kind || r.service_kind;
-      const mergedAfn = Number.isFinite(toNum(prev.best.row.amount_afn)) ? toNum(prev.best.row.amount_afn) : r.amount_afn;
-      try {
-        if (txId) {
-          await client.from('credit_wallet_transactions').update({ account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, amount_afn: mergedAfn, description: mergedDesc }).or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
-          await client.from('provider_purchase_logs').update({ account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, service_kind: mergedServiceKind, bundle_name: mergedBundleName, amount_afn: mergedAfn, outcome_status: 'success', provider_status: 'success', reason_message: mergedDesc }).eq('provider_tx_id', txId);
-        }
-      } catch (_) {}
-      Object.assign(r, { account_id: accId || r.account_id, wallet_id: walletId || r.wallet_id, service_kind: mergedServiceKind, bundle_name: mergedBundleName, amount_afn: mergedAfn, outcome_status: 'success', provider_status: 'success', reason_message: mergedDesc });
+    // حالت ۱: شروع از موجودی شرکت -> پر کردن اطلاعات خریدار در جدول شرکت و لینک در جدول کیف پول
+    if (prev.mode === 'company_to_wallet') {
+      if (!accId) {
+        if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'لطفاً آی‌دی اکانت (AccountID) خریدار را مشخص کنید.'; }
+        return;
+      }
+      const companyTxId = String(r.provider_tx_id || '').trim();
+      const walletTxId = String(prev.best?.row?.tx_id || '').trim();
+      const mergedDesc = customDesc || buildCompanyMatchedDescription(r, prev.best?.row, accId, walletId, custName, iqdVal, r.amount_afn, companyTxId);
+
+      const provUpdatePayload = {
+        account_id: accId,
+        wallet_id: walletId || null,
+        customer_name: custName || null,
+        amount_iqd: Number.isFinite(iqdVal) && iqdVal > 0 ? iqdVal : r.amount_iqd,
+        outcome_status: 'success',
+        provider_status: 'success',
+        reason_message: mergedDesc
+      };
+
+      const { error: provErr } = await client
+        .from('provider_purchase_logs')
+        .update(provUpdatePayload)
+        .eq('provider_tx_id', companyTxId);
+
+      if (provErr) {
+        if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'خطا در به‌روزرسانی جدول شرکت: ' + provErr.message; }
+        return;
+      }
+
+      if (walletTxId) {
+        await client
+          .from('credit_wallet_transactions')
+          .update({
+            account_id: accId,
+            wallet_id: walletId || undefined,
+            external_ref: companyTxId || undefined,
+            description: mergedDesc
+          })
+          .eq('tx_id', walletTxId);
+      }
+
+      Object.assign(r, provUpdatePayload);
       window._p21PendingPreview = null;
-      if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = 'تایید و ثبت شد.'; }
-      p21Render(window._p21Rows || []);
+      if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = `✅ اطلاعات خریدار (${custName || accId}) و مبلغ دینار در جدول شرکت با موفقیت ثبت شد.`; }
+      await p21LoadFromTable();
       return;
     }
 
-    const refundIqd = toNum(document.getElementById('p21RefundInput')?.value || prev.refundIqd || r.amount_iqd);
-    if (!accId || !walletId || !Number.isFinite(refundIqd) || refundIqd <= 0) {
+    // حالت ۲: شروع از کیف پول -> تطبیق با جدول شرکت یا برگشت وجه
+    const walletTxId = String(r.provider_tx_id || '').trim();
+    if (prev.matched && prev.best) {
+      const companyRow = prev.best.row;
+      const companyTxId = String(companyRow.provider_tx_id || '').trim();
+      const mergedDesc = customDesc || buildCompanyMatchedDescription(r, companyRow, accId, walletId, custName, iqdVal, companyRow.amount_afn ?? r.amount_afn, companyTxId);
+      const mergedBundleName = companyRow.bundle_name || r.bundle_name || r.service_kind;
+      const mergedServiceKind = companyRow.service_kind || r.service_kind;
+      const mergedAfn = Number.isFinite(toNum(companyRow.amount_afn)) ? toNum(companyRow.amount_afn) : r.amount_afn;
+
+      try {
+        if (walletTxId) {
+          await client
+            .from('credit_wallet_transactions')
+            .update({
+              account_id: accId || r.account_id,
+              wallet_id: walletId || r.wallet_id,
+              external_ref: companyTxId || undefined,
+              amount_afn: mergedAfn,
+              description: mergedDesc
+            })
+            .eq('tx_id', walletTxId);
+        }
+        if (companyTxId) {
+          await client
+            .from('provider_purchase_logs')
+            .update({
+              account_id: accId || r.account_id || null,
+              wallet_id: walletId || r.wallet_id || null,
+              customer_name: custName || r.customer_name || null,
+              amount_iqd: Number.isFinite(iqdVal) && iqdVal > 0 ? iqdVal : companyRow.amount_iqd,
+              service_kind: mergedServiceKind,
+              bundle_name: mergedBundleName,
+              amount_afn: mergedAfn,
+              outcome_status: 'success',
+              provider_status: 'success',
+              reason_message: mergedDesc
+            })
+            .eq('provider_tx_id', companyTxId);
+        }
+      } catch (_) {}
+
+      Object.assign(r, {
+        account_id: accId || r.account_id,
+        wallet_id: walletId || r.wallet_id,
+        customer_name: custName || r.customer_name,
+        service_kind: mergedServiceKind,
+        bundle_name: mergedBundleName,
+        amount_afn: mergedAfn,
+        outcome_status: 'success',
+        provider_status: 'success',
+        reason_message: mergedDesc
+      });
+      window._p21PendingPreview = null;
+      if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = `✅ تطبیق کامل شد و در هر دو جدول (شرکت و کیف پول) ذخیره گردید.`; }
+      await p21LoadFromTable();
+      return;
+    }
+
+    // عدم تطابق -> برگشت وجه
+    if (!accId || !walletId || !Number.isFinite(iqdVal) || iqdVal <= 0) {
       if (msgBox) { msgBox.className = 'k-reconcile-note show err'; msgBox.textContent = 'آی‌دی اکانت، کیف پول و مبلغ دینار لازم است.'; }
       return;
     }
-    const refundMarker = `REFUND_ONCE_${txId || (r.target_phone || '')}_${refundIqd}`;
+    const refundMarker = `REFUND_ONCE_${walletTxId || (r.target_phone || '')}_${iqdVal}`;
     let alreadyRefundedInDb = false;
     try {
       const { data: prevRef } = await client.from('credit_wallet_transactions').select('tx_id').eq('wallet_id', walletId).ilike('description', `%${refundMarker}%`).limit(1);
       if (Array.isArray(prevRef) && prevRef.length > 0) alreadyRefundedInDb = true;
     } catch (_) {}
-    const refundDesc = (customDesc || buildRefundedDescription(r, refundIqd)) + ` [${refundMarker}]`;
+    const refundDesc = (customDesc || buildRefundedDescription(r, iqdVal, accId, walletId)) + ` [${refundMarker}]`;
     if (!alreadyRefundedInDb) {
       const { data: wData } = await client.from('credit_wallets').select('balance_iqd').eq('wallet_id', walletId).maybeSingle();
       const curBal = Number.isFinite(toNum(wData?.balance_iqd)) ? toNum(wData.balance_iqd) : 0;
-      await client.from('credit_wallets').update({ balance_iqd: curBal + refundIqd, updated_at: new Date().toISOString() }).eq('wallet_id', walletId);
+      await client.from('credit_wallets').update({ balance_iqd: curBal + iqdVal, updated_at: new Date().toISOString() }).eq('wallet_id', walletId);
       await client.from('credit_wallet_transactions').insert({
-        tx_id: 'RF-' + (txId || Math.floor(100000 + Math.random() * 900000)),
+        tx_id: 'RF-' + (walletTxId || Math.floor(100000 + Math.random() * 900000)),
         wallet_id: walletId, account_id: accId, operation_type: 'bundle_topup_refund', direction: 'credit',
-        amount_iqd: refundIqd, amount_afn: 0, exchange_rate: Number(r.exchange_rate || 0),
+        amount_iqd: iqdVal, amount_afn: 0, exchange_rate: Number(r.exchange_rate || 0),
         target_phone: r.target_phone || null, operator_code: r.operator_code || null, bundle_id: r.bundle_id || null,
-        external_ref: txId || null, main_tx_id: txId || null, description: refundDesc
+        external_ref: walletTxId || null, main_tx_id: walletTxId || null, description: refundDesc
       });
     }
     try {
-      if (txId) {
-        await client.from('credit_wallet_transactions').update({ description: refundDesc }).or(`tx_id.eq.${txId},external_ref.eq.${txId}`);
-        await client.from('provider_purchase_logs').update({ outcome_status: 'refunded', provider_status: 'unsent', reason_message: refundDesc }).eq('provider_tx_id', txId);
+      if (walletTxId) {
+        await client.from('credit_wallet_transactions').update({ description: refundDesc }).eq('tx_id', walletTxId);
       }
     } catch (_) {}
     Object.assign(r, { outcome_status: 'refunded', provider_status: 'unsent', reason_message: refundDesc });
     window._p21PendingPreview = null;
-    if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = `برگشت وجه (${fmt(refundIqd)} دینار) ثبت شد.`; }
-    p21Render(window._p21Rows || []);
+    if (msgBox) { msgBox.className = 'k-reconcile-note show ok'; msgBox.textContent = `برگشت وجه (${fmt(iqdVal)} دینار) ثبت شد.`; }
+    await p21LoadFromTable();
+  };
+
+  window.p21SetSourceTab = function (src) {
+    window._p21SourceTab = src === 'wallet' ? 'wallet' : 'company';
+    document.getElementById('p21SrcCompanyTab')?.classList.toggle('active', window._p21SourceTab === 'company');
+    document.getElementById('p21SrcWalletTab')?.classList.toggle('active', window._p21SourceTab === 'wallet');
+    window._p21Rows = window._p21SourceTab === 'wallet' ? window._p21WalletRows : window._p21CompanyRows;
+    p21Render();
   };
 
   window.p21SetFilterMode = function (mode) {
-    window._p21FilterMode = mode === 'pending' ? 'pending' : 'all';
+    window._p21FilterMode = (mode === 'pending' || mode === 'unknown') ? mode : 'all';
     document.getElementById('p21TabAll')?.classList.toggle('active', window._p21FilterMode === 'all');
     document.getElementById('p21TabPending')?.classList.toggle('active', window._p21FilterMode === 'pending');
-    p21Render(window._p21Rows || []);
+    document.getElementById('p21TabUnknown')?.classList.toggle('active', window._p21FilterMode === 'unknown');
+    p21Render();
   };
 
   window.p21OpenChoiceMenu = async function (anchorEl) {
@@ -7970,9 +8259,9 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
 
   async function loadSideMaps(client) {
     const refMap = new Map(), walletMap = new Map(), nameMap = new Map();
-    if (!client) return { refMap, walletMap, nameMap };
+    if (!client) return { refMap, walletMap, nameMap, wTxRows: [] };
     const [wTxRows, wRows, accRows] = await Promise.all([
-      fetchAllRows(client, 'credit_wallet_transactions', 'tx_id,account_id,wallet_id,external_ref,operation_type,amount_afn,amount_iqd,target_phone,operator_code,bundle_id,description,created_at', 'created_at', 1000, 50000),
+      fetchAllRows(client, 'credit_wallet_transactions', 'tx_id,account_id,wallet_id,external_ref,operation_type,direction,amount_afn,amount_iqd,exchange_rate,target_phone,operator_code,bundle_id,description,created_at', 'created_at', 1000, 50000),
       fetchAllRows(client, 'credit_wallets', 'account_id,wallet_id,balance_iqd', 'updated_at', 1000, 20000),
       fetchAllRows(client, 'accounts', 'AccountID,Name', 'registered_at', 1000, 20000)
     ]);
@@ -7985,13 +8274,13 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       const id = String(a.AccountID || a.accountid || a.account_id || '').trim();
       if (id) nameMap.set(id, String(a.Name || a.name || id).trim());
     });
-    return { refMap, walletMap, nameMap };
+    return { refMap, walletMap, nameMap, wTxRows };
   }
 
-  function normalizeRow(item, maps) {
+  function normalizeRow(item, maps, sourceType = 'company') {
     const obj = item && typeof item === 'object' ? item : {};
-    const txCode = String(obj.provider_tx_id ?? obj.id ?? obj.txid ?? obj.txnid ?? '').trim() || null;
-    const side = txCode ? maps.refMap.get(txCode) : null;
+    const txCode = String(obj.provider_tx_id ?? obj.tx_id ?? obj.id ?? obj.txid ?? obj.txnid ?? '').trim() || null;
+    const side = sourceType === 'company' && txCode ? maps.refMap.get(txCode) : null;
     const accId = String(obj.account_id || side?.account_id || '').trim() || null;
     const wallet = accId ? maps.walletMap.get(accId) : null;
     const walletId = obj.wallet_id || side?.wallet_id || wallet?.wallet_id || null;
@@ -8000,20 +8289,23 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     const m = rawDesc.match(/وضعیت\s*[:：]\s*([^|\n\r]+)/);
     const parsedSt = m && m[1] ? m[1].trim() : (rawDesc.includes('در حال بررسی') ? 'در حال بررسی' : (rawDesc.includes('غیر موفق') || rawDesc.includes('ناموفق') || rawDesc.includes('برگشت وجه') ? 'غیر موفق' : (rawDesc.includes('موفق') ? 'موفق' : '')));
     return {
+      _source: sourceType,
       created_at: obj.created_at || side?.created_at || new Date().toISOString(),
       account_id: accId,
       wallet_id: walletId,
       customer_name: custName,
       customer_balance_iqd: (obj.customer_balance_iqd ?? wallet?.balance_iqd) !== undefined ? Number(obj.customer_balance_iqd ?? wallet?.balance_iqd) : null,
-      service_kind: obj.service_kind ?? obj.type ?? 'recharge',
+      service_kind: obj.service_kind ?? obj.operation_type ?? obj.type ?? 'recharge',
       operator_code: obj.operator_code ?? obj.telco ?? side?.operator_code ?? null,
       target_phone: obj.target_phone ?? obj.phone ?? side?.target_phone ?? null,
       bundle_id: obj.bundle_id ?? side?.bundle_id ?? null,
-      bundle_name: obj.bundle_name ?? obj.b_name ?? obj.service_kind ?? 'recharge',
+      bundle_name: obj.bundle_name ?? obj.b_name ?? obj.service_kind ?? obj.operation_type ?? 'recharge',
       amount_afn: (obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn) !== undefined ? Number(obj.amount_afn ?? obj.finalAmount ?? obj.amount ?? side?.amount_afn) : null,
       amount_iqd: (obj.amount_iqd ?? side?.amount_iqd) !== undefined ? Number(obj.amount_iqd ?? side?.amount_iqd) : null,
+      exchange_rate: Number(obj.exchange_rate ?? side?.exchange_rate ?? 0),
       loan_amount: Number(obj.loan_amount ?? obj.loan ?? 0),
       provider_tx_id: txCode,
+      external_ref: obj.external_ref || null,
       provider_balance_before: obj.provider_balance_before !== undefined && obj.provider_balance_before !== null ? Number(obj.provider_balance_before) : null,
       provider_balance_after: (obj.provider_balance_after ?? obj.balance) !== undefined ? Number(obj.provider_balance_after ?? obj.balance) : null,
       provider_status: String(obj.provider_status ?? (parsedSt || obj.raw_response?.status || obj.status || 'synced')),
@@ -8024,23 +8316,27 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   }
 
   window.p21OpenModal = function (idx) {
-    const r = (window._p21Filtered || window._p21Rows || [])[idx];
+    const r = (window._p21Filtered || [])[idx];
     const page = document.getElementById('p21DetailPage');
     const body = document.getElementById('p21DetailBody');
+    const hdr = document.getElementById('p21DetailHeaderTitle');
     if (!r || !page || !body) return;
     window._p21PendingPreview = null;
+
+    const isCompany = r._source === 'company';
+    if (hdr) hdr.textContent = isCompany ? '🏢 جزئیات موجودی شرکت و یافتن خریدار' : '👛 جزئیات تراکنش کیف پول و تطبیق با شرکت';
 
     const rawJson = esc(JSON.stringify(r.raw_response || r, null, 2));
     body.innerHTML = `
       <div class="k-glass-card">
         <div class="k-sheet-grid" style="margin:0;">
+          <div class="k-sheet-box"><span>منبع رکورد</span><strong>${isCompany ? '🏢 موجودی شرکت (provider_purchase_logs)' : '👛 کیف پول (credit_wallet_transactions)'}</strong></div>
           <div class="k-sheet-box"><span>کد پیگیری</span><strong class="ltr">${esc(r.provider_tx_id || '—')}</strong></div>
           <div class="k-sheet-box"><span>خریدار / حساب</span><strong>${esc(r.customer_name || 'نامشخص')} (${esc(r.account_id || '—')})</strong></div>
           <div class="k-sheet-box"><span>مبلغ دینار (IQD)</span><strong style="color:#047857;">${fmt(r.amount_iqd)}</strong></div>
           <div class="k-sheet-box"><span>مبلغ افغانی (AFN)</span><strong>${fmt(r.amount_afn)}</strong></div>
           <div class="k-sheet-box"><span>شماره / اپراتور</span><strong class="ltr">${esc(r.target_phone || '—')} / ${esc(r.operator_code || '—')}</strong></div>
           <div class="k-sheet-box"><span>موجودی شرکت</span><strong class="ltr">${fmt(r.provider_balance_after)}</strong></div>
-          <div class="k-sheet-box"><span>نوع / بسته</span><strong>${esc(r.service_kind || '')} / ${esc(r.bundle_name || '')}</strong></div>
           <div class="k-sheet-box"><span>تاریخ و ساعت میلادی</span><strong>${esc(gregorianFullDateTime(r.created_at))}</strong></div>
         </div>
         <div class="k-sheet-box" style="margin-top:8px;">
@@ -8050,17 +8346,31 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       </div>
 
       <div class="k-glass-card">
-        <strong style="color:#0c4a6e; font-size:0.84rem;">تطبیق اختیاری با جدول شرکت (با پیش‌نمایش و تایید)</strong>
+        <strong style="color:#0c4a6e; font-size:0.84rem;">${isCompany ? '🔎 یافتن خریدار در کیف پول و پر کردن این رکورد شرکت' : '🔎 تطبیق با جدول شرکت (با پیش‌نمایش و تایید)'}</strong>
         <label class="k-form-label" for="p21SearchMatchInput">جستجوی اختیاری با شماره یا کد پیگیری</label>
         <input type="text" id="p21SearchMatchInput" class="k-form-input" placeholder="مثلاً شماره موبایل یا کد پیگیری..." dir="ltr">
-        <label class="k-form-label" for="p21AccInput">آی‌دی اکانت (AccountID)</label>
-        <input type="text" id="p21AccInput" class="k-form-input" value="${esc(r.account_id || '')}" dir="ltr">
-        <label class="k-form-label" for="p21WalletInput">آی‌دی کیف پول (WalletID)</label>
-        <input type="text" id="p21WalletInput" class="k-form-input" value="${esc(r.wallet_id || (r.account_id ? 'CW-' + r.account_id : ''))}" dir="ltr">
-        <label class="k-form-label" for="p21RefundInput">مبلغ برگشتی دینار (در صورت عدم تطابق)</label>
-        <input type="text" id="p21RefundInput" class="k-form-input" value="${esc(r.amount_iqd ?? '')}" dir="ltr">
+        <div class="k-sheet-grid" style="margin:6px 0 0;">
+          <div>
+            <label class="k-form-label" for="p21AccInput" style="margin-top:4px;">آی‌دی اکانت (AccountID)</label>
+            <input type="text" id="p21AccInput" class="k-form-input" value="${esc(r.account_id || '')}" dir="ltr">
+          </div>
+          <div>
+            <label class="k-form-label" for="p21CustNameInput" style="margin-top:4px;">نام خریدار</label>
+            <input type="text" id="p21CustNameInput" class="k-form-input" value="${esc(r.customer_name || '')}">
+          </div>
+        </div>
+        <div class="k-sheet-grid" style="margin:6px 0 0;">
+          <div>
+            <label class="k-form-label" for="p21WalletInput" style="margin-top:4px;">آی‌دی کیف پول (WalletID)</label>
+            <input type="text" id="p21WalletInput" class="k-form-input" value="${esc(r.wallet_id || (r.account_id ? 'CW-' + r.account_id : ''))}" dir="ltr">
+          </div>
+          <div>
+            <label class="k-form-label" for="p21RefundInput" style="margin-top:4px;">${isCompany ? 'مبلغ دینار (IQD)' : 'مبلغ برگشتی دینار (در صورت عدم تطابق)'}</label>
+            <input type="text" id="p21RefundInput" class="k-form-input" value="${esc(r.amount_iqd ?? '')}" dir="ltr">
+          </div>
+        </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-          <button type="button" class="btn btn-soft k-btn-sm" style="width:100%; padding:10px;" onclick="p21PrepareMatchPreview(${idx})">🔎 جستجو و آماده‌سازی</button>
+          <button type="button" class="btn btn-soft k-btn-sm" style="width:100%; padding:10px;" onclick="p21PrepareMatchPreview(${idx})">${isCompany ? '🔎 جستجو در کیف پول‌ها' : '🔎 جستجو در شرکت'}</button>
           <button type="button" id="p21ConfirmMatchBtn" class="btn btn-primary k-btn-sm" style="width:100%; padding:10px;" disabled onclick="p21ConfirmMatchPreview()">✅ تایید و ثبت نهایی</button>
         </div>
         <div id="p21PreviewWrap" class="k-preview-wrap">
@@ -8083,27 +8393,43 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
     document.getElementById('p21DetailPage')?.classList.remove('open');
   };
 
-  window.p21Render = function (rows) {
+  window.p21Render = function () {
     const wrap = document.getElementById('p21GroupedBody');
     if (!wrap) return;
-    const ordered = sortNewestFirst(rows);
+
+    const srcBase = window._p21SourceTab === 'wallet' ? window._p21WalletRows : window._p21CompanyRows;
+    const ordered = sortNewestFirst(srcBase);
+
+    const compBadge = document.getElementById('p21CompanyCountBadge');
+    const wallBadge = document.getElementById('p21WalletCountBadge');
+    if (compBadge) compBadge.textContent = String(window._p21CompanyRows.length);
+    if (wallBadge) wallBadge.textContent = String(window._p21WalletRows.length);
+
     const pendingTotal = ordered.filter(isPendingStatus).length;
+    const unknownTotal = ordered.filter(isUnknownAccountRow).length;
     const pCntEl = document.getElementById('p21PendingBadgeCount');
-    if (pCntEl) pCntEl.textContent = `در حال بررسی: ${pendingTotal}`;
-    const modeBase = window._p21FilterMode === 'pending' ? ordered.filter(isPendingStatus) : ordered;
+    if (pCntEl) pCntEl.textContent = `در حال بررسی: ${pendingTotal} | نامشخص: ${unknownTotal}`;
+
+    let modeBase = ordered;
+    if (window._p21FilterMode === 'pending') modeBase = ordered.filter(isPendingStatus);
+    else if (window._p21FilterMode === 'unknown') modeBase = ordered.filter(isUnknownAccountRow);
+
     const q = String(document.getElementById('p21SearchInput')?.value || '').trim().toLowerCase();
     const list = !q ? modeBase : modeBase.filter((r) => JSON.stringify(r).toLowerCase().includes(q));
     window._p21Filtered = list;
+
     if (!list.length) {
-      wrap.innerHTML = '<div style="padding:14px; text-align:center; color:#64748b;">هیچ رکوردی یافت نشد.</div>';
+      wrap.innerHTML = '<div style="padding:14px; text-align:center; color:#64748b;">هیچ رکوردی در این بخش یافت نشد.</div>';
       return;
     }
+
     const dayMap = new Map();
     list.forEach((r, idx) => {
       const dk = gregorianDayKey(r.created_at);
       if (!dayMap.has(dk)) dayMap.set(dk, []);
       dayMap.get(dk).push({ row: r, idx, globalNum: list.length - idx });
     });
+
     let html = '';
     dayMap.forEach((items, dk) => {
       let creditCount = 0, bundleCount = 0, sumAfn = 0, sumIqd = 0;
@@ -8135,8 +8461,11 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
               <tbody>
                 ${items.map(({ row, idx, globalNum }) => {
                   const isWait = isPendingStatus(row);
-                  const ok = !isWait && ['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase());
-                  const badge = isWait ? '<span class="k-badge-wait">در حال بررسی</span>' : (ok ? '<span class="badge badge-ok">موفق</span>' : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`);
+                  const isUnk = !isWait && isUnknownAccountRow(row);
+                  const ok = !isWait && !isUnk && (['success', 'ok', '1', '2'].includes(String(row.outcome_status || row.provider_status || '').toLowerCase()) || String(row.outcome_status || '').includes('موفق'));
+                  const badge = isWait
+                    ? '<span class="k-badge-wait">در حال بررسی</span>'
+                    : (isUnk ? '<span class="k-badge-unk">نامشخص / بدون اکانت</span>' : (ok ? '<span class="badge badge-ok">موفق</span>' : `<span class="badge badge-fail">${esc(row.outcome_status || '—')}</span>`));
                   return `
                     <tr class="k-row-tap" onclick="p21OpenModal(${idx})">
                       <td><b>${globalNum}</b></td>
@@ -8163,35 +8492,40 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
   window.p21LoadFromTable = async function () {
     const st = document.getElementById('p21StatusText');
     try {
-      if (st) st.innerText = 'در حال بارگذاری کامل تراکنش‌ها (بدون سقف ۱۰۰۰)...';
+      if (st) st.innerText = 'در حال بارگذاری کامل جداول شرکت و کیف پول...';
       const client = await getClient();
       if (!client) { if (st) st.innerText = 'اتصال Supabase برقرار نیست.'; return; }
       const [maps, provData] = await Promise.all([
         loadSideMaps(client),
         fetchAllRows(client, 'provider_purchase_logs', '*', 'created_at', 1000, 50000)
       ]);
-      const baseList = provData.map((d) => normalizeRow(d, maps));
-      const existingIds = new Set(baseList.map((x) => String(x.provider_tx_id || '').trim()).filter(Boolean));
-      const seenTx = new Set();
-      maps.refMap.forEach((tRow) => {
-        const tid = String(tRow.tx_id || '').trim();
-        if (!tid || seenTx.has(tid)) return;
-        seenTx.add(tid);
-        const desc = String(tRow.description || '');
-        const isTopup = String(tRow.operation_type || '').includes('bundle') || String(tRow.operation_type || '').includes('topup') || Boolean(tRow.bundle_id);
-        if ((isTopup || desc.includes('در حال بررسی')) && !existingIds.has(tid) && !existingIds.has(String(tRow.external_ref || '').trim())) {
-          existingIds.add(tid);
-          baseList.push(normalizeRow({
-            provider_tx_id: tRow.tx_id, account_id: tRow.account_id, wallet_id: tRow.wallet_id,
-            amount_iqd: tRow.amount_iqd, amount_afn: tRow.amount_afn, target_phone: tRow.target_phone,
-            operator_code: tRow.operator_code, bundle_id: tRow.bundle_id, description: tRow.description, created_at: tRow.created_at
-          }, maps));
-        }
-      });
-      const rows = sortNewestFirst(baseList);
-      window._p21Rows = rows;
-      p21Render(rows);
-      if (st) st.innerText = `نمایش کامل ${rows.length} تراکنش | بروزرسانی: ${gregorianFullDateTime(new Date().toISOString())}`;
+
+      // ۱. لیست کاملاً مجزای موجودی شرکت
+      const companyList = sortNewestFirst(provData.map((d) => normalizeRow(d, maps, 'company')));
+
+      // ۲. لیست کاملاً مجزای تراکنش‌های کیف پول
+      const walletList = sortNewestFirst((maps.wTxRows || []).map((t) => normalizeRow({
+        provider_tx_id: t.tx_id,
+        account_id: t.account_id,
+        wallet_id: t.wallet_id,
+        amount_iqd: t.amount_iqd,
+        amount_afn: t.amount_afn,
+        exchange_rate: t.exchange_rate,
+        target_phone: t.target_phone,
+        operator_code: t.operator_code,
+        bundle_id: t.bundle_id,
+        operation_type: t.operation_type,
+        external_ref: t.external_ref,
+        description: t.description,
+        created_at: t.created_at
+      }, maps, 'wallet')));
+
+      window._p21CompanyRows = companyList;
+      window._p21WalletRows = walletList;
+      window._p21Rows = window._p21SourceTab === 'wallet' ? walletList : companyList;
+
+      p21Render();
+      if (st) st.innerText = `موجودی شرکت: ${companyList.length} | کیف پول‌ها: ${walletList.length} | بروزرسانی: ${gregorianFullDateTime(new Date().toISOString())}`;
     } catch (err) {
       if (st) st.innerText = 'خطا در خواندن جدول: ' + (err.message || err);
     }
@@ -8213,12 +8547,14 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
       const rawTxList = Array.isArray(data?.transactions) ? data.transactions : (Array.isArray(data?.raw?.transactions) ? data.raw.transactions : []);
       const client = await getClient();
       const maps = await loadSideMaps(client);
-      const mappedRows = sortNewestFirst(rawTxList.map((tx) => normalizeRow(tx, maps)));
+      const mappedRows = sortNewestFirst(rawTxList.map((tx) => normalizeRow(tx, maps, 'company')));
       let syncNote = '';
       if (client && mappedRows.length) {
         const existingRows = await fetchAllRows(client, 'provider_purchase_logs', 'provider_tx_id', 'created_at', 1000, 50000);
         const seen = new Set(existingRows.map((x) => String(x.provider_tx_id || '').trim()).filter(Boolean));
-        const newOnes = mappedRows.filter((r) => r.provider_tx_id && !seen.has(String(r.provider_tx_id).trim()));
+        const newOnes = mappedRows
+          .filter((r) => r.provider_tx_id && !seen.has(String(r.provider_tx_id).trim()))
+          .map(({ _source, external_ref, exchange_rate, ...rest }) => rest);
         if (newOnes.length) {
           const { error: insErr } = await client.from('provider_purchase_logs').insert(newOnes);
           syncNote = insErr ? ` | خطای ذخیره: ${insErr.message}` : ` | ${newOnes.length} ردیف جدید ذخیره شد`;
@@ -8226,8 +8562,12 @@ async function fetchAllRowsPaged(client, tableName, pageSize = 1000) {
           syncNote = ' | تراکنش جدیدی برای افزودن نبود';
         }
       }
+      window._p21CompanyRows = mappedRows;
+      window._p21SourceTab = 'company';
+      document.getElementById('p21SrcCompanyTab')?.classList.add('active');
+      document.getElementById('p21SrcWalletTab')?.classList.remove('active');
       window._p21Rows = mappedRows;
-      p21Render(mappedRows);
+      p21Render();
       if (st) st.innerText = `موجودی شرکت: ${fmt(data?.balance ?? data?.raw?.balance)} | کل: ${mappedRows.length}${syncNote}`;
     } catch (err) {
       if (st) st.innerText = 'خطا: ' + (err.message || err);
