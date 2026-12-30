@@ -3391,6 +3391,8 @@ ${verticalReport}`;
             }
             .pdf-doc-root table.pdf-ledger-table thead {
               display: table-header-group !important;
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
             }
             .pdf-doc-root table.pdf-ledger-table tfoot {
               display: table-footer-group !important;
@@ -3476,7 +3478,50 @@ ${verticalReport}`;
         };
 
         const worker = html2pdf().set(opt).from(targetEl);
-        const pdfBlob = await worker.outputPdf('blob');
+        const pdfInstance = await worker.toPdf().get('pdf');
+        const theadEl = targetEl.querySelector('table.pdf-ledger-table thead');
+        if (theadEl && pdfInstance && pdfInstance.internal && pdfInstance.internal.getNumberOfPages() > 1) {
+          const headerHost = document.createElement('div');
+          headerHost.style.position = 'fixed';
+          headerHost.style.left = '0';
+          headerHost.style.top = '0';
+          headerHost.style.width = '1120px';
+          headerHost.style.opacity = '0';
+          headerHost.style.pointerEvents = 'none';
+          headerHost.style.zIndex = '-9999';
+          headerHost.innerHTML = `
+            <div class="pdf-doc-root" style="width:1120px; background:#f8fafc; padding:0; direction:rtl;">
+              <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+                ${theadEl.outerHTML}
+              </table>
+            </div>
+          `;
+          document.body.appendChild(headerHost);
+          try {
+            const hCanvas = await html2canvas(headerHost.firstElementChild, {
+              scale: 2,
+              useCORS: true,
+              logging: false,
+              width: 1120,
+              windowWidth: 1120
+            });
+            const headerImgData = hCanvas.toDataURL('image/jpeg', 0.96);
+            const pageWidthMm = pdfInstance.internal.pageSize.getWidth();
+            const marginMm = 6;
+            const usableW = pageWidthMm - marginMm * 2;
+            const headerH = (hCanvas.height * usableW) / hCanvas.width;
+            const totalPages = pdfInstance.internal.getNumberOfPages();
+            for (let p = 2; p <= totalPages; p++) {
+              pdfInstance.setPage(p);
+              pdfInstance.addImage(headerImgData, 'JPEG', marginMm, marginMm, usableW, headerH);
+            }
+          } catch (hdrErr) {
+            console.warn('Repeat header fallback skipped:', hdrErr);
+          } finally {
+            if (headerHost.parentNode) headerHost.parentNode.removeChild(headerHost);
+          }
+        }
+        const pdfBlob = pdfInstance.output('blob');
         const pdfFile = new File([pdfBlob], safeFilename, { type: 'application/pdf' });
 
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -3568,8 +3613,7 @@ ${verticalReport}`;
               <td style="padding:3px 3px; text-align:left; font-size:6.9pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${amtInitStr}</span></td>
               <td style="padding:3px 2px; text-align:center; font-size:6.8pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${rateStr}</span></td>
               <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.3pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</span></td>
-              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:800;" title="${escapeHtml(tx.description || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.description || '-')}</span></td>
-              <td style="padding:3px 4px; text-align:right; font-size:7.0pt; font-weight:700;" title="${escapeHtml(tx.address_dashboard || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.address_dashboard || '-')}</span></td>
+              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:800;" title="${escapeHtml([tx.description, tx.address_dashboard ? 'آدرس: ' + tx.address_dashboard : ''].filter(Boolean).join(' | ') || '-')}"><span class="pdf-clamp-3">${escapeHtml([tx.description, tx.address_dashboard].filter(Boolean).join(' — ') || '-')}</span></td>
               <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.2pt;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
             </tr>
           `;
@@ -3600,10 +3644,9 @@ ${verticalReport}`;
                 <th style="width:5.5%; padding:4px 2px; text-align:center;">جهت</th>
                 <th style="width:7%; padding:4px 2px; text-align:left;">اولیه</th>
                 <th style="width:4.5%; padding:4px 2px; text-align:center;">نرخ</th>
-                <th style="width:9%; padding:4px 3px; text-align:left;">مبلغ نهایی</th>
-                <th style="width:31%; padding:4px 5px; text-align:right;">شرح</th>
-                <th style="width:12%; padding:4px 4px; text-align:right;">آدرس / مقصد</th>
-                <th style="width:8.5%; padding:4px 3px; text-align:left;">مانده</th>
+                <th style="width:9.5%; padding:4px 3px; text-align:left;">مبلغ نهایی</th>
+                <th style="width:43.5%; padding:4px 5px; text-align:right;">شرح / آدرس</th>
+                <th style="width:9.5%; padding:4px 3px; text-align:left;">مانده</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
