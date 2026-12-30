@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>مدیریت کارگزاران - امانتداری کریمی</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3245,49 +3247,7 @@ ${verticalReport}`;
         .replace(/"/g, "&quot;");
     }
 
-    function buildSummaryTableByCurrencyHtml(txList, mode = 'broker') {
-      const totals = {};
-      txList.forEach(tx => {
-        const curr = String((mode === 'broker' ? tx.currency : tx.Currency) || 'USD').trim().toUpperCase();
-        const dir = String((mode === 'broker' ? tx.direction : tx.Direction) || '').trim();
-        const amt = parseFloat(mode === 'broker' ? (tx.amount_final || tx.amount_initial) : tx.Amount) || 0;
-        if (!totals[curr]) totals[curr] = { cred: 0, debt: 0 };
-        if (dir === 'بستانکار') totals[curr].cred += amt;
-        else if (dir === 'بدهکار') totals[curr].debt += amt;
-      });
-      const currencies = Object.keys(totals);
-      if (currencies.length === 0) return '';
-      const rows = currencies.map(c => {
-        const cred = totals[c].cred;
-        const debt = totals[c].debt;
-        const net = cred - debt;
-        const status = net > 0 ? 'بستانکار (+)' : (net < 0 ? 'بدهکار (-)' : 'تسویه (0)');
-        return `
-          <tr>
-            <td style="padding:4px 8px; border:1px solid #334155; text-align:center; font-weight:900;">${escapeHtml(c)}</td>
-            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:700;" dir="ltr">${toEnglishDigits(cred.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
-            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:700;" dir="ltr">${toEnglishDigits(debt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
-            <td style="padding:4px 8px; border:1px solid #334155; text-align:left; font-weight:900;" dir="ltr">${toEnglishDigits(Math.abs(net).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(c)}</td>
-            <td style="padding:4px 8px; border:1px solid #334155; text-align:center; font-weight:800;">${status}</td>
-          </tr>
-        `;
-      }).join('');
-      return `
-        <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:8.5pt; direction:rtl;">
-          <thead>
-            <tr style="background:#1e293b; color:#ffffff;">
-              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:center; width:14%;">ارز</th>
-              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:22%;">جمع بستانکار (+)</th>
-              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:22%;">جمع بدهکار (-)</th>
-              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:left; width:24%;">مانده نهایی</th>
-              <th style="padding:5px 8px; border:1px solid #1e293b; text-align:center; width:18%;">وضعیت</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
-    }
-
+    
     function formatOfficialTimestampFa() {
       const now = new Date();
       const dateIso = toEnglishDigits(now.toISOString().split('T')[0]);
@@ -3487,8 +3447,14 @@ ${verticalReport}`;
           </style>
         `;
 
-        const { jsPDF } = window.jspdf || (window.html2pdf && window.html2pdf.jsPDF ? { jsPDF: window.html2pdf.jsPDF } : {});
-        const pdfDoc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const jsPdfCtor = (window.jspdf && window.jspdf.jsPDF)
+          || window.jsPDF
+          || (window.html2pdf && window.html2pdf.jsPDF)
+          || null;
+        if (!jsPdfCtor) {
+          throw new Error("کتابخانه jsPDF در دسترس نیست.");
+        }
+        const pdfDoc = new jsPdfCtor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         const pageW = pdfDoc.internal.pageSize.getWidth();
         const pageH = pdfDoc.internal.pageSize.getHeight();
         const marginMm = 5;
@@ -3513,6 +3479,7 @@ ${verticalReport}`;
           hostContainer.innerHTML = `${styleTag}<div class="pdf-doc-root" style="width:1120px; background:#e8eef5; direction:rtl;">${pageHtmlList[i]}</div>`;
           await new Promise(r => setTimeout(r, 60));
           const pageEl = hostContainer.querySelector('.pdf-single-page') || hostContainer.lastElementChild;
+          if (typeof html2canvas === 'undefined') { throw new Error('کتابخانه html2canvas بارگذاری نشده است.'); }
           const canvas = await html2canvas(pageEl, {
             scale: 2,
             useCORS: true,
