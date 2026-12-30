@@ -3368,7 +3368,7 @@ ${verticalReport}`;
         hostContainer.style.position = 'fixed';
         hostContainer.style.left = '0';
         hostContainer.style.top = '0';
-        hostContainer.style.width = '1060px';
+        hostContainer.style.width = '1120px';
         hostContainer.style.background = '#ffffff';
         hostContainer.style.opacity = '0';
         hostContainer.style.pointerEvents = 'none';
@@ -3382,37 +3382,59 @@ ${verticalReport}`;
               font-family: 'Vazirmatn', Tahoma, Arial, sans-serif !important;
               direction: rtl;
             }
-            .pdf-doc-root table {
+            .pdf-doc-root table.pdf-ledger-table {
               width: 100% !important;
               border-collapse: collapse !important;
+              table-layout: fixed !important;
               page-break-inside: auto !important;
               break-inside: auto !important;
             }
-            .pdf-doc-root thead {
+            .pdf-doc-root table.pdf-ledger-table thead {
               display: table-header-group !important;
             }
-            .pdf-doc-root tfoot {
+            .pdf-doc-root table.pdf-ledger-table tfoot {
               display: table-footer-group !important;
             }
-            .pdf-doc-root tr {
+            .pdf-doc-root table.pdf-ledger-table tr {
               page-break-inside: avoid !important;
               break-inside: avoid !important;
               page-break-after: auto !important;
               break-after: auto !important;
-              height: 25px;
+              height: 36px !important;
+              max-height: 36px !important;
             }
-            .pdf-doc-root td, .pdf-doc-root th {
-              overflow: hidden !important;
-              text-overflow: ellipsis !important;
+            .pdf-doc-root table.pdf-ledger-table thead th {
+              background: #334155 !important;
+              color: #f8fafc !important;
+              font-weight: 800 !important;
+              border: 1px solid #475569 !important;
+              height: 30px !important;
               vertical-align: middle !important;
-              color: #000000 !important;
-            }
-            .pdf-doc-root thead th {
-              background: #0f172a !important;
-              color: #ffffff !important;
-              font-weight: 900 !important;
               -webkit-print-color-adjust: exact !important;
               print-color-adjust: exact !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tbody td {
+              border: 1px solid #cbd5e1 !important;
+              vertical-align: middle !important;
+              height: 36px !important;
+              max-height: 36px !important;
+              overflow: hidden !important;
+              color: #1e293b !important;
+              background: #f8fafc !important;
+            }
+            .pdf-doc-root table.pdf-ledger-table tbody tr:nth-child(even) td {
+              background: #eef2f6 !important;
+            }
+            .pdf-doc-root .pdf-clamp-3 {
+              display: -webkit-box !important;
+              -webkit-line-clamp: 3 !important;
+              -webkit-box-orient: vertical !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              white-space: normal !important;
+              word-break: break-word !important;
+              line-height: 1.22 !important;
+              max-height: 3.66em !important;
             }
             .pdf-doc-root .pdf-one-line {
               white-space: nowrap !important;
@@ -3422,7 +3444,7 @@ ${verticalReport}`;
               line-height: 1.25 !important;
             }
           </style>
-          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1060px; background:#ffffff; color:#0f172a; padding:8px 10px; direction:rtl;">
+          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1120px; background:#f8fafc; color:#1e293b; padding:8px 10px; direction:rtl;">
             ${htmlContent}
           </div>
         `;
@@ -3435,7 +3457,7 @@ ${verticalReport}`;
 
         const targetEl = hostContainer.querySelector('#officialPdfTarget');
         const opt = {
-          margin: [7, 7, 7, 7],
+          margin: [6, 6, 6, 6],
           filename: safeFilename,
           image: { type: 'jpeg', quality: 0.96 },
           html2canvas: {
@@ -3446,8 +3468,8 @@ ${verticalReport}`;
             scrollY: 0,
             x: 0,
             y: 0,
-            width: 1060,
-            windowWidth: 1060
+            width: 1120,
+            windowWidth: 1120
           },
           pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-summary-block'] },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
@@ -3533,57 +3555,55 @@ ${verticalReport}`;
           const dateStr = toEnglishDigits(extractDateOnly(tx.date)) + (timeStr ? ' ' + timeStr.slice(0, 5) : '');
           const amtInitStr = tx.amount_initial ? toEnglishDigits(Number(tx.amount_initial).toLocaleString('en-US', { maximumFractionDigits: 2 })) : '-';
           const rateStr = tx.exchange_rate ? toEnglishDigits(tx.exchange_rate) : '-';
-          const rowBg = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
-          const dirBadgeBg = isCred ? '#dcfce7' : '#fee2e2';
-          const dirColor = isCred ? '#065f46' : '#991b1b';
+          const dirColor = isCred ? '#0f766e' : '#b91c1c';
           const shortCode = String(tx.broker_tx_id || '-').replace(/^BTX-/i, '');
 
           return `
-            <tr style="background:${rowBg}; height:25px;">
-              <td style="padding:4px 2px; border:1px solid #64748b; text-align:center; font-weight:900; color:#0f172a;">${toEnglishDigits(idx + 1)}</td>
-              <td style="padding:4px 2px; border:1px solid #64748b; text-align:center; font-size:6.8pt; font-weight:700; color:#0f172a;" dir="ltr"><span class="pdf-one-line">${escapeHtml(shortCode)}</span></td>
-              <td style="padding:4px 2px; border:1px solid #64748b; text-align:center; font-size:6.9pt; font-weight:700; color:#0f172a;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
-              <td style="padding:4px 2px; border:1px solid #64748b; text-align:center; font-size:7.0pt; font-weight:800; color:#0f172a;"><span class="pdf-one-line">${escapeHtml(tx.operation_type || '-')}</span></td>
-              <td style="padding:3px 2px; border:1px solid #64748b; text-align:center; font-size:7.0pt; font-weight:900; background:${dirBadgeBg}; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.direction || '-')}</span></td>
-              <td style="padding:4px 3px; border:1px solid #64748b; text-align:left; font-size:6.9pt; font-weight:700; color:#0f172a;" dir="ltr"><span class="pdf-one-line">${amtInitStr}</span></td>
-              <td style="padding:4px 2px; border:1px solid #64748b; text-align:center; font-size:6.8pt; font-weight:700; color:#0f172a;" dir="ltr"><span class="pdf-one-line">${rateStr}</span></td>
-              <td style="padding:4px 3px; border:1px solid #64748b; text-align:left; font-weight:900; font-size:7.4pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</span></td>
-              <td style="padding:4px 4px; border:1px solid #64748b; text-align:right; font-size:7.2pt; font-weight:800; color:#0f172a;" title="${escapeHtml(tx.description || '-')}"><span class="pdf-one-line">${escapeHtml(tx.description || '-')}</span></td>
-              <td style="padding:4px 4px; border:1px solid #64748b; text-align:right; font-size:7.1pt; font-weight:700; color:#0f172a;" title="${escapeHtml(tx.address_dashboard || '-')}"><span class="pdf-one-line">${escapeHtml(tx.address_dashboard || '-')}</span></td>
-              <td style="padding:4px 3px; border:1px solid #64748b; text-align:left; font-weight:900; font-size:7.3pt; color:#0f172a;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
+            <tr style="height:36px; max-height:36px;">
+              <td style="padding:3px 2px; text-align:center; font-weight:900;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.8pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${escapeHtml(shortCode)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.9pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt; font-weight:800;"><span class="pdf-one-line">${escapeHtml(tx.operation_type || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.direction || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-size:6.9pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${amtInitStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:6.8pt; font-weight:700;" dir="ltr"><span class="pdf-one-line">${rateStr}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.3pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</span></td>
+              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:800;" title="${escapeHtml(tx.description || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.description || '-')}</span></td>
+              <td style="padding:3px 4px; text-align:right; font-size:7.0pt; font-weight:700;" title="${escapeHtml(tx.address_dashboard || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.address_dashboard || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.2pt;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
             </tr>
           `;
         }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'broker');
         const fullHtml = `
-          <div style="border:2px solid #0f172a; border-right:6px solid #059669; border-radius:6px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg,#f8fafc 0%,#ecfdf5 100%);">
+          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
             <div>
-              <div style="font-size:13.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
-              <div style="font-size:8.2pt; color:#334155; font-weight:700; margin-top:3px;">
+              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
+              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
                 امانتداری کریمی | ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}
               </div>
             </div>
-            <div style="text-align:left; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px;">
-              <div style="font-size:8.3pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
-              <div style="font-size:7.8pt; font-weight:700; color:#047857;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
+            <div style="text-align:left; background:#f1f5f9; border:1px solid #94a3b8; border-radius:6px; padding:5px 9px;">
+              <div style="font-size:8.1pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.6pt; font-weight:700; color:#334155;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
             </div>
           </div>
           ${summaryHtml}
-          <table style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+          <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
             <thead>
-              <tr style="background:#0f172a; color:#ffffff; height:28px;">
-                <th style="width:3%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">#</th>
-                <th style="width:7.2%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">کد</th>
-                <th style="width:9.3%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">تاریخ</th>
-                <th style="width:5.5%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">نوع</th>
-                <th style="width:5.5%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">جهت</th>
-                <th style="width:7.5%; padding:5px 2px; border:1px solid #0f172a; text-align:left;">اولیه</th>
-                <th style="width:4.5%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">نرخ</th>
-                <th style="width:9.5%; padding:5px 3px; border:1px solid #0f172a; text-align:left;">مبلغ نهایی</th>
-                <th style="width:24.5%; padding:5px 4px; border:1px solid #0f172a; text-align:right;">شرح</th>
-                <th style="width:14.0%; padding:5px 4px; border:1px solid #0f172a; text-align:right;">آدرس / مقصد</th>
-                <th style="width:10.5%; padding:5px 3px; border:1px solid #0f172a; text-align:left;">مانده</th>
+              <tr style="height:30px;">
+                <th style="width:3%; padding:4px 2px; text-align:center;">#</th>
+                <th style="width:6.5%; padding:4px 2px; text-align:center;">کد</th>
+                <th style="width:8.5%; padding:4px 2px; text-align:center;">تاریخ</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">نوع</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">جهت</th>
+                <th style="width:7%; padding:4px 2px; text-align:left;">اولیه</th>
+                <th style="width:4.5%; padding:4px 2px; text-align:center;">نرخ</th>
+                <th style="width:9%; padding:4px 3px; text-align:left;">مبلغ نهایی</th>
+                <th style="width:31%; padding:4px 5px; text-align:right;">شرح</th>
+                <th style="width:12%; padding:4px 4px; text-align:right;">آدرس / مقصد</th>
+                <th style="width:8.5%; padding:4px 3px; text-align:left;">مانده</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -3635,50 +3655,50 @@ ${verticalReport}`;
           const balSign = bal > 0 ? '+' : (bal < 0 ? '-' : '');
           const timeStr = extractTimeOnly(tx.Date);
           const dateStr = toEnglishDigits(extractDateOnly(tx.Date)) + (timeStr ? ' ' + timeStr.slice(0, 5) : '');
-          const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          const dirColor = isCred ? '#0f766e' : '#b91c1c';
 
           return `
-            <tr style="background:${rowBg};">
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-weight:800;">${toEnglishDigits(idx + 1)}</td>
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${escapeHtml(tx.TransID || '-')}</td>
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${dateStr}</td>
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:700;">${escapeHtml(tx.OperationType || '-')}</td>
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:900; color:${isCred ? '#047857' : '#b91c1c'};">${escapeHtml(tx.Direction || '-')}</td>
-              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.7pt; color:${isCred ? '#047857' : '#b91c1c'};" dir="ltr">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
-              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:800;">${escapeHtml(curr)}</td>
-              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:right; font-size:7.2pt; word-break:break-word;">${escapeHtml(tx.Description || '-')}</td>
-              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.5pt;" dir="ltr">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</td>
+            <tr style="height:36px; max-height:36px;">
+              <td style="padding:3px 2px; text-align:center; font-weight:800;"><span class="pdf-one-line">${toEnglishDigits(idx + 1)}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt;" dir="ltr"><span class="pdf-one-line">${escapeHtml(tx.TransID || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.0pt;" dir="ltr"><span class="pdf-one-line">${dateStr}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:700;"><span class="pdf-one-line">${escapeHtml(tx.OperationType || '-')}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:900; color:${dirColor};"><span class="pdf-one-line">${escapeHtml(tx.Direction || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.5pt; color:${dirColor};" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</span></td>
+              <td style="padding:3px 2px; text-align:center; font-size:7.1pt; font-weight:800;"><span class="pdf-one-line">${escapeHtml(curr)}</span></td>
+              <td style="padding:3px 5px; text-align:right; font-size:7.2pt; font-weight:700;" title="${escapeHtml(tx.Description || '-')}"><span class="pdf-clamp-3">${escapeHtml(tx.Description || '-')}</span></td>
+              <td style="padding:3px 3px; text-align:left; font-weight:900; font-size:7.4pt;" dir="ltr"><span class="pdf-one-line">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</span></td>
             </tr>
           `;
         }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'account');
         const fullHtml = `
-          <div style="border:2px solid #0f172a; border-right:6px solid #0284c7; border-radius:6px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg,#f8fafc 0%,#f0f9ff 100%);">
+          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
             <div>
-              <div style="font-size:13.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
-              <div style="font-size:8.2pt; color:#334155; font-weight:700; margin-top:3px;">
+              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
+              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
                 امانتداری کریمی | کد حساب: ${escapeHtml(accId)} | شماره تماس: <span dir="ltr">${escapeHtml(accPhone)}</span>
               </div>
             </div>
-            <div style="text-align:left; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px;">
-              <div style="font-size:8.3pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
-              <div style="font-size:7.8pt; font-weight:700; color:#0284c7;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
+            <div style="text-align:left; background:#f1f5f9; border:1px solid #94a3b8; border-radius:6px; padding:5px 9px;">
+              <div style="font-size:8.1pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.6pt; font-weight:700; color:#334155;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
             </div>
           </div>
           ${summaryHtml}
-          <table style="width:100%; border-collapse:collapse; font-size:7.4pt; direction:rtl; table-layout:fixed;">
+          <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.3pt; direction:rtl; table-layout:fixed;">
             <thead>
-              <tr style="background:#0f172a; color:#ffffff;">
-                <th style="width:4%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">#</th>
-                <th style="width:11%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">کد تراکنش</th>
-                <th style="width:12%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">تاریخ و ساعت</th>
-                <th style="width:8%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">عملیات</th>
-                <th style="width:8%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">جهت</th>
-                <th style="width:11%; padding:5px 3px; border:1px solid #0f172a; text-align:left;">مبلغ</th>
-                <th style="width:6%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">ارز</th>
-                <th style="width:27%; padding:5px 4px; border:1px solid #0f172a; text-align:right;">توضیحات / شرح</th>
-                <th style="width:13%; padding:5px 3px; border:1px solid #0f172a; text-align:left;">مانده لحظه‌ای</th>
+              <tr style="height:30px;">
+                <th style="width:3.5%; padding:4px 2px; text-align:center;">#</th>
+                <th style="width:10.5%; padding:4px 2px; text-align:center;">کد تراکنش</th>
+                <th style="width:11%; padding:4px 2px; text-align:center;">تاریخ و ساعت</th>
+                <th style="width:7.5%; padding:4px 2px; text-align:center;">عملیات</th>
+                <th style="width:7.5%; padding:4px 2px; text-align:center;">جهت</th>
+                <th style="width:10%; padding:4px 3px; text-align:left;">مبلغ</th>
+                <th style="width:5.5%; padding:4px 2px; text-align:center;">ارز</th>
+                <th style="width:33.5%; padding:4px 5px; text-align:right;">توضیحات / شرح</th>
+                <th style="width:11%; padding:4px 3px; text-align:left;">مانده لحظه‌ای</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
