@@ -3353,7 +3353,7 @@ ${verticalReport}`;
 
     function buildOfficialPdfFooterHtml(stamp) {
       return `
-        <div style="margin-top:10px; border-top:1.5px solid #0f172a; padding-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:7.6pt; color:#334155; font-weight:700;">
+        <div class="pdf-doc-footer" style="border-top:2px solid #0f172a; padding-top:5px; display:flex; justify-content:space-between; align-items:center; font-size:7.6pt; color:#0f172a; font-weight:800; background:#e2e8f0; padding:5px 10px; border-radius:5px;">
           <div>امانتداری کریمی — سند رسمی حسابداری</div>
           <div>زمان صدور رسمی: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span> (${stamp.persianDate})</div>
           <div>تأیید سیستمی معتبر</div>
@@ -3364,16 +3364,93 @@ ${verticalReport}`;
     async function renderAndShareOfficialPdf(htmlContent, safeFilename, shareTitle, shareText) {
       let hostContainer = null;
       try {
+        // Parse the prepared HTML into header, summary, rows, and footer
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(`<div id="pdfParseRoot">${htmlContent}</div>`, 'text/html');
+        const parseRoot = doc.getElementById('pdfParseRoot');
+
+        const headerEl = parseRoot.querySelector('.pdf-doc-header');
+        const summaryEl = parseRoot.querySelector('.pdf-summary-block');
+        const footerEl = parseRoot.querySelector('.pdf-doc-footer');
+        const sourceTable = parseRoot.querySelector('table.pdf-ledger-table');
+
+        const headerHtml = headerEl ? headerEl.outerHTML : '';
+        const summaryHtml = summaryEl ? summaryEl.outerHTML : '';
+        const footerHtml = footerEl ? footerEl.outerHTML : '';
+        const theadHtml = sourceTable && sourceTable.querySelector('thead') ? sourceTable.querySelector('thead').outerHTML : '';
+        const allRows = sourceTable ? Array.from(sourceTable.querySelectorAll('tbody > tr')) : [];
+
+        // Exact rows per page for crisp readability and zero row-splitting
+        const FIRST_PAGE_ROWS = summaryHtml ? 13 : 16;
+        const NEXT_PAGE_ROWS = 18;
+
+        const chunks = [];
+        if (allRows.length === 0) {
+          chunks.push([]);
+        } else {
+          chunks.push(allRows.slice(0, FIRST_PAGE_ROWS));
+          for (let i = FIRST_PAGE_ROWS; i < allRows.length; i += NEXT_PAGE_ROWS) {
+            chunks.push(allRows.slice(i, i + NEXT_PAGE_ROWS));
+          }
+        }
+
+        const totalPages = chunks.length;
+
         hostContainer = document.createElement('div');
         hostContainer.style.position = 'fixed';
         hostContainer.style.left = '0';
         hostContainer.style.top = '0';
-        hostContainer.style.width = '1120px';
-        hostContainer.style.background = '#ffffff';
+        hostContainer.style.width = '1123px';
+        hostContainer.style.background = '#e2e8f0';
         hostContainer.style.opacity = '0';
         hostContainer.style.pointerEvents = 'none';
         hostContainer.style.zIndex = '-9999';
         hostContainer.style.overflow = 'visible';
+
+        const pagesHtml = chunks.map((rowsChunk, pageIdx) => {
+          const isFirst = pageIdx === 0;
+          const isLast = pageIdx === totalPages - 1;
+          const rowsMarkup = rowsChunk.map(r => r.outerHTML).join('');
+
+          return `
+            <section class="pdf-page-sheet" data-pdf-page="${pageIdx + 1}" style="
+              width: 1123px;
+              height: 794px;
+              padding: 12px 14px;
+              background: linear-gradient(180deg, #eef2f6 0%, #f8fafc 100%);
+              border: 1.5px solid #94a3b8;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              overflow: hidden;
+              position: relative;
+            ">
+              <div>
+                ${isFirst ? headerHtml : `
+                  <div style="background:#0f172a; color:#f8fafc; border-right:5px solid #10b981; border-radius:6px; padding:6px 12px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; font-size:8.2pt; font-weight:800;">
+                    <span>${headerEl ? (headerEl.querySelector('.pdf-doc-title')?.textContent || 'صورت‌حساب رسمی') : 'صورت‌حساب رسمی'} — ادامه گزارش</span>
+                    <span dir="ltr">صفحه ${toEnglishDigits(pageIdx + 1)} از ${toEnglishDigits(totalPages)}</span>
+                  </div>
+                `}
+                ${isFirst ? summaryHtml : ''}
+                <div style="width:100%; background:#ffffff; border:1.5px solid #334155; border-radius:6px; overflow:hidden; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+                  <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+                    ${theadHtml}
+                    <tbody>${rowsMarkup}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div style="margin-top:6px;">
+                ${isLast ? footerHtml : ''}
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:7.2pt; color:#475569; font-weight:800; padding-top:4px; border-top:1px dashed #cbd5e1;">
+                  <span>امانتداری کریمی — نسخه چاپی منظم</span>
+                  <span>تعداد ردیف این صفحه: ${toEnglishDigits(rowsChunk.length)}</span>
+                  <span dir="ltr">Page ${pageIdx + 1} / ${totalPages}</span>
+                </div>
+              </div>
+            </section>
+          `;
+        }).join('');
 
         hostContainer.innerHTML = `
           <style>
@@ -3386,57 +3463,41 @@ ${verticalReport}`;
               width: 100% !important;
               border-collapse: collapse !important;
               table-layout: fixed !important;
-              page-break-inside: auto !important;
-              break-inside: auto !important;
-            }
-            .pdf-doc-root table.pdf-ledger-table thead {
-              display: table-header-group !important;
-              break-inside: avoid !important;
-              page-break-inside: avoid !important;
-            }
-            .pdf-doc-root table.pdf-ledger-table tfoot {
-              display: table-footer-group !important;
             }
             .pdf-doc-root table.pdf-ledger-table tr {
-              page-break-inside: avoid !important;
-              break-inside: avoid !important;
-              page-break-after: auto !important;
-              break-after: auto !important;
-              height: 36px !important;
-              max-height: 36px !important;
+              height: 33px !important;
+              max-height: 33px !important;
             }
             .pdf-doc-root table.pdf-ledger-table thead th {
-              background: #334155 !important;
+              background: #0f172a !important;
               color: #f8fafc !important;
-              font-weight: 800 !important;
-              border: 1px solid #475569 !important;
-              height: 30px !important;
+              font-weight: 900 !important;
+              border: 1px solid #1e293b !important;
+              height: 29px !important;
               vertical-align: middle !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
             }
             .pdf-doc-root table.pdf-ledger-table tbody td {
               border: 1px solid #cbd5e1 !important;
               vertical-align: middle !important;
-              height: 36px !important;
-              max-height: 36px !important;
+              height: 33px !important;
+              max-height: 33px !important;
               overflow: hidden !important;
-              color: #1e293b !important;
-              background: #f8fafc !important;
+              color: #0f172a !important;
+              background: #ffffff !important;
             }
             .pdf-doc-root table.pdf-ledger-table tbody tr:nth-child(even) td {
-              background: #eef2f6 !important;
+              background: #f1f5f9 !important;
             }
             .pdf-doc-root .pdf-clamp-3 {
               display: -webkit-box !important;
-              -webkit-line-clamp: 3 !important;
+              -webkit-line-clamp: 2 !important;
               -webkit-box-orient: vertical !important;
               overflow: hidden !important;
               text-overflow: ellipsis !important;
               white-space: normal !important;
               word-break: break-word !important;
-              line-height: 1.22 !important;
-              max-height: 3.66em !important;
+              line-height: 1.2 !important;
+              max-height: 2.4em !important;
             }
             .pdf-doc-root .pdf-one-line {
               white-space: nowrap !important;
@@ -3446,8 +3507,8 @@ ${verticalReport}`;
               line-height: 1.25 !important;
             }
           </style>
-          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1120px; background:#f8fafc; color:#1e293b; padding:8px 10px; direction:rtl;">
-            ${htmlContent}
+          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1123px; background:#e2e8f0; direction:rtl;">
+            ${pagesHtml}
           </div>
         `;
 
@@ -3455,11 +3516,12 @@ ${verticalReport}`;
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        await new Promise(r => setTimeout(r, 140));
+        await new Promise(r => setTimeout(r, 150));
 
-        const targetEl = hostContainer.querySelector('#officialPdfTarget');
+        const pageSections = Array.from(hostContainer.querySelectorAll('.pdf-page-sheet'));
+        const { jsPDF } = window.jspdf || (window.html2pdf && window.html2pdf().toPdf && {});
         const opt = {
-          margin: [6, 6, 6, 6],
+          margin: [0, 0, 0, 0],
           filename: safeFilename,
           image: { type: 'jpeg', quality: 0.96 },
           html2canvas: {
@@ -3468,60 +3530,37 @@ ${verticalReport}`;
             logging: false,
             scrollX: 0,
             scrollY: 0,
-            x: 0,
-            y: 0,
-            width: 1120,
-            windowWidth: 1120
+            width: 1123,
+            height: 794,
+            windowWidth: 1123
           },
-          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-summary-block'] },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
         };
 
-        const worker = html2pdf().set(opt).from(targetEl);
-        const pdfInstance = await worker.toPdf().get('pdf');
-        const theadEl = targetEl.querySelector('table.pdf-ledger-table thead');
-        if (theadEl && pdfInstance && pdfInstance.internal && pdfInstance.internal.getNumberOfPages() > 1) {
-          const headerHost = document.createElement('div');
-          headerHost.style.position = 'fixed';
-          headerHost.style.left = '0';
-          headerHost.style.top = '0';
-          headerHost.style.width = '1120px';
-          headerHost.style.opacity = '0';
-          headerHost.style.pointerEvents = 'none';
-          headerHost.style.zIndex = '-9999';
-          headerHost.innerHTML = `
-            <div class="pdf-doc-root" style="width:1120px; background:#f8fafc; padding:0; direction:rtl;">
-              <table class="pdf-ledger-table" style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
-                ${theadEl.outerHTML}
-              </table>
-            </div>
-          `;
-          document.body.appendChild(headerHost);
-          try {
-            const hCanvas = await html2canvas(headerHost.firstElementChild, {
-              scale: 2,
-              useCORS: true,
-              logging: false,
-              width: 1120,
-              windowWidth: 1120
-            });
-            const headerImgData = hCanvas.toDataURL('image/jpeg', 0.96);
-            const pageWidthMm = pdfInstance.internal.pageSize.getWidth();
-            const marginMm = 6;
-            const usableW = pageWidthMm - marginMm * 2;
-            const headerH = (hCanvas.height * usableW) / hCanvas.width;
-            const totalPages = pdfInstance.internal.getNumberOfPages();
-            for (let p = 2; p <= totalPages; p++) {
-              pdfInstance.setPage(p);
-              pdfInstance.addImage(headerImgData, 'JPEG', marginMm, marginMm, usableW, headerH);
-            }
-          } catch (hdrErr) {
-            console.warn('Repeat header fallback skipped:', hdrErr);
-          } finally {
-            if (headerHost.parentNode) headerHost.parentNode.removeChild(headerHost);
-          }
+        // Render each page sheet cleanly into a single multi-page jsPDF document
+        const probeWorker = html2pdf().set(opt).from(pageSections[0]);
+        const pdfDoc = await probeWorker.toPdf().get('pdf');
+
+        for (let i = 0; i < pageSections.length; i++) {
+          const sec = pageSections[i];
+          const canvas = await html2canvas(sec, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            width: 1123,
+            height: 794,
+            windowWidth: 1123
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+          if (i > 0) pdfDoc.addPage('a4', 'landscape');
+          const pageW = pdfDoc.internal.pageSize.getWidth();
+          const pageH = pdfDoc.internal.pageSize.getHeight();
+          pdfDoc.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
         }
-        const pdfBlob = pdfInstance.output('blob');
+
+        const pdfBlob = pdfDoc.output('blob');
         const pdfFile = new File([pdfBlob], safeFilename, { type: 'application/pdf' });
 
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -3621,9 +3660,9 @@ ${verticalReport}`;
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'broker');
         const fullHtml = `
-          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
+          <div class="pdf-doc-header" style="border:1.5px solid #334155; border-right:5px solid #10b981; border-radius:6px; padding:8px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; background:#cbd5e1;">
             <div>
-              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
+              <div class="pdf-doc-title" style="font-size:12.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
               <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
                 امانتداری کریمی | ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}
               </div>
@@ -3717,9 +3756,9 @@ ${verticalReport}`;
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'account');
         const fullHtml = `
-          <div style="border:1.5px solid #334155; border-right:5px solid #475569; border-radius:6px; padding:9px 13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#e2e8f0;">
+          <div class="pdf-doc-header" style="border:1.5px solid #334155; border-right:5px solid #10b981; border-radius:6px; padding:8px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; background:#cbd5e1;">
             <div>
-              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
+              <div class="pdf-doc-title" style="font-size:12.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
               <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
                 امانتداری کریمی | کد حساب: ${escapeHtml(accId)} | شماره تماس: <span dir="ltr">${escapeHtml(accPhone)}</span>
               </div>
