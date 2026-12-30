@@ -1760,17 +1760,6 @@
         if ("vibrate" in navigator) {
           navigator.vibrate(type === 'success' ? [50, 50, 50] : 35);
         }
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = type === 'success' ? 880 : 580;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.14);
       } catch (e) {}
     }
 
@@ -3299,6 +3288,79 @@ ${verticalReport}`;
       `;
     }
 
+    function formatOfficialTimestampFa() {
+      const now = new Date();
+      const dateIso = toEnglishDigits(now.toISOString().split('T')[0]);
+      const timeStr = toEnglishDigits(now.toTimeString().slice(0, 8));
+      let persianDate = '';
+      try {
+        persianDate = toEnglishDigits(new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+          year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(now));
+      } catch (e) {
+        persianDate = dateIso;
+      }
+      return { dateIso, timeStr, persianDate, full: `${dateIso} | ${timeStr}` };
+    }
+
+    function buildSummaryTableByCurrencyHtml(txList, mode = 'broker') {
+      const totals = {};
+      txList.forEach(tx => {
+        const curr = String((mode === 'broker' ? tx.currency : tx.Currency) || 'USD').trim().toUpperCase();
+        const dir = String((mode === 'broker' ? tx.direction : tx.Direction) || '').trim();
+        const amt = parseFloat(mode === 'broker' ? (tx.amount_final || tx.amount_initial) : tx.Amount) || 0;
+        if (!totals[curr]) totals[curr] = { cred: 0, debt: 0 };
+        if (dir === 'بستانکار') totals[curr].cred += amt;
+        else if (dir === 'بدهکار') totals[curr].debt += amt;
+      });
+      const currencies = Object.keys(totals);
+      if (currencies.length === 0) return '';
+      const rows = currencies.map(c => {
+        const cred = totals[c].cred;
+        const debt = totals[c].debt;
+        const net = cred - debt;
+        const status = net > 0 ? 'بستانکار (+)' : (net < 0 ? 'بدهکار (-)' : 'تسویه (0)');
+        const statusBg = net > 0 ? '#ecfdf5' : (net < 0 ? '#fef2f2' : '#f1f5f9');
+        const statusColor = net > 0 ? '#047857' : (net < 0 ? '#b91c1c' : '#334155');
+        return `
+          <tr>
+            <td style="padding:5px 8px; border:1px solid #cbd5e1; text-align:center; font-weight:900; background:#f8fafc;">${escapeHtml(c)}</td>
+            <td style="padding:5px 8px; border:1px solid #cbd5e1; text-align:left; font-weight:700; color:#047857;" dir="ltr">${toEnglishDigits(cred.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
+            <td style="padding:5px 8px; border:1px solid #cbd5e1; text-align:left; font-weight:700; color:#b91c1c;" dir="ltr">${toEnglishDigits(debt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
+            <td style="padding:5px 8px; border:1px solid #cbd5e1; text-align:left; font-weight:900; color:#0f172a;" dir="ltr">${toEnglishDigits(Math.abs(net).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(c)}</td>
+            <td style="padding:5px 8px; border:1px solid #cbd5e1; text-align:center; font-weight:900; background:${statusBg}; color:${statusColor};">${status}</td>
+          </tr>
+        `;
+      }).join('');
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:8.5pt; font-weight:900; color:#0f172a; margin-bottom:4px;">خلاصه تراز و مانده تفکیکی به تفکیک ارز</div>
+          <table style="width:100%; border-collapse:collapse; font-size:8.2pt; direction:rtl;">
+            <thead>
+              <tr style="background:#0f172a; color:#ffffff;">
+                <th style="padding:5px 8px; border:1px solid #0f172a; text-align:center; width:13%;">ارز</th>
+                <th style="padding:5px 8px; border:1px solid #0f172a; text-align:left; width:22%;">جمع بستانکار (+)</th>
+                <th style="padding:5px 8px; border:1px solid #0f172a; text-align:left; width:22%;">جمع بدهکار (-)</th>
+                <th style="padding:5px 8px; border:1px solid #0f172a; text-align:left; width:25%;">مانده نهایی</th>
+                <th style="padding:5px 8px; border:1px solid #0f172a; text-align:center; width:18%;">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildOfficialPdfFooterHtml(stamp) {
+      return `
+        <div style="margin-top:10px; border-top:1.5px solid #0f172a; padding-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:7.6pt; color:#334155; font-weight:700;">
+          <div>امانتداری کریمی — سند رسمی حسابداری (وقت‌مضامین)</div>
+          <div>زمان صدور رسمی: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span> (${stamp.persianDate})</div>
+          <div>تأیید سیستمی معتبر</div>
+        </div>
+      `;
+    }
+
     async function renderAndShareOfficialPdf(htmlContent, safeFilename, shareTitle, shareText) {
       let hostContainer = null;
       try {
@@ -3306,7 +3368,7 @@ ${verticalReport}`;
         hostContainer.style.position = 'fixed';
         hostContainer.style.left = '0';
         hostContainer.style.top = '0';
-        hostContainer.style.width = '1020px';
+        hostContainer.style.width = '1060px';
         hostContainer.style.background = '#ffffff';
         hostContainer.style.opacity = '0';
         hostContainer.style.pointerEvents = 'none';
@@ -3323,9 +3385,8 @@ ${verticalReport}`;
             .pdf-doc-root table { page-break-inside: auto; }
             .pdf-doc-root thead { display: table-header-group; }
             .pdf-doc-root tr { page-break-inside: avoid; break-inside: avoid; }
-            .pdf-doc-root .pdf-page-break { page-break-before: always; break-before: page; }
           </style>
-          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1020px; background:#ffffff; color:#0f172a; padding:6px 8px; direction:rtl;">
+          <div class="pdf-doc-root" id="officialPdfTarget" style="width:1060px; background:#ffffff; color:#0f172a; padding:8px 10px; direction:rtl;">
             ${htmlContent}
           </div>
         `;
@@ -3334,13 +3395,13 @@ ${verticalReport}`;
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        await new Promise(r => setTimeout(r, 120));
+        await new Promise(r => setTimeout(r, 140));
 
         const targetEl = hostContainer.querySelector('#officialPdfTarget');
         const opt = {
-          margin: [6, 6, 6, 6],
+          margin: [7, 7, 7, 7],
           filename: safeFilename,
-          image: { type: 'jpeg', quality: 0.95 },
+          image: { type: 'jpeg', quality: 0.96 },
           html2canvas: {
             scale: 2,
             useCORS: true,
@@ -3349,8 +3410,8 @@ ${verticalReport}`;
             scrollY: 0,
             x: 0,
             y: 0,
-            width: 1020,
-            windowWidth: 1020
+            width: 1060,
+            windowWidth: 1060
           },
           pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
@@ -3360,7 +3421,6 @@ ${verticalReport}`;
         const pdfBlob = await worker.outputPdf('blob');
         const pdfFile = new File([pdfBlob], safeFilename, { type: 'application/pdf' });
 
-        // Attempt native Share API first (works best on Android APK & mobile web)
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           try {
             await navigator.share({
@@ -3375,7 +3435,6 @@ ${verticalReport}`;
           }
         }
 
-        // Fallback: direct Blob download
         const blobUrl = URL.createObjectURL(pdfBlob);
         const a = document.createElement('a');
         a.href = blobUrl;
@@ -3412,13 +3471,12 @@ ${verticalReport}`;
           return;
         }
 
-        // Unified chronological order (oldest -> newest) so running balance per currency is accurate
         let chronological = sortBrokerTxsChronologically(txs, true);
         const currentBroker = allBrokers.find(b => String(b.broker_id) === String(activeBrokerId));
         const brokerName = currentBroker ? currentBroker.name : 'کارگزار';
         const brokerCity = currentBroker ? (currentBroker.city || '') : '';
         const brokerPhone = currentBroker ? (currentBroker.phone || '') : '';
-        const todayStr = toEnglishDigits(new Date().toISOString().split('T')[0]);
+        const stamp = formatOfficialTimestampFa();
 
         let dateFrom = document.getElementById("filterDateFrom").value;
         let dateTo = document.getElementById("filterDateTo").value;
@@ -3443,37 +3501,37 @@ ${verticalReport}`;
 
           return `
             <tr style="background:${rowBg};">
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-weight:800;">${toEnglishDigits(idx + 1)}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt;" dir="ltr">${escapeHtml(tx.broker_tx_id || '-')}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt;" dir="ltr">${dateStr}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt; font-weight:700;">${escapeHtml(tx.operation_type || '-')}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt; font-weight:900;">${escapeHtml(tx.direction || '-')}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:left; font-size:7pt;" dir="ltr">${amtInitStr}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt;" dir="ltr">${rateStr}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:left; font-weight:900; font-size:7.6pt;" dir="ltr">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:right; font-size:7pt; word-break:break-word;">${escapeHtml(tx.description || '-')}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:right; font-size:7pt; word-break:break-word;">${escapeHtml(tx.address_dashboard || '-')}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:left; font-weight:900; font-size:7.4pt;" dir="ltr">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-weight:800;">${toEnglishDigits(idx + 1)}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${escapeHtml(tx.broker_tx_id || '-')}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${dateStr}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:700;">${escapeHtml(tx.operation_type || '-')}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:900; color:${isCred ? '#047857' : '#b91c1c'};">${escapeHtml(tx.direction || '-')}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-size:7.1pt;" dir="ltr">${amtInitStr}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${rateStr}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.7pt; color:${isCred ? '#047857' : '#b91c1c'};" dir="ltr">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:right; font-size:7.2pt; word-break:break-word;">${escapeHtml(tx.description || '-')}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:right; font-size:7.2pt; word-break:break-word;">${escapeHtml(tx.address_dashboard || '-')}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.5pt;" dir="ltr">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</td>
             </tr>
           `;
         }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'broker');
         const fullHtml = `
-          <div style="border:2px solid #0f172a; padding:8px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc;">
+          <div style="border:2px solid #0f172a; border-right:6px solid #059669; border-radius:6px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg,#f8fafc 0%,#ecfdf5 100%);">
             <div>
-              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی — ${escapeHtml(brokerName)}</div>
-              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
-                ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}
+              <div style="font-size:13.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی (وقت‌مضامین) — ${escapeHtml(brokerName)}</div>
+              <div style="font-size:8.2pt; color:#334155; font-weight:700; margin-top:3px;">
+                امانتداری کریمی | ${brokerCity ? `شهر: ${escapeHtml(brokerCity)} | ` : ''}${brokerPhone ? `تلفن: ${escapeHtml(brokerPhone)} | ` : ''}${periodLabel}
               </div>
             </div>
-            <div style="text-align:left;">
-              <div style="font-size:8.5pt; font-weight:900; color:#0f172a;">تاریخ صدور: ${todayStr}</div>
-              <div style="font-size:8pt; font-weight:700; color:#334155;">تعداد کل تراکنش‌ها: ${toEnglishDigits(chronological.length)}</div>
+            <div style="text-align:left; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px;">
+              <div style="font-size:8.3pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.8pt; font-weight:700; color:#047857;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
             </div>
           </div>
           ${summaryHtml}
-          <table style="width:100%; border-collapse:collapse; font-size:7.2pt; direction:rtl; table-layout:fixed;">
+          <table style="width:100%; border-collapse:collapse; font-size:7.3pt; direction:rtl; table-layout:fixed;">
             <thead>
               <tr style="background:#0f172a; color:#ffffff;">
                 <th style="width:3.5%; padding:5px 2px; border:1px solid #0f172a; text-align:center;">#</th>
@@ -3491,10 +3549,11 @@ ${verticalReport}`;
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
+          ${buildOfficialPdfFooterHtml(stamp)}
         `;
 
-        const safeFilename = `Statement_${brokerName.replace(/\s+/g, '_')}_${todayStr}.pdf`;
-        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${brokerName}`, `صورت‌حساب رسمی ${brokerName} - ${todayStr}`);
+        const safeFilename = `Official_Statement_${brokerName.replace(/\s+/g, '_')}_${stamp.dateIso}.pdf`;
+        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${brokerName}`, `صورت‌حساب رسمی (وقت‌مضامین) ${brokerName} - ${stamp.full}`);
       } catch (err) {
         console.error("خطا در تولید PDF:", err);
         alert("خطا در تولید فایل PDF رخ داد.");
@@ -3523,7 +3582,7 @@ ${verticalReport}`;
         const accId = activeAccountObj.AccountID || activeAccountObj.accountid || '';
         const accName = activeAccountObj.Name || activeAccountObj.name || accId;
         const accPhone = activeAccountObj.Phone || activeAccountObj.phone || '-';
-        const todayStr = toEnglishDigits(new Date().toISOString().split('T')[0]);
+        const stamp = formatOfficialTimestampFa();
 
         const chronological = activeAccountTxs.slice().sort((a, b) => new Date(a.Date || 0) - new Date(b.Date || 0));
         const runningByCurrency = {};
@@ -3541,31 +3600,31 @@ ${verticalReport}`;
 
           return `
             <tr style="background:${rowBg};">
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-weight:800;">${toEnglishDigits(idx + 1)}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt;" dir="ltr">${escapeHtml(tx.TransID || '-')}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt;" dir="ltr">${dateStr}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt; font-weight:700;">${escapeHtml(tx.OperationType || '-')}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt; font-weight:900;">${escapeHtml(tx.Direction || '-')}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:left; font-weight:900; font-size:7.6pt;" dir="ltr">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
-              <td style="padding:3px 3px; border:1px solid #94a3b8; text-align:center; font-size:7pt; font-weight:800;">${escapeHtml(curr)}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:right; font-size:7pt; word-break:break-word;">${escapeHtml(tx.Description || '-')}</td>
-              <td style="padding:3px 4px; border:1px solid #94a3b8; text-align:left; font-weight:900; font-size:7.4pt;" dir="ltr">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-weight:800;">${toEnglishDigits(idx + 1)}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${escapeHtml(tx.TransID || '-')}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.1pt;" dir="ltr">${dateStr}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:700;">${escapeHtml(tx.OperationType || '-')}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:900; color:${isCred ? '#047857' : '#b91c1c'};">${escapeHtml(tx.Direction || '-')}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.7pt; color:${isCred ? '#047857' : '#b91c1c'};" dir="ltr">${toEnglishDigits(amt.toLocaleString('en-US', { maximumFractionDigits: 2 }))}</td>
+              <td style="padding:4px 3px; border:1px solid #cbd5e1; text-align:center; font-size:7.2pt; font-weight:800;">${escapeHtml(curr)}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:right; font-size:7.2pt; word-break:break-word;">${escapeHtml(tx.Description || '-')}</td>
+              <td style="padding:4px 4px; border:1px solid #cbd5e1; text-align:left; font-weight:900; font-size:7.5pt;" dir="ltr">${toEnglishDigits(Math.abs(bal).toLocaleString('en-US', { maximumFractionDigits: 2 }))} ${escapeHtml(curr)} ${balSign}</td>
             </tr>
           `;
         }).join('');
 
         const summaryHtml = buildSummaryTableByCurrencyHtml(chronological, 'account');
         const fullHtml = `
-          <div style="border:2px solid #0f172a; padding:8px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc;">
+          <div style="border:2px solid #0f172a; border-right:6px solid #0284c7; border-radius:6px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg,#f8fafc 0%,#f0f9ff 100%);">
             <div>
-              <div style="font-size:13pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری — ${escapeHtml(accName)}</div>
-              <div style="font-size:8pt; color:#334155; font-weight:700; margin-top:2px;">
-                کد حساب: ${escapeHtml(accId)} | شماره تماس: <span dir="ltr">${escapeHtml(accPhone)}</span>
+              <div style="font-size:13.5pt; font-weight:900; color:#0f172a;">صورت‌حساب رسمی مشتری (وقت‌مضامین) — ${escapeHtml(accName)}</div>
+              <div style="font-size:8.2pt; color:#334155; font-weight:700; margin-top:3px;">
+                امانتداری کریمی | کد حساب: ${escapeHtml(accId)} | شماره تماس: <span dir="ltr">${escapeHtml(accPhone)}</span>
               </div>
             </div>
-            <div style="text-align:left;">
-              <div style="font-size:8.5pt; font-weight:900; color:#0f172a;">تاریخ صدور: ${todayStr}</div>
-              <div style="font-size:8pt; font-weight:700; color:#334155;">تعداد کل تراکنش‌ها: ${toEnglishDigits(chronological.length)}</div>
+            <div style="text-align:left; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px;">
+              <div style="font-size:8.3pt; font-weight:900; color:#0f172a;">تاریخ و ساعت صدور: <span dir="ltr">${stamp.dateIso} ${stamp.timeStr}</span></div>
+              <div style="font-size:7.8pt; font-weight:700; color:#0284c7;">شمسی: ${stamp.persianDate} | تعداد: ${toEnglishDigits(chronological.length)}</div>
             </div>
           </div>
           ${summaryHtml}
@@ -3585,10 +3644,11 @@ ${verticalReport}`;
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
+          ${buildOfficialPdfFooterHtml(stamp)}
         `;
 
-        const safeFilename = `Account_${accName.replace(/\s+/g, '_')}_${todayStr}.pdf`;
-        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${accName}`, `صورت‌حساب رسمی ${accName} - ${todayStr}`);
+        const safeFilename = `Official_Account_${accName.replace(/\s+/g, '_')}_${stamp.dateIso}.pdf`;
+        await renderAndShareOfficialPdf(fullHtml, safeFilename, `صورت‌حساب رسمی ${accName}`, `صورت‌حساب رسمی (وقت‌مضامین) ${accName} - ${stamp.full}`);
       } catch (err) {
         console.error("خطا در تولید PDF حساب:", err);
         alert("خطا در تولید فایل PDF حساب رخ داد.");
